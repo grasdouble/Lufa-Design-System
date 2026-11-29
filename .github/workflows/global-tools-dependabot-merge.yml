@@ -1,0 +1,74 @@
+name: Global:Tools:Dependabot:merge
+
+on:
+  schedule:
+    - cron: '27,57 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Global:Tools:Dependabot:review']
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.repository == 'grasdouble/Lufa-Design-System' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request_review' &&
+      github.event.workflow_run.path == '.github/workflows/global-tools-dependabot-review.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+    outputs:
+      merged-sha: ${{ steps.merge.outputs.merged-sha }}
+    steps:
+      - name: Checkout trusted default-branch code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Squash the exact approved and validated revision
+        id: merge
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const { resolve } = require('node:path');
+            const { mergeDependabotPullRequest } = await import(pathToFileURL(resolve('scripts/dependabot-merge.mjs')).href);
+            const sha = await mergeDependabotPullRequest(github, context.repo);
+            if (sha) core.setOutput('merged-sha', sha);
+
+  follow-up:
+    needs: merge
+    if: needs.merge.outputs.merged-sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    strategy:
+      fail-fast: false
+      matrix:
+        workflow:
+          - global-release-changeset.yml
+          - ds-tools-packages-ci.yml
+          - ds-tools-playwright-ct.yml
+          - codeql.yml
+    steps:
+      # A push caused by GITHUB_TOKEN does not start these main workflows.
+      - name: Run the post-merge workflow on main
+        run: gh workflow run "$WORKFLOW" --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW: ${{ matrix.workflow }}

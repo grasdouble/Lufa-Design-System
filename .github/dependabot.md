@@ -88,6 +88,25 @@ gh pr merge <pr-number> --squash --auto
 - Consider creating a separate branch for testing
 - Update code if breaking changes are present
 
+### Central approval and automatic merge
+
+[Lufa-CICD](https://github.com/grasdouble/Lufa-CICD/actions/workflows/dependabot-reviewer.yml)
+reviews open Dependabot npm PRs after all four required checks pass on the
+current commit: `Check-lint`, `validate-changesets`, `DS Packages CI`, and
+`Playwright Component Tests`. Stable patches and minors at `1.0.0` and above,
+and stable patches on `0.x`, are eligible. Every update in a group must qualify.
+
+The local merge workflow uses no app key. It squashes only the revision
+approved by `grasdouble-dependabot-reviewer[bot]` when GitHub counts the review
+and all branch protections pass. The latest-push approval and resolved-thread
+rules remain in effect. GitHub Actions updates and out-of-policy npm updates
+still require a manual merge.
+
+After a successful squash, the merge workflow dispatches the existing release,
+package CI, component tests, and CodeQL workflows on `main`, as pushes made
+with `GITHUB_TOKEN` do not trigger them. Disable the merge workflow to pause
+automatic merging for this repository.
+
 ### Disabling Specific Updates
 
 If you need to prevent Dependabot from updating a specific dependency, add an `ignore` configuration:
