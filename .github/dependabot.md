@@ -91,16 +91,23 @@ gh pr merge <pr-number> --squash --auto
 ### Central approval and automatic merge
 
 [Lufa-CICD](https://github.com/grasdouble/Lufa-CICD/actions/workflows/dependabot-reviewer.yml)
-reviews open Dependabot npm PRs after all four required checks pass on the
+reviews open Dependabot PRs after all four required checks pass on the
 current commit: `Check-lint`, `validate-changesets`, `DS Packages CI`, and
-`Playwright Component Tests`. Stable patches and minors at `1.0.0` and above,
-and stable patches on `0.x`, are eligible. Every update in a group must qualify.
+`Playwright Component Tests`.
+
+- **npm**: stable patches and minors at `1.0.0` and above, and stable patches
+  on `0.x`, are eligible. Every update in a group must qualify.
+- **GitHub Actions pilot**: only stable patches to `github/codeql-action` in
+  `codeql.yml` and `peter-evans/create-pull-request` in
+  `ds-tools-docusaurus-update-changelog-docs.yml` are eligible. The signed
+  Dependabot commit may only replace full pins on existing `uses:` lines with
+  commits that match the upstream patch tags. `DS Packages CI` runs for these
+  PRs even when no package files changed.
 
 The local merge workflow uses no app key. It squashes only the revision
 approved by `grasdouble-dependabot-reviewer[bot]` when GitHub counts the review
 and all branch protections pass. The latest-push approval and resolved-thread
-rules remain in effect. GitHub Actions updates and out-of-policy npm updates
-still require a manual merge.
+rules remain in effect. Updates outside either policy require manual review.
 
 After a successful squash, the merge workflow dispatches the existing release,
 package CI, component tests, and CodeQL workflows on `main`, as pushes made

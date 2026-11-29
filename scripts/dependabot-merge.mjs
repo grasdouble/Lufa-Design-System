@@ -27,7 +27,7 @@ function isTarget(pr, repository) {
     pr.user?.login === 'dependabot[bot]' &&
     pr.base.ref === 'main' &&
     pr.head.repo?.full_name === `${repository.owner}/${repository.repo}` &&
-    pr.head.ref.startsWith('dependabot/npm_and_yarn/')
+    /^dependabot\/(?:npm_and_yarn|github_actions)\//.test(pr.head.ref)
   );
 }
 

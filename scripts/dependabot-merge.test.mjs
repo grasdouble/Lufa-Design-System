@@ -29,6 +29,7 @@ function githubFixture({
   head = sha,
   protection = true,
   newerHead = false,
+  ref = 'dependabot/npm_and_yarn/updates',
 } = {}) {
   const calls = [];
   const pr = {
@@ -36,7 +37,7 @@ function githubFixture({
     state: 'open',
     draft: false,
     user: { login: 'dependabot[bot]' },
-    head: { ref: 'dependabot/npm_and_yarn/updates', sha, repo: { full_name: `${owner}/${repo}` } },
+    head: { ref, sha, repo: { full_name: `${owner}/${repo}` } },
     base: { ref: 'main' },
   };
   const listPulls = async () => [pr];
@@ -93,6 +94,27 @@ test('squashes only the revision reviewed by the app and validated by all four c
   const { github, calls } = githubFixture();
   assert.equal(await mergeDependabotPullRequest(github, repository), 'squash-commit');
   assert.deepEqual(calls, [{ ...repository, pull_number: 112, sha, merge_method: 'squash' }]);
+});
+
+test('merges an Actions update only with a counted app approval and successful package CI', async () => {
+  const ref = 'dependabot/github_actions/updates';
+  const eligible = githubFixture({ ref });
+  assert.equal(await mergeDependabotPullRequest(eligible.github, repository), 'squash-commit');
+  assert.deepEqual(eligible.calls, [{ ...repository, pull_number: 112, sha, merge_method: 'squash' }]);
+
+  const skippedPackageCi = checkRuns.map((check) =>
+    check.name === 'DS Packages CI' ? { ...check, conclusion: 'skipped' } : check
+  );
+
+  for (const options of [
+    { ref, approval: { ...acceptedReview, author: { id: 'another-actor' } } },
+    { ref, checks: skippedPackageCi },
+    { ref: 'dependabot/docker/updates' },
+  ]) {
+    const { github, calls } = githubFixture(options);
+    assert.equal(await mergeDependabotPullRequest(github, repository), undefined);
+    assert.deepEqual(calls, []);
+  }
 });
 
 test('leaves the PR open if GitHub did not count an approval on the current revision', async () => {
