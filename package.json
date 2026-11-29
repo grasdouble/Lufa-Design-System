@@ -126,7 +126,6 @@
     "sync:agents:local": "pnpm dlx @grasdouble/lufa_config_agents --local ../Lufa-Core",
     "sync-----------------------------": "",
     "test:ci-auth": "node --test scripts/ci-auth.test.mjs",
-    "test:dependabot-merge": "node --test scripts/dependabot-merge.test.mjs",
     "validate:------------------------------------------": "",
     "validate:docs": "bash scripts/validate-ai-docs.sh",
     "validate:docs:test": "bash scripts/validate-ai-docs.test.sh"

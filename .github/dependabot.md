@@ -104,10 +104,13 @@ current commit: `Check-lint`, `validate-changesets`, `DS Packages CI`, and
   commits that match the upstream patch tags. `DS Packages CI` runs for these
   PRs even when no package files changed.
 
-The local merge workflow uses no app key. It squashes only the revision
-approved by `grasdouble-dependabot-reviewer[bot]` when GitHub counts the review
-and all branch protections pass. The latest-push approval and resolved-thread
-rules remain in effect. Updates outside either policy require manual review.
+The local merge workflow calls the shared Lufa-CICD workflow with no app key.
+It uses the same [repository policy](https://github.com/grasdouble/Lufa-CICD/blob/main/scripts/dependabot-repositories.json)
+as the central reviewer and verifies the [active ruleset](rulesets/main.yml).
+It squashes only the revision approved by `grasdouble-dependabot-reviewer[bot]`
+when GitHub counts the review and all branch protections pass. The latest-push
+approval and resolved-thread rules remain in effect. Updates outside either
+policy require manual review.
 
 After a successful squash, the merge workflow dispatches the existing release,
 package CI, component tests, and CodeQL workflows on `main`, as pushes made

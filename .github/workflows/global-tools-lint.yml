@@ -32,9 +32,6 @@ jobs:
       - name: 🧪 Check CI authentication configuration
         run: pnpm test:ci-auth
 
-      - name: Check Dependabot merge policy
-        run: pnpm test:dependabot-merge
-
       - name: 📦 Install dependencies
         id: install-dependencies
         run: pnpm install --frozen-lockfile
@@ -55,7 +52,7 @@ jobs:
 
       - name: Lint CI scripts and tests
         if: always() && steps.install-dependencies.outcome == 'success'
-        run: pnpm exec eslint scripts/ci-auth.test.mjs scripts/dependabot-merge*.mjs
+        run: pnpm exec eslint scripts/ci-auth.test.mjs
 
       - name: Test CLI with coverage
         if: always() && steps.build.outcome == 'success'
