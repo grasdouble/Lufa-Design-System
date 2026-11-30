@@ -1,5 +1,13 @@
 # @grasdouble/lufa_design-system-docusaurus
 
+## 1.3.13
+
+### Patch Changes
+
+- 51830f8: Dependency updates
+- Updated dependencies [51830f8]
+  - @grasdouble/lufa_design-system@4.1.2
+
 ## 1.3.12
 
 ### Patch Changes

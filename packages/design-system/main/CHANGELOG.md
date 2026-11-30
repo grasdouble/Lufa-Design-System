@@ -1,5 +1,11 @@
 # @grasdouble/lufa_design-system
 
+## 4.1.2
+
+### Patch Changes
+
+- 51830f8: Dependency updates
+
 ## 4.1.1
 
 ### Patch Changes
