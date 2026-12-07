@@ -1,6 +1,6 @@
 {
   "name": "@grasdouble/lufa_design-system-cli",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "private": false,
   "description": "Lufa Design System - CLI tools for theme validation",
   "repository": {
