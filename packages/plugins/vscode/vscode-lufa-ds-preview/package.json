@@ -81,7 +81,7 @@
     "culori": "^4.0.2"
   },
   "devDependencies": {
-    "@grasdouble/lufa_config_eslint": "^0.1.15",
+    "@grasdouble/lufa_config_eslint": "^0.1.16",
     "@grasdouble/lufa_config_prettier": "^0.1.6",
     "@types/node": "^26.6.11",
     "@types/vscode": "^1.146.0",
@@ -89,8 +89,8 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
-    "eslint": "^10.15.0",
-    "prettier": "^3.10.1",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
     "sort-package-json": "^4.1.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
