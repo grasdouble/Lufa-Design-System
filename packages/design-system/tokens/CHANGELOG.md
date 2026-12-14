@@ -1,5 +1,11 @@
 # @grasdouble/lufa_design-system-tokens
 
+## 2.0.2
+
+### Patch Changes
+
+- bd23f9f: Dependency updates
+
 ## 2.0.1
 
 ### Patch Changes
