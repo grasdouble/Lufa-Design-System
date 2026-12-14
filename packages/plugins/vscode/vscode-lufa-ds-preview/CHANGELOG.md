@@ -1,5 +1,13 @@
 # @grasdouble/lufa_plugin_vscode_lufa-ds-preview
 
+## 0.4.17
+
+### Patch Changes
+
+- bd23f9f: Dependency updates
+- Updated dependencies [bd23f9f]
+  - @grasdouble/lufa_design-system-tokens@2.0.2
+
 ## 0.4.16
 
 ### Patch Changes
