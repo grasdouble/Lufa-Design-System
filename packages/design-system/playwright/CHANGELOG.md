@@ -1,5 +1,13 @@
 # @grasdouble/lufa_design-system-playwright
 
+## 1.3.13
+
+### Patch Changes
+
+- 51830f8: Dependency updates
+- bd23f9f: Dependency updates
+- 6ad734c: Dependency updates
+
 ## 1.3.12
 
 ### Patch Changes

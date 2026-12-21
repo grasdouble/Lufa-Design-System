@@ -1,5 +1,14 @@
 # @grasdouble/lufa_design-system-cli
 
+## 1.2.5
+
+### Patch Changes
+
+- bd23f9f: Dependency updates
+- 6ad734c: Dependency updates
+- Updated dependencies [bd23f9f]
+  - @grasdouble/lufa_design-system-tokens@2.0.2
+
 ## 1.2.4
 
 ### Patch Changes
