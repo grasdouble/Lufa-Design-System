@@ -1,5 +1,19 @@
 # @grasdouble/lufa_design-system-docusaurus
 
+## 1.3.13
+
+### Patch Changes
+
+- 51830f8: Dependency updates
+- bd23f9f: Dependency updates
+- 6ad734c: Dependency updates
+- Updated dependencies [51830f8]
+- Updated dependencies [bd23f9f]
+- Updated dependencies [6ad734c]
+  - @grasdouble/lufa_design-system@4.1.2
+  - @grasdouble/lufa_design-system-themes@1.1.13
+  - @grasdouble/lufa_design-system-tokens@2.0.2
+
 ## 1.3.12
 
 ### Patch Changes
