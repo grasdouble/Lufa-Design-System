@@ -29,6 +29,9 @@ export * from './feedback';
 // Interaction - Interactive elements like buttons, inputs, forms
 export * from './interaction';
 
+// Overlay - Content above the page: dialogs, tooltips, popovers and menus
+export * from './overlay';
+
 // Composition - Complex patterns that combine multiple components
 export * from './composition';
 

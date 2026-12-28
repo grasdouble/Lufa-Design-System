@@ -39,7 +39,9 @@ const { execFileSync } = require('child_process');
 
 const FOUNDATION_DIR = path.join(__dirname, '../src/foundation');
 const CONTENT_DIR = path.join(__dirname, '../src/content');
+const FEEDBACK_DIR = path.join(__dirname, '../src/feedback');
 const INTERACTION_DIR = path.join(__dirname, '../src/interaction');
+const OVERLAY_DIR = path.join(__dirname, '../src/overlay');
 
 const COMPONENT_CONFIGS = {
   // Foundation components
@@ -61,14 +63,25 @@ const COMPONENT_CONFIGS = {
   Badge: path.join(CONTENT_DIR, 'Badge/badge.utilities.config.cjs'),
   Link: path.join(CONTENT_DIR, 'Link/link.utilities.config.cjs'),
 
+  // Feedback components
+  Spinner: path.join(FEEDBACK_DIR, 'Spinner/spinner.utilities.config.cjs'),
+  Toaster: path.join(FEEDBACK_DIR, 'Toast/toaster.utilities.config.cjs'),
+
   // Interaction components
   Button: path.join(INTERACTION_DIR, 'Button/button.utilities.config.cjs'),
+  IconButton: path.join(INTERACTION_DIR, 'IconButton/icon-button.utilities.config.cjs'),
   Input: path.join(INTERACTION_DIR, 'Input/input.utilities.config.cjs'),
   Label: path.join(INTERACTION_DIR, 'Label/label.utilities.config.cjs'),
   Textarea: path.join(INTERACTION_DIR, 'Textarea/textarea.utilities.config.cjs'),
   Select: path.join(INTERACTION_DIR, 'Select/select.utilities.config.cjs'),
   ChoiceControl: path.join(INTERACTION_DIR, 'ChoiceControl/choice-control.utilities.config.cjs'),
   RadioGroup: path.join(INTERACTION_DIR, 'RadioGroup/radio-group.utilities.config.cjs'),
+
+  // Overlay components
+  Modal: path.join(OVERLAY_DIR, 'Modal/modal.utilities.config.cjs'),
+  Tooltip: path.join(OVERLAY_DIR, 'Tooltip/tooltip.utilities.config.cjs'),
+  Popover: path.join(OVERLAY_DIR, 'Popover/popover.utilities.config.cjs'),
+  DropdownMenu: path.join(OVERLAY_DIR, 'DropdownMenu/dropdown-menu.utilities.config.cjs'),
 };
 
 // ==========================================

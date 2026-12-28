@@ -67,7 +67,10 @@ test('Every component is removed from the layout by the native hidden attribute'
   );
   expect(subjects.filter(({ display }) => display !== 'none')).toEqual([]);
 
-  // A component added to the package must be added to the harness too. Portal renders no element of its own.
-  const components = Object.keys(designSystem).filter((name) => /^[A-Z][a-z]/.test(name) && name !== 'Portal');
+  // A component added to the package must be added to the harness too. Portal renders no element of its own, and
+  // Toaster and Tooltip take no native prop.
+  const components = Object.keys(designSystem).filter(
+    (name) => /^[A-Z][a-z]/.test(name) && !['Portal', 'Toaster', 'Tooltip'].includes(name)
+  );
   expect(components.filter((name) => !subjects.some((subject) => subject.name === name))).toEqual([]);
 });

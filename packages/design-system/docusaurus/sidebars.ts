@@ -74,6 +74,7 @@ const sidebars: SidebarsConfig = {
             'interaction/button',
             'interaction/checkbox',
             'interaction/form-field',
+            'interaction/icon-button',
             'interaction/input',
             'interaction/label',
             'interaction/radio-group',
@@ -86,7 +87,13 @@ const sidebars: SidebarsConfig = {
           type: 'category',
           label: 'Feedback',
           collapsed: false,
-          items: ['feedback/alert'],
+          items: ['feedback/alert', 'feedback/spinner', 'feedback/toaster'],
+        },
+        {
+          type: 'category',
+          label: 'Overlay',
+          collapsed: false,
+          items: ['overlay/dropdown-menu', 'overlay/modal', 'overlay/popover', 'overlay/tooltip'],
         },
         {
           type: 'category',

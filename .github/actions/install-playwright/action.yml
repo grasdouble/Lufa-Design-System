@@ -1,10 +1,10 @@
 name: 'Install Playwright'
-description: 'Install Playwright browsers with chromium'
+description: 'Install Playwright browsers'
 inputs:
   browsers:
     description: 'Browsers to install (e.g., chromium, firefox, webkit)'
     required: false
-    default: 'chromium'
+    default: 'chromium firefox webkit'
   with-deps:
     description: 'Install system dependencies'
     required: false
@@ -16,7 +16,7 @@ runs:
       uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
       with:
         path: ~/.cache/ms-playwright
-        key: playwright-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
+        key: playwright-${{ runner.os }}-${{ inputs.browsers }}-${{ hashFiles('**/pnpm-lock.yaml') }}
 
     - name: Install Playwright browsers
       shell: bash

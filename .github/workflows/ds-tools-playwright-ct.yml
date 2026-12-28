@@ -53,7 +53,7 @@ jobs:
       - name: 🎭 Install Playwright browsers
         uses: ./.github/actions/install-playwright
 
-      # Step 6: Run Playwright component tests (Chromium only for CI speed)
+      # Step 6: Run Playwright component tests (Firefox and WebKit run the overlay specs only)
       - name: 🧪 Run Playwright component tests
         id: test
         run: |

@@ -1,6 +1,15 @@
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/experimental-ct-react';
 
+/** Components whose behaviour depends on the browser: native dialog, popover, anchor positioning. */
+const OVERLAY_SPECS = ['**/src/overlay/**/*.spec.tsx', '**/src/feedback/Toast.spec.tsx'];
+
+/**
+ * The Firefox build of Playwright 1.62 hangs at launch on macOS 27, so a local run leaves Firefox out.
+ * CI runs it on Linux. Set `PLAYWRIGHT_FIREFOX=1` on a machine where it starts.
+ */
+const RUNS_FIREFOX = !!process.env.CI || !!process.env.PLAYWRIGHT_FIREFOX;
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -35,6 +44,8 @@ export default defineConfig({
     /* Port to use for Playwright component endpoint. */
     ctPort: 3100,
     ctViteConfig: {
+      // The development build of React: in the production one, StrictMode does not repeat the effects.
+      define: { 'process.env.NODE_ENV': JSON.stringify('development') },
       resolve: {
         alias: {
           '@docusaurus/theme-common': resolve(__dirname, 'src/documentation/docusaurus-theme-common.mock.ts'),
@@ -64,15 +75,25 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
       grep: /Visual Regression/,
     },
-    // Keep for now only one browser!
-    // {
-    //   name: 'firefox',
-    //   use: { ...devices['Desktop Firefox'] },
-    // },
-    // {
-    //   name: 'webkit',
-    //   use: { ...devices['Desktop Safari'] },
-    // },
+    // The other browsers only run the overlay specs, without screenshots. They start more slowly.
+    ...(RUNS_FIREFOX
+      ? [
+          {
+            name: 'firefox',
+            use: { ...devices['Desktop Firefox'] },
+            testMatch: OVERLAY_SPECS,
+            grepInvert: /Visual Regression/,
+            timeout: 30 * 1000,
+          },
+        ]
+      : []),
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testMatch: OVERLAY_SPECS,
+      grepInvert: /Visual Regression/,
+      timeout: 30 * 1000,
+    },
     // /* Mobile viewports for responsive testing */
     // {
     //   name: 'mobile-chrome',

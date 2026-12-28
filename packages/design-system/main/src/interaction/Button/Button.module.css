@@ -551,22 +551,10 @@
   text-shadow: var(--lufa-component-button-effect-text-glow-hover);
 }
 
-/* Loading spinner — animates first child icon */
-.button.loading > :first-child svg {
-  animation: spin var(--lufa-semantic-ui-animation-spin-duration) linear infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   /* Reduced motion — no state transition */
   .button {
     transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Reduced motion — the still spinner and the loading opacity keep the state visible */
-  .button.loading > :first-child svg {
-    animation: none;
   }
 }
 
@@ -589,17 +577,4 @@
 
 .button[hidden] {
   display: none;
-}
-
-/* ========================================== */
-/* KEYFRAMES */
-/* ========================================== */
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
 }

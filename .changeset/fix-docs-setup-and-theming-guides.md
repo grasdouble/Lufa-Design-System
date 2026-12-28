@@ -11,3 +11,6 @@ docs: correct installation, theming, Divider, typography and token-name referenc
 - Architecture notes: the mode selectors use `[data-theme][data-mode='…']`, matching the bundled themes
 - Theming guide: the tertiary text example is `#6b7280` (4.83:1 on white; was `#9ca3af`, 2.54:1); the opacity token is `--lufa-semantic-interactive-opacity-disabled`; the Input page documents read-only and disabled text
 - Form controls: new pages with live demos and new stories for Textarea, Select, Checkbox, Switch, and RadioGroup (with Radio); the FormField and Input pages link to them
+- Spinner, IconButton, Modal and Toaster: new pages with live demos, stories under Feedback, Interaction and Overlay, and entries in the sidebar and the component overview
+- Tooltip, Popover and DropdownMenu: new pages with live demos, stories under Overlay, and entries in the sidebar and the component overview; the IconButton page documents its `tooltip` prop
+- The documentation of the published components is in the `.d.ts` types; the JavaScript no longer contains JSDoc comments

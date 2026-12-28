@@ -10,15 +10,27 @@ import { resolve } from 'node:path';
 import type { MountResult } from '@playwright/experimental-ct-react';
 import { expect, test } from '@playwright/experimental-ct-react';
 
-import { Button, Card, Checkbox, Input, Text, Textarea } from '@grasdouble/lufa_design-system';
+import {
+  Button,
+  Card,
+  Checkbox,
+  DropdownMenu,
+  DropdownMenuItem,
+  Input,
+  Modal,
+  Popover,
+  Text,
+  Textarea,
+} from '@grasdouble/lufa_design-system';
 
 import type { ThemeMode } from '../support/contrast';
 import { parseThemeCSSContent } from '../../../cli/src/utils/parse-css';
 import { legibleDisabledContrast } from '../../../cli/src/utils/wcag';
 import { drawn, SIZES } from '../support/choice';
-import { paintedContrast, THEME_MODES } from '../support/contrast';
+import { paintedContrast, textContrast, THEME_MODES, UI_CONTRAST } from '../support/contrast';
 import { expectStyle, token } from '../support/styles';
 
+type Locator = ReturnType<MountResult['locator']>;
 type Page = ReturnType<MountResult['page']>;
 
 const THEMES_DIR = resolve(__dirname, '../../../themes/src');
@@ -141,6 +153,122 @@ test.describe('Bundled themes', () => {
       }
     }
   });
+
+  for (const name of ['', ...THEMES.map((theme) => theme.name)]) {
+    test(`${name || 'default'} keeps a short Modal rectangular and readable`, async ({ mount, page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const component = await mount(
+        <div>
+          <Modal defaultOpen size="sm" title="Title" description="Description">
+            <span>Content</span>
+          </Modal>
+        </div>
+      );
+      const dialog = component.getByRole('dialog');
+      for (const mode of THEME_MODES) {
+        await setTheme(page, name, mode);
+        const shape = await dialog.locator('> div').evaluate((panel) => {
+          const { width, height } = panel.getBoundingClientRect();
+          const radius = parseFloat(getComputedStyle(panel).borderTopLeftRadius);
+          const corner = panel.getBoundingClientRect();
+          // How far the boxes at the corners sit outside the curve.
+          const overlaps = ['h2', 'button', 'span'].map((selector) => {
+            const box = panel.querySelector(selector)!.getBoundingClientRect();
+            const x = radius - Math.min(box.left - corner.left, corner.right - box.right);
+            const y = radius - Math.min(box.top - corner.top, corner.bottom - box.bottom);
+            return x > 0 && y > 0 ? Math.hypot(x, y) - radius : 0;
+          });
+          return {
+            straight: (Math.min(width, height) - 2 * radius) / Math.min(width, height),
+            overlap: Math.max(...overlaps),
+          };
+        });
+        expect.soft(shape.straight, `straight part of the short side in ${mode}`).toBeGreaterThanOrEqual(0.5);
+        expect.soft(shape.overlap, `content over a corner in ${mode}`).toBeLessThanOrEqual(0);
+        for (const text of ['Title', 'Description', 'Content']) {
+          const contrast = await paintedContrast(dialog.getByText(text, { exact: true }), 'color', 'surrounding');
+          expect.soft(contrast, `${text} in ${mode}`).toBeGreaterThanOrEqual(textContrast(mode));
+        }
+        const icon = await paintedContrast(dialog.getByRole('button', { name: 'Close' }), 'color', 'surrounding');
+        expect.soft(icon, `close icon in ${mode}`).toBeGreaterThanOrEqual(UI_CONTRAST);
+      }
+    });
+  }
+
+  for (const name of ['', ...THEMES.map((theme) => theme.name)]) {
+    /** How round the surface is, and how far the boxes in it sit outside the curve of a corner. */
+    const measureShape = (surface: Locator, content: string) =>
+      surface.evaluate((element, selector) => {
+        const outer = element.getBoundingClientRect();
+        const radius = parseFloat(getComputedStyle(element).borderTopLeftRadius);
+        const side = Math.min(outer.width, outer.height);
+        const overlaps = [...element.querySelectorAll(selector)].map((child) => {
+          const box = child.getBoundingClientRect();
+          const inner = parseFloat(getComputedStyle(child).borderTopLeftRadius);
+          // The corner of a rounded box starts at its own curve.
+          const cut = inner * (1 - Math.SQRT1_2);
+          const x = radius - Math.min(box.left - outer.left, outer.right - box.right) - cut;
+          const y = radius - Math.min(box.top - outer.top, outer.bottom - box.bottom) - cut;
+          return x > 0 && y > 0 ? Math.hypot(x, y) - radius : 0;
+        });
+        return { straight: (side - 2 * radius) / side, overlap: Math.max(...overlaps) };
+      }, content);
+
+    test(`${name || 'default'} keeps a short Popover rectangular and readable`, async ({ mount, page }) => {
+      const component = await mount(
+        <div style={{ padding: '40px' }}>
+          <Popover defaultOpen aria-label="Surface" trigger={<Button>Open</Button>}>
+            <span>Content</span>
+          </Popover>
+        </div>
+      );
+      const surface = component.getByRole('dialog');
+      for (const mode of THEME_MODES) {
+        await setTheme(page, name, mode);
+        const shape = await measureShape(surface, 'span');
+        expect.soft(shape.straight, `straight part of the short side in ${mode}`).toBeGreaterThanOrEqual(0.4);
+        expect.soft(shape.overlap, `content over a corner in ${mode}`).toBeLessThanOrEqual(0);
+        const contrast = await paintedContrast(surface.getByText('Content'), 'color', 'surrounding');
+        expect.soft(contrast, `text in ${mode}`).toBeGreaterThanOrEqual(textContrast(mode));
+      }
+    });
+
+    test(`${name || 'default'} keeps a short DropdownMenu rectangular and readable in every state`, async ({
+      mount,
+      page,
+    }) => {
+      const component = await mount(
+        <div style={{ padding: '40px' }}>
+          <DropdownMenu defaultOpen trigger={<Button>Open</Button>}>
+            <DropdownMenuItem>Rename</DropdownMenuItem>
+            <DropdownMenuItem tone="danger">Delete</DropdownMenuItem>
+          </DropdownMenu>
+        </div>
+      );
+      const menu = component.getByRole('menu');
+      const items = {
+        default: menu.getByRole('menuitem', { name: 'Rename' }),
+        danger: menu.getByRole('menuitem', { name: 'Delete' }),
+      };
+      for (const mode of THEME_MODES) {
+        await setTheme(page, name, mode);
+        const shape = await measureShape(menu, '[role="menuitem"]');
+        expect.soft(shape.straight, `straight part of the short side in ${mode}`).toBeGreaterThanOrEqual(0.4);
+        expect.soft(shape.overlap, `item over a corner in ${mode}`).toBeLessThanOrEqual(0);
+        for (const [hovered, target] of Object.entries(items)) {
+          await target.hover();
+          for (const [tone, item] of Object.entries(items)) {
+            const contrast = await paintedContrast(item, 'color', 'own');
+            const state = tone === hovered ? 'hovered' : 'resting';
+            expect.soft(contrast, `${state} ${tone} item in ${mode}`).toBeGreaterThanOrEqual(textContrast(mode));
+          }
+          const highlight = await target.evaluate((element) => getComputedStyle(element).backgroundColor);
+          const plain = await menu.evaluate((element) => getComputedStyle(element).backgroundColor);
+          expect.soft(highlight, `highlight of the ${hovered} item in ${mode}`).not.toBe(plain);
+        }
+      }
+    });
+  }
 
   test('a tall Textarea keeps its text inside its rounded corners', async ({ mount, page }) => {
     const component = await mount(

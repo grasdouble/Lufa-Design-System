@@ -1,0 +1,83 @@
+---
+id: icon-button
+title: IconButton
+sidebar_label: IconButton
+description: Square, icon-only button with a required accessible label, built on Button.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { DisabledDemo, LiveDemo } from '../../src/dsExamples/interaction/icon-button';
+
+# IconButton
+
+<DarkModeCompatible />
+
+## Overview
+
+**IconButton** is a square button that shows only an icon. It is built on [Button](/docs/interaction/button) and takes the same appearance, variant, size and loading state. Its `label` is required, because an icon alone has no name.
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <LiveDemo /> },
+    { id: 'disabled', label: 'Disabled', content: <DisabledDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { IconButton } from '@grasdouble/lufa_design-system';
+
+export function SearchToggle({ onSearch }: { onSearch: () => void }) {
+  return <IconButton icon="search" label="Search" onClick={onSearch} />;
+}
+```
+
+## Props
+
+| Prop         | Type                                                                                    | Default     | Description                                               |
+| ------------ | --------------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------- |
+| `icon`       | `IconName`                                                                              | required    | Icon shown in the button                                  |
+| `label`      | `string`                                                                                | required    | Accessible name. Becomes `aria-label`                     |
+| `appearance` | `'solid' \| 'outline' \| 'ghost'`                                                       | `'ghost'`   | Visual style, as on Button                                |
+| `variant`    | `'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'neutral'` | `'neutral'` | Colour role, as on Button                                 |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                                  | `'md'`      | The square side equals the Button height of the same size |
+| `radius`     | as on Button                                                                            | as Button   | Corner radius                                             |
+| `loading`    | `boolean`                                                                               | `false`     | Shows a spinner and disables interaction                  |
+| `disabled`   | `boolean`                                                                               | `false`     | Disabled state                                            |
+| `type`       | `'button' \| 'submit' \| 'reset'`                                                       | `'button'`  | Native button type                                        |
+| `tooltip`    | `boolean`                                                                               | `false`     | Shows the `label` as visible text, off by default         |
+
+Children, `iconLeft`, `iconRight`, `fullWidth`, `aria-label` and `aria-labelledby` are not allowed. Use `label`. Polymorphic `as` works as on Button.
+
+## Accessible Name
+
+`label` is set as the `aria-label` of the button. The icon is hidden from assistive technology. The button is at least 32px in both directions, so it is easy to hit.
+
+With `tooltip`, the `label` is shown as visible text in a [Tooltip](/docs/overlay/tooltip), off by default.
+
+## Keyboard
+
+IconButton is a native button. It receives focus with Tab and runs with Enter and Space, like Button.
+
+## Forms
+
+The button has `type="button"` by default, so it does not submit a surrounding form. Set `type="submit"` only when it should submit.
+
+## Theming and Tokens
+
+IconButton uses the Button tokens for background, text, border and focus. No literal colours are used.
+
+:::tip Do
+Use a clear `label` that names the action, such as "Delete" or "Close", not the icon.
+:::
+
+:::warning Don't
+Don't use IconButton for an action without a clear icon. Use [Button](/docs/interaction/button) with text instead.
+:::
+
+## Related Components
+
+- [Button](/docs/interaction/button) for actions with text.
+- [Icon](/docs/content/icon) for an icon that is not a button.

@@ -329,6 +329,31 @@ Source: `src/interaction/` (`Textarea/`, `Select/`, `ChoiceControl/`, `Checkbox/
 
 Documentation: `docusaurus/docs/interaction/{Textarea,Select,Checkbox,Switch,RadioGroup}.mdx`. Stories: `storybook/src/stories/interaction/`.
 
+### 9. Feedback, Overlay - Spinner, Toaster, Modal, Tooltip, Popover, DropdownMenu
+
+**Files**: `feedback/Spinner/Spinner.tsx`, `feedback/Toast/Toaster.tsx`, `feedback/Toast/toastStore.ts`, `overlay/Modal/Modal.tsx`, `overlay/Tooltip/Tooltip.tsx`, `overlay/Popover/Popover.tsx`, `overlay/DropdownMenu/DropdownMenu.tsx`
+**Type**: Feedback and overlay components
+**Purpose**: Show work in progress, short transient messages, and dialogs
+
+**Features**:
+
+- Spinner: `size`, `label` (status region) or `decorative`
+- Toaster with `createToastStore()`: `show`, `dismiss`, `subscribe`, `getSnapshot`; three visible toasts; errors and actions stay until dismissed
+- Modal: built on the native `dialog`; `trigger` or controlled `open`; `role="alertdialog"` with `description`; `onOpenChange(open, reason)`
+- Tooltip: `purpose` `description` or `label`; `placement`; opens on keyboard focus and after a delay on hover
+- Popover: non-modal; required `aria-label` or `aria-labelledby`; `placement`, `align`; `onOpenChange(open, reason)`
+- DropdownMenu: menu of actions named by its trigger; `DropdownMenuItem`, `DropdownMenuGroup`, `DropdownMenuSeparator`; keyboard navigation
+
+**Docs**: `docusaurus/docs/feedback/Spinner.mdx`, `docusaurus/docs/feedback/Toaster.mdx`, `docusaurus/docs/overlay/Modal.mdx`, `docusaurus/docs/overlay/Tooltip.mdx`, `docusaurus/docs/overlay/Popover.mdx`, `docusaurus/docs/overlay/DropdownMenu.mdx`
+
+### 10. IconButton - Icon-only Action
+
+**File**: `interaction/IconButton/IconButton.tsx`
+**Type**: Interaction component, built on Button
+**Purpose**: Square button with only an icon and a required accessible `label`
+
+**Docs**: `docusaurus/docs/interaction/IconButton.mdx`
+
 ## Component Organization
 
 ### Directory Structure

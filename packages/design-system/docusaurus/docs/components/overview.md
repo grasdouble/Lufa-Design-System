@@ -50,12 +50,24 @@ Interactive elements like buttons, inputs, and form controls.
 - **[Accordion](/docs/interaction/accordion)** - Expandable disclosure built on native details and summary
 - **[FormField](/docs/interaction/form-field)** - Label, description, error, and one form control with the correct accessible links
 - **[Label](/docs/interaction/label)** - Text label for form controls and UI elements
+- **[IconButton](/docs/interaction/icon-button)** - Square, icon-only button with a required accessible label
 
 ### Feedback
 
 Messages that announce results, warnings, and errors to the user.
 
 - **[Alert](/docs/feedback/alert)** - Semantic callout for errors, warnings, information, and success
+- **[Spinner](/docs/feedback/spinner)** - Turning icon for work in progress, with an optional status label
+- **[Toaster](/docs/feedback/toaster)** - Region for short, transient messages from a toast store
+
+### Overlay
+
+Content that opens above the page and asks for attention.
+
+- **[Modal](/docs/overlay/modal)** - Dialog with focus management, Escape, and controlled or uncontrolled opening
+- **[Tooltip](/docs/overlay/tooltip)** - Short text on a focusable element, shown on hover after a delay and on keyboard focus
+- **[Popover](/docs/overlay/popover)** - Non-modal content next to a button, with a required name
+- **[DropdownMenu](/docs/overlay/dropdown-menu)** - Menu of actions with keyboard navigation, groups, separators and danger items
 
 ### Composition
 

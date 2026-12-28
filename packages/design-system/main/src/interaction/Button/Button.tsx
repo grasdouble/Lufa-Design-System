@@ -6,6 +6,7 @@ import { clsx } from 'clsx';
 
 import type { ComponentSize } from '../../utils/component-values';
 import type { PolymorphicProps, PolymorphicPropsWithRef } from '../../utils/polymorphic';
+import { SpinnerGlyph } from '../../feedback/Spinner/SpinnerGlyph';
 import { CONTROL_ICON_SIZE } from '../../utils/component-values';
 import styles from './Button.module.css';
 
@@ -292,7 +293,7 @@ const ButtonImpl = <T extends ElementType = 'button'>(
       {...disabledGuard}
     >
       {/* Loading spinner (replaces left icon) */}
-      {loading && <Icon name="loader" size={CONTROL_ICON_SIZE[size]} aria-hidden="true" />}
+      {loading && <SpinnerGlyph size={CONTROL_ICON_SIZE[size]} />}
 
       {/* Left icon (only if not loading) */}
       {!loading && iconLeft && <Icon name={iconLeft} size={CONTROL_ICON_SIZE[size]} aria-hidden="true" />}

@@ -1,0 +1,76 @@
+---
+id: spinner
+title: Spinner
+sidebar_label: Spinner
+description: Turning icon that shows work in progress, with an optional status label.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { DecorativeDemo, LiveDemo } from '../../src/dsExamples/feedback/spinner';
+
+# Spinner
+
+<DarkModeCompatible />
+
+## Overview
+
+**Spinner** is a turning icon that shows that work is in progress. Give it a `label` when nothing else on the page says what is loading. Use `decorative` when visible text already says it.
+
+## Live Demo
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'With label', content: <LiveDemo /> },
+    { id: 'decorative', label: 'Decorative', content: <DecorativeDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { Spinner } from '@grasdouble/lufa_design-system';
+
+export function Results({ loading }: { loading: boolean }) {
+  return loading ? <Spinner label="Loading results" /> : null;
+}
+```
+
+## Props
+
+| Prop         | Type                                   | Default | Description                                                   |
+| ------------ | -------------------------------------- | ------- | ------------------------------------------------------------- |
+| `size`       | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'`  | Icon size                                                     |
+| `label`      | `string`                               | none    | Status text. The root becomes a `role="status"` region        |
+| `decorative` | `true`                                 | none    | Hides the spinner from assistive technology. No role, no text |
+
+`label` and `decorative` cannot be used together: give one or the other.
+
+## Label and Status Region
+
+With `label`, the spinner is a `role="status"` region. The label is added after the first render, so it is not in the server markup: the region is rendered first, and the text is added to it on the client.
+
+## Decorative
+
+With `decorative`, there is no role and no text. Use it next to visible text that describes the work, such as "Saving your changes". Nothing is read out for the spinner itself.
+
+## Keyboard and Focus
+
+Spinner is not interactive. It has no keyboard behaviour and never moves focus.
+
+## Reduced Motion
+
+With reduced motion, the icon does not turn. A spinner that does not move must not be the only sign of progress: pair it with visible text.
+
+:::tip Do
+Keep the label short and specific: "Loading results", "Saving your changes".
+:::
+
+:::warning Don't
+Don't use a spinner as the only sign of progress for a long operation, and don't put it in a button in place of text. For a button in progress, use the `loading` prop of [Button](/docs/interaction/button).
+:::
+
+## Related Components
+
+- [Alert](/docs/feedback/alert) for a result that the user must read.
+- [Button](/docs/interaction/button) for a button with a loading state.

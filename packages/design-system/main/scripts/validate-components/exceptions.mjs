@@ -62,4 +62,17 @@ export const exceptions = [
     value: '1lh',
     reason: 'One line of the label, to center the box on the first one.',
   },
+
+  ...[
+    ['Tooltip/tooltip', 'max-width', '100vw'],
+    ['Popover/popover', 'max-width', '100vw'],
+    ['Popover/popover', 'max-height', '100dvh'],
+    ['DropdownMenu/dropdown-menu', 'max-width', '100vw'],
+    ['DropdownMenu/dropdown-menu', 'max-height', '100dvh'],
+  ].map(([name, property, value]) => ({
+    file: `src/overlay/${name}.utilities.config.cjs`,
+    property,
+    value,
+    reason: 'A surface in the top layer must fit in the viewport, which no token can express.',
+  })),
 ];

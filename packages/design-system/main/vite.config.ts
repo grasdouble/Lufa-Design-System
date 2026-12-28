@@ -105,8 +105,14 @@ export default defineConfig(({ command, mode, isPreview }) => {
             return output;
           },
         },
+        rolldownOptions: {
+          output: {
+            // The documentation is in the .d.ts files. `@__PURE__` lets consumers drop unused components.
+            comments: { annotation: true, legal: true, jsdoc: false },
+          },
+        },
       },
-      // rolldownOptions: external is intentionally not set here.
+      // rolldownOptions.external is intentionally not set here.
       // externalizeDeps plugin (with except: ['lucide-react']) handles externalization
       // via rollupOptions.external (array-based specifier matching), which correctly
       // externalizes CJS packages like react-dom without inlining their source.

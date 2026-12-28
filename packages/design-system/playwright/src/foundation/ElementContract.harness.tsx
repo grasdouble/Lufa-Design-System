@@ -16,16 +16,24 @@ import {
   Container,
   Divider,
   DotNav,
+  DropdownMenu,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
   Flex,
   FormField,
   Grid,
   Icon,
+  IconButton,
   Input,
   Label,
   Link,
+  Modal,
+  Popover,
   Radio,
   RadioGroup,
   Select,
+  Spinner,
   Stack,
   Switch,
   Text,
@@ -157,6 +165,7 @@ const HIDDEN_SUBJECTS = {
     </Grid>
   ),
   Icon: (props: HiddenProps) => <Icon name="star" {...props} />,
+  IconButton: (props: HiddenProps) => <IconButton icon="star" label="Content" {...props} />,
   Input: (props: HiddenProps) => <Input aria-label="Content" {...props} />,
   'Input fullWidth': (props: HiddenProps) => <Input aria-label="Content" fullWidth {...props} />,
   Label: (props: HiddenProps) => <Label {...props}>Content</Label>,
@@ -164,6 +173,29 @@ const HIDDEN_SUBJECTS = {
     <Link href="#content" {...props}>
       Content
     </Link>
+  ),
+  Modal: (props: HiddenProps) => (
+    <Modal defaultOpen title="Content" {...props}>
+      Content
+    </Modal>
+  ),
+  /** One popover or menu closes the others, so these are open inside one another. */
+  Popover: (props: HiddenProps) => (
+    <Popover defaultOpen aria-label="Content" trigger={<Button>Open</Button>} {...props}>
+      <section data-name="DropdownMenu">
+        <DropdownMenu defaultOpen trigger={<Button>Open</Button>} {...props}>
+          <section data-name="DropdownMenuItem">
+            <DropdownMenuItem {...props}>Content</DropdownMenuItem>
+          </section>
+          <section data-name="DropdownMenuGroup">
+            <DropdownMenuGroup label="Content" {...props} />
+          </section>
+          <section data-name="DropdownMenuSeparator">
+            <DropdownMenuSeparator {...props} />
+          </section>
+        </DropdownMenu>
+      </section>
+    </Popover>
   ),
   Radio: (props: HiddenProps) => (
     <RadioGroup label="Group">
@@ -176,6 +208,7 @@ const HIDDEN_SUBJECTS = {
     </RadioGroup>
   ),
   Select: (props: HiddenProps) => <Select aria-label="Content" {...props} />,
+  Spinner: (props: HiddenProps) => <Spinner label="Content" {...props} />,
   Stack: (props: HiddenProps) => <Stack {...props}>Content</Stack>,
   Switch: (props: HiddenProps) => <Switch label="Content" {...props} />,
   Text: (props: HiddenProps) => <Text {...props}>Content</Text>,

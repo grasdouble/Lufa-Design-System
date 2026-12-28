@@ -12,8 +12,9 @@
  * - base:      Base .button class
  * - utilities: Single-dimension utility classes (type, variant, size, radius, fullWidth, disabled, loading)
  * - compounds: Type × Variant combinations (21 total) with hover/active states
- * - selectors: Standalone selectors (focus, animation target, visually-hidden)
- * - keyframes: @keyframes animations (spin)
+ * - selectors: Standalone selectors (focus, visually-hidden)
+ *
+ * The loading spinner is drawn by SpinnerGlyph.
  *
  * @see packages/design-system/main/scripts/generate-utilities.cjs
  */
@@ -545,7 +546,7 @@ module.exports = {
   ],
 
   // ==========================================
-  // STANDALONE SELECTORS — Focus, animation, accessibility
+  // STANDALONE SELECTORS — Focus, accessibility
   // ==========================================
   selectors: [
     {
@@ -584,26 +585,11 @@ module.exports = {
       },
     },
     {
-      comment: 'Loading spinner — animates first child icon',
-      selector: '.button.loading > :first-child svg',
-      properties: {
-        animation: 'spin var(--lufa-semantic-ui-animation-spin-duration) linear infinite',
-      },
-    },
-    {
       comment: 'Reduced motion — no state transition',
       selector: '.button',
       media: '(prefers-reduced-motion: reduce)',
       properties: {
         transition: 'none',
-      },
-    },
-    {
-      comment: 'Reduced motion — the still spinner and the loading opacity keep the state visible',
-      selector: '.button.loading > :first-child svg',
-      media: '(prefers-reduced-motion: reduce)',
-      properties: {
-        animation: 'none',
       },
     },
     {
@@ -619,19 +605,6 @@ module.exports = {
         clip: 'rect(0, 0, 0, 0)',
         'white-space': 'nowrap',
         'border-width': '0',
-      },
-    },
-  ],
-
-  // ==========================================
-  // KEYFRAMES — CSS animations
-  // ==========================================
-  keyframes: [
-    {
-      name: 'spin',
-      steps: {
-        from: { transform: 'rotate(0deg)' },
-        to: { transform: 'rotate(360deg)' },
       },
     },
   ],

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+
+import { useIsClient } from '../../hooks/useIsClient';
 
 export type PortalProps = {
   /**
@@ -13,8 +14,6 @@ export type PortalProps = {
    */
   container?: HTMLElement | null;
 };
-
-const subscribeToNothing = () => () => undefined;
 
 /**
  * Portal Component
@@ -37,12 +36,7 @@ const subscribeToNothing = () => () => undefined;
  * ```
  */
 export const Portal = ({ children, container }: PortalProps) => {
-  // False on the server and while hydrating, true for every other client render
-  const isClient = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false
-  );
+  const isClient = useIsClient();
   if (!isClient) return null;
 
   const mountNode = container ?? document.body;

@@ -4,7 +4,7 @@
 '@grasdouble/lufa_design-system-tokens': minor
 ---
 
-feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `Radio`) and `useFormFieldControl`, and fix behaviour and rendering across components
+feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `Radio`), overlays (`Modal`, `Tooltip`, `Popover`, `DropdownMenu`), feedback (`Spinner`, `Toaster`), `IconButton` and `useFormFieldControl`, and fix behaviour and rendering across components
 
 **Added**
 
@@ -15,6 +15,14 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - `Switch`: a native checkbox with the `switch` role, for an on/off setting, with its own `label`, `description`, and `errorMessage`
 - `RadioGroup` and `Radio`: a native radio group with its own `label`, `description`, and `errorMessage`, and its options. A `Radio` outside a `RadioGroup` throws an error
 - Naming: the types require exactly one of `label`, `aria-label`, or `aria-labelledby` on `Checkbox`, `Switch`, and `Radio`, and a `label` on `RadioGroup`. `Textarea` and `Select` need a name from `FormField`, `Label`, or `aria-label`
+- `Spinner`: a turning icon with `size`, and either a `label` (a status region) or `decorative`
+- `IconButton`: a square, icon-only button built on `Button`, with a required `label` as its accessible name
+- `Modal`: a dialog on the native `dialog` element, opened by a `trigger` or controlled with `open`. `role="alertdialog"` requires a `description`. `onOpenChange(open, reason)` reports the reason for each request to open or close
+- `Toaster` and `createToastStore()`: short messages shown from any module, with an optional `action`. An `error` toast stays until it is dismissed
+- `Tooltip`: a short plain-text `children` on a focusable `trigger`, with `purpose` (`description` or `label`), `placement`, and controlled or uncontrolled opening
+- `Popover`: non-modal content opened by a `trigger`, with a required `aria-label` or `aria-labelledby`, `placement`, `align`, and controlled or uncontrolled opening
+- `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuGroup`, and `DropdownMenuSeparator`: a menu of actions named by its trigger, with keyboard navigation, `tone="danger"`, `disabled`, `onSelect`, and `as="a"` links
+- `IconButton`: a `tooltip` prop shows the `label` as visible text, off by default
 
 **Visual changes to check**
 
@@ -29,10 +37,13 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 
 - The generated CSS classes `lufa-show-*`, `lufa-hide-from-*`, and `lufa-*-override`. Use the `show`, `hide`, `showFrom`, and `hideFrom` props; the only visibility classes are now `lufa-hide` and `lufa-hide-at-<range>`
 - The unused `@headlessui/react` and `@heroicons/react` dependencies. The public API does not change and the install is smaller
+- The published JavaScript no longer contains JSDoc comments. The documentation stays in the `.d.ts` types
 
 **Browser support**
 
 - Responsive visibility uses media query range syntax, which requires Chrome 104, Firefox 63, or Safari 16.4
+- `Modal` uses the native `dialog` element. `Toaster` uses the Popover API, from Safari 17, and a fixed position before that. Both work from Safari 16.4
+- `Tooltip`, `Popover` and `DropdownMenu` use the Popover API, from Safari 17. Below it, a transformed or clipping parent can move or cut them; they work from Safari 16.4
 
 **Fixed**
 
