@@ -437,10 +437,11 @@ test.describe('Text Component', () => {
             <div
               style={
                 {
-                  fontFamily: 'serif',
+                  // Named fonts: see playwright/index.html
+                  fontFamily: "'Times New Roman', serif",
                   '--lufa-core-typography-body-font-family': 'Arial, sans-serif',
                   '--lufa-core-typography-heading-font-family': 'Georgia, serif',
-                  '--lufa-core-typography-code-font-family': 'monospace',
+                  '--lufa-core-typography-code-font-family': 'Menlo, monospace',
                 } as CSSProperties
               }
             >

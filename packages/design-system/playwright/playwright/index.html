@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Testing Page</title>
   </head>
-  <body style="background-color: var(--lufa-semantic-ui-background-page); color: var(--lufa-semantic-ui-text-primary)">
+  <!--
+    The font is named because Chromium on macOS changes its default one, from Times to Times New Roman, when it captures
+    an element taller than the viewport. The first screenshot would then not have the size of the next ones.
+  -->
+  <body
+    style="
+      background-color: var(--lufa-semantic-ui-background-page);
+      color: var(--lufa-semantic-ui-text-primary);
+      font-family: 'Times New Roman', serif;
+    "
+  >
     <div id="root"></div>
     <script type="module" src="./index.tsx"></script>
   </body>

@@ -304,7 +304,7 @@ test.describe('Bleed Component', () => {
                             fontSize: '10px',
                             margin: 0,
                             color: 'var(--lufa-semantic-ui-text-secondary)',
-                            fontFamily: 'monospace',
+                            fontFamily: 'Menlo, monospace',
                           }}
                         >
                           inline={typeof inlineVal === 'string' ? `"${inlineVal}"` : inlineVal}, block={blockVal}
