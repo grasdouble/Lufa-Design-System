@@ -28,6 +28,26 @@ Import the design system CSS in your application's entry point:
 import '@grasdouble/lufa_design-system/style.css';
 ```
 
+## Theme Attributes
+
+Generated token CSS is scoped to the `data-theme` attribute: the default theme and light mode tokens match `[data-theme]`, and dark or high-contrast tokens match `[data-theme][data-mode='…']`. The default theme uses an empty `data-theme` value. Choose one setup:
+
+- **Static, without `useTheme`:** set both attributes on `<html>`. Nothing else writes them.
+
+  ```html
+  <html lang="en" data-theme="" data-mode="light"></html>
+  ```
+
+- **With `useTheme`:** set only `data-theme` on `<html>`, and let the hook write `data-mode`. Light tokens already match `[data-theme]`, so the first paint is styled.
+
+  ```html
+  <html lang="en" data-theme=""></html>
+  ```
+
+  Do not set `data-mode` here: `initializeThemeController` treats an existing `data-mode` as an explicit mode, so `mode: 'auto'` would stay on light.
+
+See [Theming](./theming) for the hook.
+
 ## Basic Usage
 
 Import and use components in your application:
@@ -39,7 +59,7 @@ function App() {
   return (
     <Box padding="default" background="surface">
       <Stack direction="vertical" spacing="comfortable">
-        <Text variant="heading-lg">Welcome to Lufa Design System</Text>
+        <Text variant="h2">Welcome to Lufa Design System</Text>
         <Text>A modern, accessible design system built with React.</Text>
       </Stack>
     </Box>

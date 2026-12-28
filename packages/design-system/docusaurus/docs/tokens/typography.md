@@ -36,7 +36,7 @@ Semantic font size tokens based on usage:
 | ------ | -------------------------------------------- | -------------- | ----------- | ----------------------------- |
 | `xs`   | `--lufa-primitive-typography-font-size-xs`   | 12px           | Static      | Captions, labels              |
 | `sm`   | `--lufa-primitive-typography-font-size-sm`   | 14px           | Static      | Small body text               |
-| `base` | `--lufa-primitive-typography-font-size-body` | 16px           | Static      | Default body text             |
+| `base` | `--lufa-primitive-typography-font-size-base` | 16px           | Static      | Default body text             |
 | `lg`   | `--lufa-primitive-typography-font-size-lg`   | 18px           | Static      | Large body text               |
 | `xl`   | `--lufa-primitive-typography-font-size-xl`   | 20px           | Static      | Small headings                |
 | `2xl`  | `--lufa-primitive-typography-font-size-2xl`  | 24px           | 20px → 24px | Medium headings               |
@@ -59,7 +59,7 @@ Semantic font weight tokens:
 
 | Token      | CSS Variable                                       | Value | Usage            |
 | ---------- | -------------------------------------------------- | ----- | ---------------- |
-| `regular`  | `--lufa-primitive-typography-font-weight-regular`  | 400   | Body text        |
+| `normal`   | `--lufa-primitive-typography-font-weight-normal`   | 400   | Body text        |
 | `medium`   | `--lufa-primitive-typography-font-weight-medium`   | 500   | Emphasized text  |
 | `semibold` | `--lufa-primitive-typography-font-weight-semibold` | 600   | Headings, labels |
 | `bold`     | `--lufa-primitive-typography-font-weight-bold`     | 700   | Strong emphasis  |
@@ -71,7 +71,7 @@ Line height tokens for different text contexts:
 | Token     | CSS Variable                                      | Value | Usage             |
 | --------- | ------------------------------------------------- | ----- | ----------------- |
 | `tight`   | `--lufa-primitive-typography-line-height-tight`   | 1.25  | Headings          |
-| `base`    | `--lufa-primitive-typography-line-height-base`    | 1.5   | Body text         |
+| `normal`  | `--lufa-primitive-typography-line-height-normal`  | 1.5   | Body text         |
 | `relaxed` | `--lufa-primitive-typography-line-height-relaxed` | 1.75  | Long-form content |
 
 ## Letter Spacing
@@ -118,9 +118,9 @@ Letter-spacing is **not automatically applied** by components. Use it explicitly
 
 .body {
   font-family: var(--lufa-primitive-typography-font-family-sans);
-  font-size: var(--lufa-primitive-typography-font-size-body);
-  font-weight: var(--lufa-primitive-typography-font-weight-regular);
-  line-height: var(--lufa-primitive-typography-line-height-base);
+  font-size: var(--lufa-primitive-typography-font-size-base);
+  font-weight: var(--lufa-primitive-typography-font-weight-normal);
+  line-height: var(--lufa-primitive-typography-line-height-normal);
 }
 ```
 
@@ -144,24 +144,24 @@ The `Text` component provides pre-configured typography variants:
 import { Text } from '@grasdouble/lufa_design-system';
 
 // Headings
-<Text variant="heading-8xl">Display Heading</Text>
-<Text variant="heading-7xl">Marketing Hero</Text>
-<Text variant="heading-6xl">Hero Headline</Text>
-<Text variant="heading-5xl">Hero Heading</Text>
-<Text variant="heading-4xl">XL Heading</Text>
-<Text variant="heading-3xl">Large Heading</Text>
-<Text variant="heading-2xl">Medium Heading</Text>
-<Text variant="heading-xl">Small Heading</Text>
+<Text variant="h1">Display Heading</Text>
+<Text variant="h2">Section Heading</Text>
+<Text variant="h3">Subsection Heading</Text>
+<Text variant="h4">Small Heading</Text>
+<Text variant="h5">Minor Heading</Text>
+<Text variant="h6">Smallest Heading</Text>
 
 // Body text
-<Text variant="body-lg">Large body text</Text>
+<Text variant="body-large">Large body text</Text>
 <Text variant="body">Default body text</Text>
-<Text variant="body-sm">Small body text</Text>
+<Text variant="body-small">Small body text</Text>
 
 // Specialized
 <Text variant="caption">Caption text</Text>
-<Text variant="code">Monospace code</Text>
 <Text variant="label">Form label</Text>
+
+// Monospace: use fontFamily, not a variant
+<Text fontFamily="code">Monospace code</Text>
 ```
 
 ## Accessibility
@@ -202,7 +202,7 @@ Typography tokens adapt automatically across screen sizes using CSS `clamp()` fo
 
 /* Body text remains static for readability */
 .body-text {
-  font-size: var(--lufa-primitive-typography-font-size-body); /* Always 16px */
+  font-size: var(--lufa-primitive-typography-font-size-base); /* Always 16px */
 }
 ```
 

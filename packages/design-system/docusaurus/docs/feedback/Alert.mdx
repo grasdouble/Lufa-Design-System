@@ -1,0 +1,132 @@
+---
+id: alert
+title: Alert
+sidebar_label: Alert
+description: Semantic feedback container for errors, warnings, information, and success messages.
+---
+
+import BrowserOnly from '@docusaurus/BrowserOnly';
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { AllVariants, LiveDemo, WithOverriddenRole } from '../../src/dsExamples/feedback/alert';
+
+# Alert
+
+<DarkModeCompatible />
+
+A callout that tells the user about a result, a change, or a problem.
+
+## Overview
+
+The Alert component displays a short message with a semantic tone: error, warning, success, or info. Screen readers announce `error` messages as soon as they are inserted. The other variants need a live region that is already in the DOM (see Accessibility), so they are announced when their text changes.
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <BrowserOnly>{() => <LiveDemo />}</BrowserOnly> },
+    { id: 'variants', label: 'Variants', content: <BrowserOnly>{() => <AllVariants />}</BrowserOnly> },
+    { id: 'role', label: 'Role override', content: <BrowserOnly>{() => <WithOverriddenRole />}</BrowserOnly> },
+  ]}
+/>
+
+Use Alert when you need:
+
+- Confirmation after an action (saved, sent, updated)
+- Validation or request errors that the user must read
+- Warnings about limits, deadlines, or data loss
+- Information that applies to the whole page or a section
+
+Avoid Alert for transient messages that should disappear on their own, or for form field errors that belong next to the field.
+
+## Anatomy
+
+The Alert consists of the container and its message:
+
+```text
+┌─────────────────────────────────────┐
+│ Message text describing the result  │
+└─────────────────────────────────────┘
+```
+
+Parts:
+
+- Container: a `div` with the variant's background and text color
+- Message: the children, which should include a short text label for the tone
+
+## Usage
+
+```tsx
+import { Alert } from '@grasdouble/lufa_design-system';
+
+export function SaveFeedback() {
+  return <Alert variant="success">Your changes were saved.</Alert>;
+}
+```
+
+## Variants
+
+| Variant   | Default `role` | Default `aria-live` | Use when                               |
+| --------- | -------------- | ------------------- | -------------------------------------- |
+| `info`    | `status`       | `polite`            | Default. General information           |
+| `success` | `status`       | `polite`            | An action completed                    |
+| `warning` | `status`       | `polite`            | Attention is needed, but not a failure |
+| `error`   | `alert`        | `assertive`         | An action failed and needs attention   |
+
+## Props
+
+| Prop        | Type                                          | Default     | Description                                                              |
+| ----------- | --------------------------------------------- | ----------- | ------------------------------------------------------------------------ |
+| `variant`   | `'error' \| 'info' \| 'success' \| 'warning'` | `'info'`    | Semantic tone that sets the colors and the default announcement behavior |
+| `role`      | `string`                                      | by variant  | Native `role`. Overrides the default for the variant                     |
+| `aria-live` | `'off' \| 'polite' \| 'assertive'`            | by role     | Live region politeness. Overrides the default for the resolved role      |
+| `children`  | `React.ReactNode`                             | required    | Message content                                                          |
+| `className` | `string`                                      | `undefined` | Additional CSS classes to apply                                          |
+
+The component forwards its `ref` to the container and accepts other native `div` attributes except `color`.
+
+## Accessibility
+
+- Role and live region: `error` uses `role="alert"` with `aria-live="assertive"`, so the message interrupts the reader. The other variants use `role="status"` with `aria-live="polite"`, so the message waits for a pause.
+- Both defaults can be overridden. Pass `role` or `aria-live` to change how an Alert is announced. Overriding `aria-live` without a role keeps the variant's role.
+- Use the `error` variant sparingly. Assertive announcements interrupt the user.
+- Color is not the only signal. Start the message with a word that states the tone, such as "Error:" or "Saved:".
+- `error` uses `role="alert"`, so mounting it with its message is reliable.
+- `info`, `success`, and `warning` use `role="status"`. Keep the Alert, or a parent live region, mounted and change its children. A status region inserted together with its text is not reliably announced.
+
+```tsx
+import { Alert } from '@grasdouble/lufa_design-system';
+
+export function SessionNotice() {
+  return (
+    <Alert variant="warning" role="alert">
+      Warning: your session expires in 2 minutes.
+    </Alert>
+  );
+}
+```
+
+## Theming & Tokens
+
+`Alert` uses component tokens under `--lufa-component-alert-*`. Each variant has its own text and background tokens (`--lufa-component-alert-variant-<variant>-text` and `--lufa-component-alert-variant-<variant>-background`). Padding, border width, and border radius also come from component tokens. Tokens follow the active theme and mode, so high-contrast themes adjust the tones.
+
+## Do / Don’t
+
+:::tip Do
+
+- Use a short message that explains what happened and what to do next.
+- Include a text label that states the tone.
+- Reserve `error` for failures that the user must act on.
+  :::
+
+:::warning Don’t
+
+- Don’t use the `error` variant for routine validation messages.
+- Don’t rely on the background color alone to show the tone.
+- Don’t override `role` to `alert` for every message; frequent interruptions harm the experience.
+  :::
+
+## Related Components
+
+- [Badge](/docs/content/badge) - For compact status labels
+- [Button](/docs/interaction/button) - For actions that follow an alert
+- [Text](/docs/content/text) - For longer explanations inside the message

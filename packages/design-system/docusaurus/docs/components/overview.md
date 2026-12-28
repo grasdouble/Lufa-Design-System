@@ -42,7 +42,15 @@ Interactive elements like buttons, inputs, and form controls.
 
 - **[Button](/docs/interaction/button)** - Interactive button with variants, sizes, and states
 - **[Input](/docs/interaction/input)** - Text input field with design system styling
+- **[Accordion](/docs/interaction/accordion)** - Expandable disclosure built on native details and summary
+- **[FormField](/docs/interaction/form-field)** - Label, description, error, and one form control with the correct accessible links
 - **[Label](/docs/interaction/label)** - Text label for form controls and UI elements
+
+### Feedback
+
+Messages that announce results, warnings, and errors to the user.
+
+- **[Alert](/docs/feedback/alert)** - Semantic callout for errors, warnings, information, and success
 
 ### Composition
 
@@ -119,12 +127,12 @@ function UserCard({ name, email, role }) {
       <Stack direction="vertical" spacing="compact">
         <Stack direction="horizontal" spacing="compact" align="center">
           <Icon name="user" color="primary" />
-          <Text variant="heading-sm">{name}</Text>
+          <Text variant="h4">{name}</Text>
         </Stack>
-        <Text variant="body-sm" color="secondary">
+        <Text variant="body-small" color="secondary">
           {email}
         </Text>
-        <Text variant="caption" color="muted">
+        <Text variant="caption" color="tertiary">
           {role}
         </Text>
       </Stack>
@@ -154,10 +162,13 @@ function UserCard({ name, email, role }) {
 | Button         | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
 | Input          | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
 | Label          | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
+| Accordion      | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
+| FormField      | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
 | Card           | ✅ Stable | Composition | ✅         | ✅   | ✅         |
+| Alert          | ✅ Stable | Feedback    | ✅         | ✅   | ✅         |
 | Portal         | ✅ Stable | Utility     | ✅         | ✅   | ✅         |
 | VisuallyHidden | ✅ Stable | Utility     | ✅         | ✅   | ✅         |
-| DotNav         | ✅ Stable | Navigation  | —          | ✅   | ✅         |
+| DotNav         | ✅ Stable | Navigation  | ✅         | ✅   | ✅         |
 | useScrollSpy   | ✅ Stable | Hook        | ✅         | ✅   | Via DotNav |
 
 ## Next Steps

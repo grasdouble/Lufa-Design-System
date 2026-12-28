@@ -1,14 +1,14 @@
 # Architecture Decision Records (ADRs)
 
 **Last Updated:** 2026-02-24  
-**Total ADRs:** 13  
-**Implemented:** 13 | **Deprecated:** 0 | **Accepted:** 0
+**Total ADRs:** 14  
+**Implemented:** 14 | **Deprecated:** 0 | **Accepted:** 0
 
 ## About This Index
 
 This directory contains all Architecture Decision Records (ADRs) for the Lufa Design System. Each ADR documents a significant architectural decision, including the context, the decision made, and the consequences.
 
-**📊 [View Architecture Overview](../ARCHITECTURE.md)** - Complete architecture documentation
+**📊 [View Architecture Overview](../architecture.md)** - Complete architecture documentation
 
 **📝 Note:** All ADR filenames include UPPERCASE status for easier navigation: `ADR-{number}-{STATUS}-{short-name}.md`
 
@@ -28,12 +28,13 @@ Architecture Decision Records (ADRs) document important architectural decisions 
 
 ### Token Architecture
 
-| ADR                                                                         | Status         | Title                            | Description                                                                              | Date       | Impact   |
-| --------------------------------------------------------------------------- | -------------- | -------------------------------- | ---------------------------------------------------------------------------------------- | ---------- | -------- |
-| [ADR-004](./ADR-004-IMPLEMENTED-alpha-opacity-token-architecture.md)        | ✅ Implemented | Alpha/Opacity Token Architecture | Adds alpha/opacity tokens for transparent colors and overlays                            | 2026-01-26 | Medium   |
-| [ADR-007](./ADR-007-IMPLEMENTED-zero-value-token-handling.md)               | ✅ Implemented | Zero-Value Token Handling        | Fixes bug where `space-0` was 4px instead of 0px                                         | 2026-01-26 | Medium   |
-| [ADR-011](./ADR-011-IMPLEMENTED-token-architecture-primitives-immutable.md) | ✅ Implemented | Immutable Primitives Principle   | Establishes 4-level token architecture with immutable primitives                         | 2026-01-27 | Critical |
-| [ADR-013](./ADR-013-IMPLEMENTED-token-metadata-simplification.md)           | ✅ Implemented | Token Metadata Simplification    | Simplifies token metadata via convention over configuration; supersedes ADR-011 metadata | 2026-02-24 | High     |
+| ADR                                                                               | Status         | Title                                         | Description                                                                              | Date       | Impact   |
+| --------------------------------------------------------------------------------- | -------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------- | -------- |
+| [ADR-004](./ADR-004-IMPLEMENTED-alpha-opacity-token-architecture.md)              | ✅ Implemented | Alpha/Opacity Token Architecture              | Adds alpha/opacity tokens for transparent colors and overlays                            | 2026-01-26 | Medium   |
+| [ADR-007](./ADR-007-IMPLEMENTED-zero-value-token-handling.md)                     | ✅ Implemented | Zero-Value Token Handling                     | Fixes bug where `space-0` was 4px instead of 0px                                         | 2026-01-26 | Medium   |
+| [ADR-011](./ADR-011-IMPLEMENTED-token-architecture-primitives-immutable.md)       | ✅ Implemented | Immutable Primitives Principle                | Establishes 4-level token architecture with immutable primitives                         | 2026-01-27 | Critical |
+| [ADR-013](./ADR-013-IMPLEMENTED-token-metadata-simplification.md)                 | ✅ Implemented | Token Metadata Simplification                 | Simplifies token metadata via convention over configuration; supersedes ADR-011 metadata | 2026-02-24 | High     |
+| [ADR-014](./ADR-014-IMPLEMENTED-semantic-primitive-direct-reference-exception.md) | ✅ Implemented | Semantic-Primitive Direct Reference Exception | Allows direct semantic-to-primitive references for non-color scales                      | 2026-03-01 | —        |
 
 ### Responsive Design
 
@@ -81,7 +82,7 @@ If you're new to the design system, start with these critical ADRs:
 ## ADR Status Definitions
 
 - **👍🏻 Accepted** - Decision approved but not yet fully implemented (0 ADRs)
-- **✅ Implemented** - Decision implemented and in production (13 ADRs)
+- **✅ Implemented** - Decision implemented and in production (14 ADRs)
 - **🚧 Proposed** - Under review
 - **❌ Rejected** - Decision rejected
 - **⚠️ Deprecated** - Decision superseded by a newer ADR (0 ADRs)
@@ -89,7 +90,7 @@ If you're new to the design system, start with these critical ADRs:
 ## How to Propose a New ADR
 
 1. Copy an existing ADR as template
-2. Number your ADR (next available number: ADR-014)
+2. Number your ADR (next available number: ADR-015)
 3. Use the naming format: `ADR-{number}-PROPOSED-{short-name}.md` (start with "PROPOSED" status in UPPERCASE)
 4. Fill in the Context, Decision, and Consequences sections
 5. Submit for review via pull request
@@ -138,9 +139,9 @@ Related docs, standards, etc.
 
 ## Related Documentation
 
-- [Architecture Overview](../ARCHITECTURE.md) - Complete architecture documentation
-- [Token Architecture](../../tokens/_docs/token-architecture.md) - Token system overview
-- [Theme Switching Guide](../../themes/_docs/theme-switching-guide.md) - How to switch themes
+- [Architecture Overview](../architecture.md) - Complete architecture documentation
+- [Token Architecture](../../tokens/_docs/ARCHITECTURE.md) - Token system overview
+- [Theme Usage](../../themes/README.md) - How themes and modes are applied
 
 ## Archive Note
 

@@ -16,6 +16,17 @@ const sidebars: SidebarsConfig = {
   docs: [
     'intro',
     {
+      type: 'category',
+      label: 'Getting Started',
+      items: ['getting-started/installation', 'getting-started/theming', 'getting-started/usage'],
+    },
+    {
+      type: 'category',
+      label: 'Tokens',
+      items: ['tokens/colors', 'tokens/typography', 'tokens/spacing', 'tokens/shadows'],
+    },
+    'accessibility',
+    {
       type: 'link',
       label: '🎨 Interactive Playground',
       href: '/playground',
@@ -58,7 +69,19 @@ const sidebars: SidebarsConfig = {
           type: 'category',
           label: 'Interaction',
           collapsed: false,
-          items: ['interaction/button', 'interaction/input', 'interaction/label'],
+          items: [
+            'interaction/accordion',
+            'interaction/button',
+            'interaction/form-field',
+            'interaction/input',
+            'interaction/label',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'Feedback',
+          collapsed: false,
+          items: ['feedback/alert'],
         },
         {
           type: 'category',
