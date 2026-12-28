@@ -1,5 +1,13 @@
 # @grasdouble/lufa_design-system-themes
 
+## 1.1.13
+
+### Patch Changes
+
+- bd23f9f: Dependency updates
+- Updated dependencies [bd23f9f]
+  - @grasdouble/lufa_design-system-tokens@2.0.2
+
 ## 1.1.12
 
 ### Patch Changes
