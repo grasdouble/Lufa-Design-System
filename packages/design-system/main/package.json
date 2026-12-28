@@ -7,6 +7,9 @@
     "url": "https://github.com/grasdouble/lufa-design-system.git"
   },
   "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -35,7 +38,8 @@
     "prettier:check": "prettier --check .",
     "prettier:write": "prettier --write .",
     "preview": "vite preview",
-    "test:declaration-specifiers": "node --test scripts/declaration-specifiers.test.mjs",
+    "test:build-scripts": "node --test scripts/declaration-specifiers.test.mjs scripts/remove-stale-files.test.mjs",
+    "test:dist": "node --test scripts/dist.test.mjs",
     "test:validate-components": "node --test scripts/validate-components.test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "typecheck:consumer": "pnpm typecheck:consumer:bundler && pnpm typecheck:consumer:node16 && pnpm typecheck:consumer:nodenext",

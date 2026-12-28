@@ -12,7 +12,7 @@
       },
       "components": {
         "javascript": {
-          "description": "Main JS bundle (lufa-ui.mjs)",
+          "description": "JavaScript of an app that imports everything",
           "tracked": true,
           "failOnExceed": false
         },
@@ -24,6 +24,12 @@
       },
       "gzipped": {
         "max": 50,
+        "unit": "KB",
+        "failOnExceed": true
+      },
+      "buttonGzipped": {
+        "description": "JavaScript of an app that imports only Button. It grows when unused components can no longer be dropped",
+        "max": 6,
         "unit": "KB",
         "failOnExceed": true
       }
@@ -49,8 +55,9 @@
     "lastUpdated": "2026-12-28",
     "action": ".github/actions/design-system-performance-budgets/action.yml",
     "notes": [
-      "Bundle size budgets are for the minified JavaScript (minified in memory with Vite's minify) plus the published CSS, which the build already minifies; published files are not modified",
+      "The JavaScript is what an app downloads: a consumer entry is bundled and minified in memory with Vite, without the peer dependencies. The CSS is the published file, which the build already minifies. Published files are not modified",
       "Gzipped size is the minified JavaScript and CSS compressed separately with node:zlib at its default level, representing a consumer's network transfer size",
+      "The Button budget was set from 5.24 KB, with a margin of about 15%. One file for all modules, or no sideEffects in package.json, measures about 21 KB",
       "The published size (JS + CSS as published) is reported for information only and is not budgeted",
       "CSS cascade time measures CLI validation performance",
       "Playwright test execution time budget is in .github/config/playwright-budgets.json"

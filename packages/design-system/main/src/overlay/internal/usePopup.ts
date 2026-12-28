@@ -1,3 +1,5 @@
+'use client';
+
 import type { MouseEvent, RefObject } from 'react';
 import { useLayoutEffect, useReducer, useState } from 'react';
 

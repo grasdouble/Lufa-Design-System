@@ -30,7 +30,7 @@ The Lufa Design System uses a **multi-stage build pipeline** across 4 interconne
 | Package        | Build Tool                | Output Formats                          | Purpose                          |
 | -------------- | ------------------------- | --------------------------------------- | -------------------------------- |
 | **tokens**     | Style Dictionary 4.4      | CSS variables, JSON (values + metadata) | Token transformation pipeline    |
-| **main**       | Vite 7.3 (Library mode)   | ESM bundle, CSS, TypeScript types       | Component library                |
+| **main**       | Vite 7.3 (Library mode)   | ES modules, CSS, TypeScript types       | Component library                |
 | **storybook**  | Storybook 10.1 + Vite     | Static HTML site                        | Interactive documentation        |
 | **playwright** | Playwright CT 1.57 + Vite | Test server (dev mode)                  | Component testing infrastructure |
 
@@ -76,14 +76,18 @@ The Vite configuration supports **3 distinct modes**:
     target: 'esnext',
     minify: false,           // ❌ No minification (consumers handle this)
     sourcemap: true,         // ✅ Source maps for debugging
-    cssMinify: false,        // ❌ No CSS minification
+    cssMinify: true,
     outDir: 'dist',
+    emptyOutDir: false,      // scripts/remove-stale-files.mjs removes the old files after each build
     lib: {
       formats: ['es'],       // ESM only (modern bundlers)
       entry: 'src/index.ts',
       name: 'LufaDS',
       cssFileName: 'style',  // → dist/style.css
-      fileName: (format) => 'lufa-ui.mjs'  // → dist/lufa-ui.mjs
+      fileName: …            // entry → dist/lufa-ui.mjs, bundled packages → dist/vendor/
+    },
+    rolldownOptions: {
+      output: { preserveModules: true, preserveModulesRoot: 'src' }  // one file per module
     }
   }
 }
@@ -92,7 +96,10 @@ The Vite configuration supports **3 distinct modes**:
 **Key Design Decisions:**
 
 - **No minification**: Allows consumers to optimize with their own build tools
-- **ESM only**: Modern format, tree-shakeable, works with Vite/Webpack/Rollup
+- **ESM only**: Modern format, works with Vite/Webpack/Rollup
+- **One file per module, with `sideEffects: ["**/*.css"]`**: consumers drop the components they do not import. Neither works alone: `forwardRef()` calls and `displayName` assignments keep every component of a single file. `sideEffects: false` would make webpack drop `style.css`
+- **`'use client'` in the sources**: each file that uses a hook, a context or its own event handler starts with the directive, and the build keeps it in the module. `pnpm validate:components` reports a missing or a useless one. The other components stay usable in React Server Components
+- **No emptied output**: `pnpm dev` replaces the files in place, because Storybook and Docusaurus report the modules that are missing during a rebuild
 - **Sourcemaps enabled**: Better debugging experience for developers
 - **Single CSS file**: All component styles in `dist/style.css`
 
@@ -108,7 +115,7 @@ The types are emitted per source file, keeping the file structure: the entry is 
 
 **Plugin:** `vite-plugin-externalize-deps` (v0.10.0), configured in `vite.config.ts`
 
-Runtime `dependencies` and `peerDependencies` (React) are externalized. `devDependencies` are bundled, because the build leaves them out of the consumer's install. `lucide-react` is a devDependency of `main`, so its code is bundled into `dist/lufa-ui.mjs` and it is not a dependency a consumer installs. The package therefore has no `except` list and no separate `rollupOptions.external` override.
+Runtime `dependencies` and `peerDependencies` (React) are externalized. `devDependencies` are bundled, because the build leaves them out of the consumer's install. `lucide-react` is a devDependency of `main`, so its code is copied into `dist/vendor/` and it is not a dependency a consumer installs. The package therefore has no `except` list and no separate `rollupOptions.external` override.
 
 #### Pre-Build Step: Utility Class Generation
 
@@ -176,7 +183,7 @@ module.exports = {
 }
 ```
 
-After `pnpm build`, `pnpm typecheck:consumer` compiles `consumer-types/consumer.tsx` against the built package, as an app would import it, once for each of `bundler`, `node16` and `nodenext` module resolution. It catches a published type that does not resolve, because the test imports the package by its name and has no `paths` or `types` escape hatch.
+After `pnpm build`, `pnpm test:dist` checks the output: the directives, no stale file, no folder of the package manager. `pnpm typecheck:consumer` compiles `consumer-types/consumer.tsx` against the built package, as an app would import it, once for each of `bundler`, `node16` and `nodenext` module resolution. It catches a published type that does not resolve, because the test imports the package by its name and has no `paths` or `types` escape hatch.
 
 **Consumer Usage:**
 
@@ -563,7 +570,7 @@ cd ../main
 pnpm build
 # → pnpm generate:utilities --all  (pre-build)
 # → vite build
-# → dist/lufa-ui.mjs
+# → dist/lufa-ui.mjs (entry) and one .mjs per module
 # → dist/style.css
 # → dist/src/index.d.ts
 # → dist/THIRD-PARTY-LICENSES.md (licences of the bundled packages)
@@ -625,16 +632,16 @@ pnpm test-ct:ui  # Interactive test runner
 
 ### Summary Table
 
-| Package        | Output Files             | Format                | Size (est.) | Purpose                     |
-| -------------- | ------------------------ | --------------------- | ----------- | --------------------------- |
-| **tokens**     | `tokens.css`             | CSS custom properties | ~30KB       | CSS variable definitions    |
-|                | `tokens-values.json`     | JSON (nested)         | ~20KB       | TypeScript import           |
-|                | `tokens-metadata.json`   | JSON (with metadata)  | ~50KB       | Documentation               |
-| **main**       | `lufa-ui.mjs`            | ESM module            | ~150KB      | Component library           |
-|                | `style.css`              | CSS                   | ~80KB       | Component styles            |
-|                | `index.d.ts`             | TypeScript types      | ~50KB       | Type definitions            |
-| **storybook**  | `storybook-static/**`    | Static HTML/JS/CSS    | ~5MB        | Documentation site          |
-| **playwright** | `__snapshots__/**/*.png` | PNG images            | ~2MB        | Visual regression baselines |
+| Package        | Output Files              | Format                | Size (est.) | Purpose                     |
+| -------------- | ------------------------- | --------------------- | ----------- | --------------------------- |
+| **tokens**     | `tokens.css`              | CSS custom properties | ~30KB       | CSS variable definitions    |
+|                | `tokens-values.json`      | JSON (nested)         | ~20KB       | TypeScript import           |
+|                | `tokens-metadata.json`    | JSON (with metadata)  | ~50KB       | Documentation               |
+| **main**       | `lufa-ui.mjs`, `**/*.mjs` | ES modules            | ~170KB      | Component library           |
+|                | `style.css`               | CSS                   | ~80KB       | Component styles            |
+|                | `index.d.ts`              | TypeScript types      | ~50KB       | Type definitions            |
+| **storybook**  | `storybook-static/**`     | Static HTML/JS/CSS    | ~5MB        | Documentation site          |
+| **playwright** | `__snapshots__/**/*.png`  | PNG images            | ~2MB        | Visual regression baselines |
 
 ### Package Distribution
 
@@ -643,6 +650,8 @@ pnpm test-ct:ui  # Interactive test runner
 ```
 @grasdouble/lufa_design-system@0.6.0
 ├── dist/lufa-ui.mjs       (main entry)
+├── dist/**/*.mjs          (one file per module)
+├── dist/vendor/           (bundled packages)
 ├── dist/style.css         (styles)
 ├── dist/src/index.d.ts    (types)
 └── dist/THIRD-PARTY-LICENSES.md  (licences of the bundled packages)
@@ -679,7 +688,7 @@ pnpm test-ct:ui  # Interactive test runner
 **Optimizations:**
 
 - ✅ **No minification** - Consumers optimize with their own tools (Webpack, Vite, etc.)
-- ✅ **ESM only** - Tree-shakeable, smaller bundles for consumers
+- ✅ **ES modules, one file per module** - An app that imports only `Button` downloads about 5 KB (gzipped) instead of 21 KB
 - ✅ **lucide-react bundled** - Avoids version conflicts, reduces peer dep complexity
 - ✅ **External React** - Prevents duplicate React in consumer bundles
 - ✅ **CSS Modules** - Scoped styles, no naming conflicts
@@ -689,7 +698,7 @@ pnpm test-ct:ui  # Interactive test runner
 
 - Build time: **~15 seconds** (full rebuild)
 - Watch mode rebuild: **~2 seconds** (incremental)
-- Bundle size: **~150KB** (unminified ESM)
+- Size for an app: **77.98 KB** of JavaScript with every component, minified (26 KB gzipped)
 
 **Bundle Analysis Suggestions:**
 

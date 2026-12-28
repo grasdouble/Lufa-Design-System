@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentPropsWithoutRef, ElementType, ReactElement } from 'react';
 import { createContext } from 'react';
 

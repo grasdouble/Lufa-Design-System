@@ -1,6 +1,7 @@
 import path from 'node:path';
 import ts from 'typescript';
 
+import { createClientDirectiveCheck } from './check-client-directive.mjs';
 import { checkValue } from './check-values.mjs';
 
 const CONTRACT = /Accessibility contract:\s*(\S[\s\S]*)/i;
@@ -220,7 +221,7 @@ function checkInlineValues(source, report) {
   visit(source, '', false);
 }
 
-/** Checks the types, documentation and inline values of the components in `files`. */
+/** Checks the types, documentation, client directive and inline values of the components in `files`. */
 export function checkComponents(directory, files) {
   const program = createProgram(directory, files);
   const checker = program.getTypeChecker();
@@ -228,6 +229,7 @@ export function checkComponents(directory, files) {
   const warnings = [];
   const reportError = (finding) => errors.push(finding);
   const checkProps = createPropCheck(program, checker, reportError);
+  const checkClientDirective = createClientDirectiveCheck(checker, reportError);
 
   for (const file of files) {
     const source = program.getSourceFile(file);
@@ -277,6 +279,7 @@ export function checkComponents(directory, files) {
       }
     }
 
+    checkClientDirective(source);
     if (file.endsWith('.tsx')) checkInlineValues(source, reportError);
   }
   return { errors, warnings };

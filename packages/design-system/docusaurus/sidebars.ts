@@ -18,7 +18,12 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Getting Started',
-      items: ['getting-started/installation', 'getting-started/theming', 'getting-started/usage'],
+      items: [
+        'getting-started/installation',
+        'getting-started/theming',
+        'getting-started/usage',
+        'getting-started/bundlers',
+      ],
     },
     {
       type: 'category',

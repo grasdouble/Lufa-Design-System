@@ -1,3 +1,5 @@
+'use client';
+
 import type { ElementType, MouseEvent, PointerEvent, ReactElement } from 'react';
 import { forwardRef, useContext } from 'react';
 import { clsx } from 'clsx';

@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Internal base of `Checkbox`, `Radio`, and `Switch`. Not exported from the package.
  *
@@ -5,7 +7,6 @@
  * and states; only the drawn box differs. They share this component and one stylesheet instead of
  * keeping three copies in step, so their own folders hold no CSS file.
  */
-
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { forwardRef, useId } from 'react';
 import { clsx } from 'clsx';

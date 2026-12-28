@@ -1066,7 +1066,7 @@ Step 1: Tokens (Style Dictionary)
 
 Step 2: Components (Vite Library Mode)
 ├── Input:  TSX components
-└── Output: ESM bundle, .d.ts types
+└── Output: ES modules (one per source file), .d.ts types
 
 Step 3: Documentation (Optional)
 ├── Storybook: 203 stories in 47 files
@@ -1239,7 +1239,8 @@ test.describe('InteractionName', () => {
 
 | Metric                              | Target | Actual   | Status   |
 | ----------------------------------- | ------ | -------- | -------- |
-| **Bundle Size (minified, gzipped)** | <50KB  | 45.78 KB | ✅ Under |
+| **Bundle Size (minified, gzipped)** | <50KB  | 45.94 KB | ✅ Under |
+| **Only `Button` (JS, gzipped)**     | <6KB   | 5.24 KB  | ✅ Under |
 
 Measured by `node .github/actions/design-system-performance-budgets/measure-bundle-size.mjs`.
 
@@ -1319,6 +1320,7 @@ lufa-ds-cli theme-validate my-theme.css
 - CSS cascade validation: under 1000 ms (warning only)
 - Minified bundle (JS + CSS): 300 KB maximum (fails)
 - Gzipped bundle: 50 KB maximum (fails)
+- JavaScript of an app that imports only `Button`, gzipped: 6 KB maximum (fails)
 
 ---
 
@@ -1480,7 +1482,7 @@ pnpm ds:storybook:dev
 - ✅ 745 design tokens (4-level architecture)
 - ✅ 49 exported components (2506 Playwright tests listed)
 - ✅ 11 themes (default plus 10 bundled), in light, dark and high-contrast modes
-- ✅ 45.78 KB gzipped bundle (budget: 50 KB)
+- ✅ 45.94 KB gzipped bundle (budget: 50 KB)
 
 ---
 

@@ -1,3 +1,5 @@
+'use client';
+
 import type { FocusEvent, PointerEvent, ReactElement } from 'react';
 import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';

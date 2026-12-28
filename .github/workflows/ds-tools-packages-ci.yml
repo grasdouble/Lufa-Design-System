@@ -110,9 +110,10 @@ jobs:
         run: pnpm --filter @grasdouble/lufa_design-system-cli run validate:default-theme
 
       # Reads the built package through its exports, as an app does
-      - name: 📐 Check published types
+      - name: 📐 Check the published package
         run: |
-          pnpm --filter @grasdouble/lufa_design-system run test:declaration-specifiers
+          pnpm --filter @grasdouble/lufa_design-system run test:build-scripts
+          pnpm --filter @grasdouble/lufa_design-system run test:dist
           pnpm --filter @grasdouble/lufa_design-system run typecheck:consumer
 
       - name: 🔍 Run all DS checks

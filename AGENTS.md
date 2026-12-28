@@ -402,6 +402,9 @@ Rules when adding or modifying a component:
 - **Props** → all props must have a JSDoc description (enforced by `validate:components`)
 - **Refs** → forward refs to the underlying DOM element using `React.forwardRef`
 - **Tokens** → CSS must use semantic or component tokens for all dimensions, colors, spacing, durations, and font weights — no hard-coded values and no primitive or core tokens (enforced by `validate:components`); every referenced token must exist (enforced by `validate:token-usage`)
+- **Client directive** → a file starts with `'use client'` only when it uses a client React API (state, effect, ref, context), calls a hook that does, or creates an event handler. Any other file must not have it, so that it stays usable in React Server Components (enforced by `validate:components`)
+  - ✅ `'use client';` as the first statement of `Tabs.tsx`, which calls `useState`
+  - ❌ `'use client';` in `Box.tsx`, which only maps props to classes; every page that uses it would then download its code
 - **Export** → add the component and its types to the package's top-level `index.ts`
 - **Validate** → run `pnpm validate:components` and `pnpm validate:token-usage` from `packages/design-system/main/` after any component change
 

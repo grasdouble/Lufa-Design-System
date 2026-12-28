@@ -7,6 +7,7 @@
  * - props: every prop of an exported component has a JSDoc description;
  * - accessibility: every exported component documents its accessibility contract;
  * - styles: no hard-coded color, dimension, duration, font weight or breakpoint, and no primitive or core token;
+ * - client: `'use client'` is in every file that needs the client, and in no other;
  * - types: the props type of a component is exported (warning).
  *
  * Usage: node scripts/validate-components.js [--dir <path>] [--strict]

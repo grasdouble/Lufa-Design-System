@@ -1,3 +1,5 @@
+'use client';
+
 import type { AriaAttributes } from 'react';
 import { useLayoutEffect } from 'react';
 

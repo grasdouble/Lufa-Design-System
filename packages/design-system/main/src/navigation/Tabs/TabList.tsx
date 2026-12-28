@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode } from 'react';
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import { clsx } from 'clsx';

@@ -228,6 +228,8 @@ test.describe('Pagination links', () => {
       await expect(current(page)).toHaveText('6');
       await press(page, page.getByRole('link', { name: 'Next page' }));
       await expect.poll(() => hash(page)).toBe(`${routed}page-7`);
+      // The address changes before the links
+      await expect(current(page)).toHaveText('7');
       await press(page, page.getByRole('link', { name: 'Previous page' }));
       await expect.poll(() => hash(page)).toBe(`${routed}page-6`);
       await expect(page.getByRole('button', { name: 'page' })).toHaveCount(0);

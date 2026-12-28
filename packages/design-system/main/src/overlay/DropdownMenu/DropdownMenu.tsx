@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentPropsWithoutRef, ForwardedRef, KeyboardEvent, ReactElement, ReactNode, RefObject } from 'react';
 import { forwardRef, useId, useImperativeHandle, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';

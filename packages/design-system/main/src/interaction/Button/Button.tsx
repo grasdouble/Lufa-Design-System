@@ -1,3 +1,5 @@
+'use client';
+
 import type { AriaRole, ElementType, MouseEvent } from 'react';
 import { forwardRef } from 'react';
 import type { IconName } from '@content/Icon';

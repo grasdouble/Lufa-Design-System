@@ -579,12 +579,12 @@ Every component follows this pattern:
 
 ### Metrics
 
-| Metric                 | Current | Target  | Status |
-| ---------------------- | ------- | ------- | ------ |
-| **CSS Cascade**        | 8ms     | < 16ms  | ✅     |
-| **Bundle Size** (main) | ~150KB  | < 200KB | ✅     |
-| **Component Render**   | ~1ms    | < 5ms   | ✅     |
-| **Tree-Shaking**       | Yes     | Yes     | ✅     |
+| Metric                 | Current      | Target | Status |
+| ---------------------- | ------------ | ------ | ------ |
+| **CSS Cascade**        | 8ms          | < 16ms | ✅     |
+| **Bundle Size** (main) | 46KB gzipped | < 50KB | ✅     |
+| **Component Render**   | ~1ms         | < 5ms  | ✅     |
+| **Tree-Shaking**       | Yes          | Yes    | ✅     |
 
 ### Optimizations
 

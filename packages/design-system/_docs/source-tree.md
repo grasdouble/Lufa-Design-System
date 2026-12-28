@@ -192,7 +192,9 @@ main/
 ├── 📁 scripts/                       [SCRIPTS] Build automation
 │   └── generate-utilities.cjs        ⭐ Generates utility CSS from config files
 ├── 📁 dist/                          [OUTPUT] Built library (ESM + CSS + types)
-│   ├── lufa-ui.mjs                   → Main ESM bundle (145 KB)
+│   ├── lufa-ui.mjs                   → Entry, re-exports the modules
+│   ├── <category>/<Component>/*.mjs  → One file per module
+│   ├── vendor/                       → Bundled packages (lucide-react)
 │   ├── style.css                     → Compiled CSS (166 KB)
 │   ├── index.d.ts                    → TypeScript types entry
 │   └── *.d.ts                        → Component type definitions
@@ -227,7 +229,7 @@ Components/
 
 - **`src/index.ts`** - Main entry point, exports all public API
 - **`scripts/generate-utilities.cjs`** - Pre-build utility generation (runs before Vite)
-- **`vite.config.ts`** - Library mode config (ESM only, externalize dependencies and peer dependencies, bundle lucide-react as a devDependency)
+- **`vite.config.ts`** - Library mode config (ESM only, externalize dependencies and peer dependencies, bundle lucide-react as a devDependency, one file per module)
 
 **Package Exports:**
 

@@ -38,7 +38,15 @@ function expectedFindings(name) {
 const cli = (...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: PACKAGE_ROOT, encoding: 'utf8' });
 
 describe('rules', () => {
-  for (const name of ['props/fail', 'a11y/fail', 'styles/fail', 'generated/fail', 'unresolved', 'type-export/fail']) {
+  for (const name of [
+    'props/fail',
+    'a11y/fail',
+    'styles/fail',
+    'generated/fail',
+    'unresolved',
+    'type-export/fail',
+    'client/fail',
+  ]) {
     test(`${name} reports exactly the marked lines`, () => {
       const expected = expectedFindings(name);
       const { errors, warnings } = run(name);
@@ -47,7 +55,7 @@ describe('rules', () => {
     });
   }
 
-  for (const name of ['props/pass', 'a11y/pass', 'styles/pass', 'generated/pass', 'type-export/pass']) {
+  for (const name of ['props/pass', 'a11y/pass', 'styles/pass', 'generated/pass', 'type-export/pass', 'client/pass']) {
     test(`${name} reports nothing`, () => {
       const { errors, warnings, fileCount } = run(name);
       assert.notEqual(fileCount, 0);

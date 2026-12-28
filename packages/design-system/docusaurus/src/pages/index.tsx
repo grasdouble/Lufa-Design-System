@@ -40,7 +40,7 @@ function HomepageStatistics() {
       <div className="container">
         <div className={styles.statGrid}>
           <div className={styles.stat}>
-            <h3 className={styles.statNumber}>21</h3>
+            <h3 className={styles.statNumber}>40+</h3>
             <p className={styles.statLabel}>Components</p>
           </div>
           <div className={styles.stat}>

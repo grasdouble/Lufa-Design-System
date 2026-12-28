@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { forwardRef, useId, useMemo } from 'react';
 import { clsx } from 'clsx';

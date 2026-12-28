@@ -17,3 +17,4 @@ docs: correct installation, theming, Divider, typography and token-name referenc
 - The documentation of the published components is in the `.d.ts` types; the JavaScript no longer contains JSDoc comments
 - Installation: the guide and the package READMEs state the GitHub Packages registry line, the `read:packages` token passed through `GITHUB_TOKEN`, what a 401 means, and that `lucide-react` is not a dependency to install
 - Remove the unused `lucide-react` dependency of both packages
+- Bundlers and Next.js: new page on what an app downloads, and on the components that a React Server Component can use

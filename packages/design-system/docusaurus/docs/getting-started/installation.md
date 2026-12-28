@@ -111,6 +111,7 @@ import type { BoxProps, StackProps, TextProps } from '@grasdouble/lufa_design-sy
 - [Component Overview](/docs/components/overview) - Explore available components
 - [Design Tokens](/docs/tokens/colors) - Learn about the design token system
 - [Theming Guide](/docs/getting-started/theming) - Customize the design system
+- [Bundlers and Next.js](/docs/getting-started/bundlers) - What your app downloads, and server components
 
 :::note Work in Progress
 This documentation is currently being developed. More installation guides and setup instructions will be added soon.

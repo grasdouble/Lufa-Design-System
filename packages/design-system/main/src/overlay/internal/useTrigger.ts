@@ -1,5 +1,7 @@
+'use client';
+
 import type { ReactElement, Ref, RefObject } from 'react';
-import { cloneElement, useCallback, useEffect, useRef } from 'react';
+import { Children, cloneElement, isValidElement, useCallback, useEffect, useRef } from 'react';
 
 type Props = Record<string, unknown>;
 type Handler = (event: unknown) => void;
@@ -55,6 +57,13 @@ export function useTriggerRef(): RefObject<HTMLElement | null> {
 }
 
 /**
+ * The element of a trigger. The one that a server component wrote can arrive as a lazy node, which has
+ * no props to read: `Children` resolves it, and suspends until it is there.
+ */
+const resolveElement = (trigger: ReactElement): ReactElement =>
+  isValidElement(trigger) ? trigger : (Children.toArray(trigger)[0] as ReactElement);
+
+/**
  * Returns the trigger of an overlay with the props and the ref that the overlay adds to it. It keeps
  * its own ref and handlers, so several overlays can share a trigger.
  *
@@ -65,13 +74,14 @@ export function useTrigger<T extends ReactElement | undefined>(
   overlayRef: Ref<HTMLElement> | undefined,
   overlayProps: Props
 ): T {
-  const triggerProps = (trigger?.props ?? {}) as Props;
+  const element = trigger && resolveElement(trigger);
+  const triggerProps = (element?.props ?? {}) as Props;
   const triggerRef = triggerProps.ref as Ref<HTMLElement> | undefined;
 
   // Stable, so that the ref of the trigger is not called at every render.
   const ref = useCallback(
-    (element: HTMLElement) => {
-      const detachers = [attach(triggerRef, element), attach(overlayRef, element)];
+    (node: HTMLElement) => {
+      const detachers = [attach(triggerRef, node), attach(overlayRef, node)];
       return () => {
         for (const detach of detachers) detach();
       };
@@ -79,6 +89,6 @@ export function useTrigger<T extends ReactElement | undefined>(
     [triggerRef, overlayRef]
   );
 
-  if (!trigger) return trigger;
-  return cloneElement(trigger as ReactElement<Props>, { ...mergeProps(triggerProps, overlayProps), ref }) as T;
+  if (!element) return trigger;
+  return cloneElement(element as ReactElement<Props>, { ...mergeProps(triggerProps, overlayProps), ref }) as T;
 }

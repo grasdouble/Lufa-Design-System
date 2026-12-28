@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import type { ThemeMode, ThemeName } from './themeValues.js';

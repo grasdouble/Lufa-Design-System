@@ -28,6 +28,8 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - `Tabs`, `TabList`, `Tab`, and `TabPanel`: panels shown one at a time, controlled or uncontrolled, with an `automatic` or `manual` `activation`. The hidden panels stay mounted and keep their state
 - `Table` and `TableSortHeader`: a native table with a required `caption`. The parent writes the rows and sorts them. A table wider than its place scrolls, also with the keyboard
 - `Icon`: the `chevrons-up-down` name
+- Smaller apps: a bundler keeps only the components you import. An app with only `Button` downloads about 5 KB of JavaScript (gzipped, without React) instead of 21 KB. The package is now one file per module, so a browser that loads it without a bundler makes one request for each
+- React Server Components: every component can be written in a server component, for instance in Next.js. The ones with a state, a context or an event handler have `'use client'`; `Box`, `Text`, `Badge`, `Link` and the other layout and text components stay on the server, as do functions such as `getContrastRatio`. With `next build --webpack`, add the package to `optimizePackageImports`
 
 **Visual changes to check**
 

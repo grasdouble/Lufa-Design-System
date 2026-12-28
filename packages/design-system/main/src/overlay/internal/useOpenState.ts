@@ -1,3 +1,5 @@
+'use client';
+
 import { useLayoutEffect, useReducer, useRef, useState } from 'react';
 
 /** Open state shared by the overlays, controlled with `open` or uncontrolled with `defaultOpen`. */
