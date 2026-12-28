@@ -48,7 +48,8 @@ export type DotNavProps = {
  * Accessibility contract: renders a labeled `nav` containing native buttons.
  * The active button exposes `aria-current="location"` and all dots are keyboard
  * operable. Visible labels are hidden from assistive technology to avoid
- * duplicating each button's accessible name.
+ * duplicating each button's accessible name. In forced colors the active dot is
+ * filled and the others are outlined.
  *
  * @example
  * ```tsx

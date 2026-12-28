@@ -138,3 +138,21 @@
     transition: none;
   }
 }
+
+/* ========================================== */
+/* FORCED COLORS */
+/* ========================================== */
+
+/* Author backgrounds are removed, so other dots become rings and the active one a filled dot */
+@media (forced-colors: active) {
+  .dot-nav-dot {
+    background: Canvas;
+    border: var(--lufa-semantic-ui-border-width-thin) solid CanvasText;
+  }
+
+  .dot-nav-dot:hover,
+  .dot-nav-dot--active {
+    background: Highlight;
+    border-color: Highlight;
+  }
+}

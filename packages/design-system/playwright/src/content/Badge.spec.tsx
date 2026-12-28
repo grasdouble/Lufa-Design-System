@@ -267,6 +267,39 @@ test.describe('Badge Component', () => {
       expect(borderRadius).toContain('50%');
     });
 
+    test('should keep the dot visible in forced colors', async ({ mount, page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      const component = await mount(<Badge dot>Online</Badge>);
+      const colors = await component.evaluate((element) => ({
+        dot: getComputedStyle(element.querySelector('[aria-hidden]')!).backgroundColor,
+        text: getComputedStyle(element).color,
+        surface: getComputedStyle(element).backgroundColor,
+      }));
+      expect(colors.dot).toBe(colors.text);
+      expect(colors.dot).not.toBe(colors.surface);
+    });
+
+    for (const dir of ['ltr', 'rtl'] as const) {
+      test(`should tighten the padding on the side of the dot in ${dir}`, async ({ mount }) => {
+        const component = await mount(
+          <div dir={dir}>
+            <Badge dot>Online</Badge>
+          </div>
+        );
+        const padding = await component.locator('> span').evaluate((element) => {
+          const badge = element.getBoundingClientRect();
+          const dot = element.querySelector('[aria-hidden]')!.getBoundingClientRect();
+          const { paddingLeft, paddingRight } = getComputedStyle(element);
+          return { left: paddingLeft, right: paddingRight, dotOnLeft: dot.x - badge.x < badge.right - dot.right };
+        });
+        expect(padding).toEqual(
+          dir === 'ltr'
+            ? { left: '4px', right: '12px', dotOnLeft: true }
+            : { left: '12px', right: '4px', dotOnLeft: false }
+        );
+      });
+    }
+
     test('should position dot before content', async ({ mount }) => {
       const component = await mount(<Badge dot>Content</Badge>);
       const children = await component.evaluate((el) => Array.from(el.children).length);

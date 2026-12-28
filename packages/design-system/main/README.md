@@ -43,7 +43,7 @@ function App() {
     <Box padding="comfortable">
       <Stack direction="vertical" spacing="default">
         <Text variant="h2">Welcome to Lufa</Text>
-        <Text variant="body-md">Build amazing applications with our design system.</Text>
+        <Text variant="body">Build amazing applications with our design system.</Text>
         <Button variant="primary" size="md">
           Get Started
         </Button>

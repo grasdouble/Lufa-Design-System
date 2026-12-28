@@ -70,6 +70,16 @@ module.exports = {
 
   selectors: [
     {
+      comment: 'Disabled through a native ancestor, e.g. <fieldset disabled>',
+      selector: '.input:disabled',
+      properties: {
+        'background-color': 'var(--lufa-component-input-background-disabled)',
+        color: 'var(--lufa-component-input-text-disabled)',
+        'border-color': 'var(--lufa-component-input-border-disabled)',
+        cursor: 'var(--lufa-component-input-state-disabled-cursor)',
+      },
+    },
+    {
       comment: 'Placeholder text color',
       selector: '.input::placeholder',
       properties: {

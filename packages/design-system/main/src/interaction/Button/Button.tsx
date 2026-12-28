@@ -1,4 +1,4 @@
-import type { ElementType } from 'react';
+import type { AriaRole, ElementType, MouseEvent } from 'react';
 import { forwardRef } from 'react';
 import type { IconName } from '@content/Icon';
 import { Icon } from '@content/Icon';
@@ -87,8 +87,9 @@ type ButtonOwnProps = {
    * Native HTML button type.
    *
    * Legacy visual values (`solid`, `outline`, `ghost`) remain accepted during
-   * migration and are interpreted as `appearance`.
-   * @default 'button'
+   * migration and are interpreted as `appearance`. A custom `as` component
+   * receives the native type only when it is passed explicitly.
+   * @default 'button' for the native button element
    */
   type?: ButtonNativeType | ButtonAppearance;
 
@@ -159,6 +160,29 @@ type ButtonOwnProps = {
 export type ButtonProps<T extends ElementType = 'button'> = PolymorphicProps<T, ButtonOwnProps>;
 
 // ============================================
+// HELPERS
+// ============================================
+
+const isButtonAppearance = (value: unknown): value is ButtonAppearance =>
+  value === 'solid' || value === 'outline' || value === 'ghost';
+
+const isButtonNativeType = (value: unknown): value is ButtonNativeType =>
+  value === 'button' || value === 'submit' || value === 'reset';
+
+const preventActivation = (event: MouseEvent) => event.preventDefault();
+
+/** Props that make an element without a native disabled state inert. */
+const getDisabledGuard = (component: ElementType, role: AriaRole | undefined) => ({
+  'aria-disabled': true,
+  onClick: preventActivation,
+  onAuxClick: preventActivation,
+  // A consumer capture handler could stop the event before it reaches the guard above
+  onClickCapture: undefined,
+  ...(component === 'a' ? { href: undefined, role: role ?? 'link' } : { tabIndex: -1 }),
+  ...(typeof component !== 'string' && { disabled: true }),
+});
+
+// ============================================
 // COMPONENT
 // ============================================
 
@@ -168,13 +192,21 @@ export type ButtonProps<T extends ElementType = 'button'> = PolymorphicProps<T, 
  * Accessibility contract: the default render is a native `<button>` with
  * `type="button"` to avoid accidental form submission. Icon-only buttons must
  * provide an accessible name. Loading and disabled states expose native and
- * ARIA state while preventing activation.
+ * ARIA state while preventing activation. With reduced motion, transitions and the
+ * loading animation stop; the still spinner and `aria-busy` keep loading perceivable.
+ *
+ * Other elements have no native disabled state, so while disabled or loading they
+ * expose `aria-disabled` and ignore pointer, keyboard, and programmatic activation.
+ * `as="a"` also loses its `href`, which removes it from the tab order, and keeps
+ * `role="link"`. Custom components receive `disabled` and `tabIndex={-1}`; they must
+ * forward these props and the event handlers to their interactive element and respect
+ * `event.defaultPrevented`.
  */
 const ButtonImpl = <T extends ElementType = 'button'>(
   {
     as,
     appearance: appearanceProp,
-    type = 'button',
+    type,
     variant = 'primary',
     size = 'md',
     radius,
@@ -191,9 +223,9 @@ const ButtonImpl = <T extends ElementType = 'button'>(
 ) => {
   // Determine the element to render
   const Component = as ?? 'button';
-  const legacyAppearance = ['solid', 'outline', 'ghost'].includes(type) ? (type as ButtonAppearance) : undefined;
+  const legacyAppearance = isButtonAppearance(type) ? type : undefined;
   const appearance = appearanceProp ?? legacyAppearance ?? 'solid';
-  const nativeType = ['button', 'submit', 'reset'].includes(type) ? (type as ButtonNativeType) : 'button';
+  const nativeType = isButtonNativeType(type) ? type : undefined;
 
   // Compute final disabled state (disabled or loading)
   const isDisabled = disabled || loading;
@@ -226,14 +258,18 @@ const ButtonImpl = <T extends ElementType = 'button'>(
     className
   );
 
+  const isNativeButton = Component === 'button';
+
   // Determine proper button attributes based on element type
-  const elementSpecificProps =
-    Component === 'button'
-      ? {
-          type: nativeType,
-          disabled: isDisabled,
-        }
-      : {};
+  let elementSpecificProps = {};
+  if (isNativeButton) {
+    elementSpecificProps = { type: nativeType ?? 'button', disabled: isDisabled };
+  } else if (typeof Component !== 'string' && nativeType) {
+    elementSpecificProps = { type: nativeType };
+  }
+
+  // Applied after consumer props, so nothing passed by the consumer can re-enable the element
+  const disabledGuard = isDisabled && !isNativeButton ? getDisabledGuard(Component, htmlProps.role) : undefined;
 
   // Accessibility attributes
   const ariaProps = {
@@ -251,6 +287,7 @@ const ButtonImpl = <T extends ElementType = 'button'>(
       {...elementSpecificProps}
       {...ariaProps}
       {...htmlProps}
+      {...disabledGuard}
     >
       {/* Loading spinner (replaces left icon) */}
       {loading && <Icon name="loader" size={CONTROL_ICON_SIZE[size]} aria-hidden="true" />}

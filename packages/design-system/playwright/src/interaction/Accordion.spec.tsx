@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
@@ -48,6 +49,53 @@ test.describe('Accordion', () => {
 
     await expect(component).toHaveAttribute('open', '');
     await expect(component).toHaveAttribute('data-testid', 'faq-item');
+  });
+
+  for (const indicator of ['plus-minus', 'chevron'] as const) {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      test(`places the ${indicator} indicator at the inline end in ${dir}`, async ({ mount }) => {
+        const component = await mount(
+          <div dir={dir} style={{ width: '400px' }}>
+            <Accordion summary="Question" indicator={indicator}>
+              Answer
+            </Accordion>
+          </div>
+        );
+        const summary = (await component.locator('summary').boundingBox())!;
+        const label = (await component.getByText('Question').boundingBox())!;
+        const mark = (await component.locator('summary > [aria-hidden]').boundingBox())!;
+        const summaryEnd = summary.x + summary.width;
+
+        if (dir === 'ltr') {
+          expect(summaryEnd - (mark.x + mark.width)).toBeCloseTo(4, 1);
+          expect(label.x + label.width).toBeLessThan(mark.x);
+        } else {
+          expect(mark.x - summary.x).toBeCloseTo(4, 1);
+          expect(mark.x + mark.width).toBeLessThan(label.x);
+        }
+      });
+    }
+  }
+
+  test('shows the shared focus ring on a keyboard-focused summary', async ({ mount, page }) => {
+    const component = await mount(
+      <div
+        style={
+          {
+            '--lufa-component-shared-focus-outline-width': '3px',
+            '--lufa-component-shared-focus-outline-color': 'rgb(1, 2, 3)',
+            '--lufa-component-shared-focus-outline-offset': '5px',
+          } as CSSProperties
+        }
+      >
+        <Accordion summary="Question">Answer</Accordion>
+      </div>
+    );
+    const summary = component.locator('summary');
+    await page.keyboard.press('Tab');
+    await expect(summary).toBeFocused();
+    await expect(summary).toHaveCSS('outline', 'rgb(1, 2, 3) solid 3px');
+    await expect(summary).toHaveCSS('outline-offset', '5px');
   });
 
   test('passes accessibility checks', async ({ mount, page }) => {

@@ -5,8 +5,13 @@ export type { ButtonAppearance, ButtonNativeType, ButtonProps } from './Button';
 export { Input } from './Input';
 export type { InputProps } from './Input';
 
-export { FormField } from './FormField';
-export type { FormFieldProps } from './FormField';
+export { FormField, useFormFieldControl } from './FormField';
+export type {
+  FormFieldControlOptions,
+  FormFieldControlProps,
+  FormFieldProps,
+  UseFormFieldControlReturn,
+} from './FormField';
 
 export { Label } from './Label';
 export type { LabelProps } from './Label';

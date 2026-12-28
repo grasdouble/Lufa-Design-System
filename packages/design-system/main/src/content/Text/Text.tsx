@@ -39,7 +39,7 @@ import styles from './Text.module.css';
  * </Text>
  *
  * // Custom element with alignment
- * <Text as="span" variant="caption" align="center" color="muted">
+ * <Text as="span" variant="caption" align="center" color="secondary">
  *   Footer caption
  * </Text>
  * ```

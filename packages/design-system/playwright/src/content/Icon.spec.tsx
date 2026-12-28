@@ -165,6 +165,17 @@ test.describe('Icon Component', () => {
       });
     });
 
+    test.describe('Glyph size', () => {
+      for (const [size, pixels] of Object.entries({ xs: 16, sm: 20, md: 24, lg: 32, xl: 40 })) {
+        test(`should draw a ${pixels}px glyph for size="${size}"`, async ({ mount }) => {
+          const component = await mount(<Icon name="star" size={size as 'xs' | 'sm' | 'md' | 'lg' | 'xl'} />);
+          const box = (await component.locator('svg').boundingBox())!;
+          expect(box.width).toBeCloseTo(pixels, 1);
+          expect(box.height).toBeCloseTo(pixels, 1);
+        });
+      }
+    });
+
     test.describe('Color Variants', () => {
       const colorValues = [
         'currentColor',

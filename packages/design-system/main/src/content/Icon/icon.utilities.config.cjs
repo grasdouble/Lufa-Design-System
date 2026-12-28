@@ -57,6 +57,14 @@ module.exports = {
   // STANDALONE SELECTORS
   // ==========================================
   selectors: [
+    {
+      comment: 'The glyph fills the size of its wrapper, whatever its own width and height attributes',
+      selector: '.icon > svg',
+      properties: {
+        width: '100%',
+        height: '100%',
+      },
+    },
     // Visually hidden text for screen readers (used by title prop)
     {
       selector: '.visually-hidden',

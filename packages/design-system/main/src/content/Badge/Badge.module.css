@@ -102,5 +102,16 @@
 }
 
 .badge-with-dot {
-  padding-left: var(--lufa-semantic-ui-spacing-tight);
+  padding-inline-start: var(--lufa-semantic-ui-spacing-tight);
+}
+
+/* ========================================== */
+/* STANDALONE SELECTORS */
+/* ========================================== */
+
+@media (forced-colors: active) {
+  /* Forced colors remove author backgrounds; a system color keeps the dot visible */
+  .badge-dot {
+    background-color: CanvasText;
+  }
 }

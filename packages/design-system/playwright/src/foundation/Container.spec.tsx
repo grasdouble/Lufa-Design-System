@@ -18,13 +18,38 @@ test.describe('Container', () => {
     expect(tagName).toBe('section');
   });
 
-  test('should have max-width class when size is provided', async ({ mount }) => {
-    const component = await mount(<Container size="md">Content</Container>);
-    // We check if the class containing 'size-md' is present.
-    // Since we use CSS modules, the actual class name might be mangled, but the regex match is safer if we knew the format.
-    // However, visual regression is better for verifying styles.
-    // Here we just check visibility to ensure no crash.
-    await expect(component).toBeVisible();
+  test('should never be wider than its parent, whatever its padding', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ width: '400px' }}>
+        <Container data-testid="default">Content</Container>
+        <Container fluid data-testid="fluid">
+          Content
+        </Container>
+        <Container size="md" paddingInline="spacious" data-testid="padded">
+          Content
+        </Container>
+      </div>
+    );
+    const parent = (await component.boundingBox())!;
+    for (const id of ['default', 'fluid', 'padded']) {
+      const box = (await component.getByTestId(id).boundingBox())!;
+      expect(box.x).toBeCloseTo(parent.x, 1);
+      expect(box.width).toBeCloseTo(400, 1);
+    }
+  });
+
+  test('should constrain its width, padding included, and stay centered when size is provided', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ width: '400px' }}>
+        <Container size="xs" data-testid="container">
+          Content
+        </Container>
+      </div>
+    );
+    const parent = (await component.boundingBox())!;
+    const box = (await component.getByTestId('container').boundingBox())!;
+    expect(box.width).toBeCloseTo(320, 1);
+    expect(box.x - parent.x).toBeCloseTo(40, 1);
   });
 
   test('should pass a11y checks', async ({ mount, page }) => {

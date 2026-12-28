@@ -2,6 +2,7 @@ module.exports = {
   component: 'Container',
   outputFile: 'Container.module.css',
   base: {
+    'box-sizing': 'border-box', // Padding is part of the width, so the container never overflows its parent
     width: '100%',
     'margin-left': 'auto',
     'margin-right': 'auto',

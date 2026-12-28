@@ -76,7 +76,6 @@ import styles from './Icon.module.css';
  * Map of icon names to Lucide React components
  * Add new icons here as needed
  */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 const ICON_MAP = {
   // User & Navigation
   user: User,
@@ -120,7 +119,6 @@ const ICON_MAP = {
   heart: Heart,
   star: Star,
 } as const;
-/* eslint-enable @typescript-eslint/no-unsafe-assignment */
 
 /**
  * Valid icon names from the icon map
@@ -208,7 +206,6 @@ const IconImpl = <T extends ElementType = 'span'>(
   const Component = as ?? 'span';
 
   // Get the Lucide icon component
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const LucideIcon = ICON_MAP[name];
 
   // Guard: if icon name is not in map, render nothing or fallback

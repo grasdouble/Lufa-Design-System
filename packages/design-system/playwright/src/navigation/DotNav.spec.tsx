@@ -44,6 +44,31 @@ test.describe('DotNav', () => {
     expect(dimensionsUseTokens).toBe(true);
   });
 
+  test('should keep every dot visible and the active one distinct in forced colors', async ({ mount, page }) => {
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    const component = await mount(
+      <DotNav
+        sections={sections}
+        activeId="intro"
+        onSelect={() => undefined}
+        style={{ backgroundColor: 'Canvas', color: 'CanvasText' }}
+      />
+    );
+    const readDot = (name: string) =>
+      component.getByRole('button', { name }).evaluate((element) => {
+        const { backgroundColor, borderTopColor, borderTopStyle, borderTopWidth } = getComputedStyle(element);
+        return { backgroundColor, borderTopColor, borderTopStyle, borderTopWidth };
+      });
+    const canvas = await component.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const active = await readDot('Introduction');
+    const inactive = await readDot('Details');
+
+    expect(inactive).toMatchObject({ borderTopStyle: 'solid', borderTopWidth: '1px' });
+    expect(inactive.borderTopColor).not.toBe(canvas);
+    expect(active.backgroundColor).not.toBe(canvas);
+    expect(active.backgroundColor).not.toBe(inactive.backgroundColor);
+  });
+
   test('should support left positioning and pass accessibility checks', async ({ mount, page }) => {
     const component = await mount(
       <DotNav

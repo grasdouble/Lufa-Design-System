@@ -5,6 +5,8 @@ export type FormFieldContextValue = {
   describedBy?: string;
   invalid: boolean;
   required: boolean;
+  /** Points the field label at a control that sets its own id; returns the cleanup. */
+  registerControlId: (id: string) => () => void;
 };
 
 export const FormFieldContext = createContext<FormFieldContextValue | null>(null);

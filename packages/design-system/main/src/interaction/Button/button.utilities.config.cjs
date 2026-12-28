@@ -33,8 +33,10 @@ module.exports = {
     'font-weight': 'var(--lufa-primitive-typography-font-weight-semibold)',
     'text-decoration': 'none',
     'border-radius': 'var(--lufa-semantic-ui-border-radius-default)', // Default radius (8px)
-    transition:
-      'all var(--lufa-semantic-ui-transition-duration-fast) var(--lufa-semantic-ui-transition-timing-function-default)',
+    // Only what the hover, active, disabled, and loading states change
+    'transition-property': 'background-color, border-color, color, box-shadow, text-shadow, opacity',
+    'transition-duration': 'var(--lufa-semantic-ui-transition-duration-fast)',
+    'transition-timing-function': 'var(--lufa-semantic-ui-transition-timing-function-default)',
     'user-select': 'none',
     'white-space': 'nowrap',
     'box-shadow': 'var(--lufa-component-button-effect-glow-default)', // Themeable glow effect (default: none)
@@ -547,6 +549,15 @@ module.exports = {
   // ==========================================
   selectors: [
     {
+      comment: 'Disabled through a native ancestor, e.g. <fieldset disabled> (loading keeps its own look)',
+      selector: '.button:disabled:not(.loading)',
+      properties: {
+        opacity: 'var(--lufa-component-button-state-disabled-opacity)',
+        cursor: 'var(--lufa-component-button-state-disabled-cursor)',
+        'pointer-events': 'none',
+      },
+    },
+    {
       comment: 'Focus ring (keyboard navigation)',
       selector: '.button:focus-visible',
       properties: {
@@ -568,6 +579,22 @@ module.exports = {
       selector: '.button.loading > :first-child svg',
       properties: {
         animation: 'spin 1s linear infinite',
+      },
+    },
+    {
+      comment: 'Reduced motion — no state transition',
+      selector: '.button',
+      media: '(prefers-reduced-motion: reduce)',
+      properties: {
+        transition: 'none',
+      },
+    },
+    {
+      comment: 'Reduced motion — the still spinner and the loading opacity keep the state visible',
+      selector: '.button.loading > :first-child svg',
+      media: '(prefers-reduced-motion: reduce)',
+      properties: {
+        animation: 'none',
       },
     },
     {

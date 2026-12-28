@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
-import { useFormFieldContext } from '../FormField/FormFieldContext';
+import { useFormFieldControl } from '../FormField/useFormFieldControl';
 import styles from './Input.module.css';
 
 /**
@@ -53,7 +53,8 @@ export type InputProps = {
  * Accessibility contract: consumers must provide a visible label or `aria-label`.
  * `error` sets `aria-invalid`; native `aria-describedby` is supported directly.
  * Inside `FormField`, label, description, error, required, and invalid state are
- * connected automatically.
+ * connected automatically, and the label follows an `id` set on the input.
+ * An input disabled by an ancestor `fieldset` looks the same as one disabled directly.
  * Keyboard input and Tab navigation follow native input behavior. Themes must
  * retain a visible keyboard focus outline or shadow in both valid and invalid states.
  */
@@ -73,22 +74,23 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     },
     ref
   ) => {
-    const field = useFormFieldContext();
-    const describedBy = [field?.describedBy, ariaDescribedBy].filter(Boolean).join(' ') || undefined;
-    const invalid = ariaInvalid ?? (error || field?.invalid ? true : undefined);
+    const { controlProps, invalid } = useFormFieldControl({
+      id,
+      required,
+      invalid: error,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+    });
 
     return (
       <input
         ref={ref}
-        id={id ?? field?.inputId}
-        required={required ?? field?.required}
+        {...controlProps}
         disabled={disabled}
-        aria-describedby={describedBy}
-        aria-invalid={invalid}
         className={clsx(
           styles.input,
           styles[`size-${size}`],
-          (error || field?.invalid) && styles.error,
+          invalid && styles.error,
           fullWidth && styles.fullWidth,
           disabled && styles.disabled,
           className

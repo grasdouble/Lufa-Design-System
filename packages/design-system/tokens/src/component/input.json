@@ -609,13 +609,13 @@
       },
       "focus": {
         "outline": {
-          "$value": "none",
+          "$value": "{component.shared.focus.outline.width} solid transparent",
           "$type": "other",
-          "$description": "Keyboard focus outline; retain a visible outline or shadow in every theme",
+          "$description": "Keyboard focus outline; transparent because the focus shadow is the visible ring, but forced colors replace shadows with this outline",
           "$extensions": {
             "lufa": {
               "category": "input",
-              "useCase": "Keyboard focus outline; retain a visible outline or shadow in every theme",
+              "useCase": "Keyboard focus outline; keep a solid style in every theme so focus stays visible in forced colors",
               "themeable": true,
               "themeLevel": "advanced"
             }

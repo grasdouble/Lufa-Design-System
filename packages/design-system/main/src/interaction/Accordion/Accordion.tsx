@@ -10,7 +10,7 @@ import styles from './Accordion.module.css';
  * Accordion disclosure built on native `details` and `summary` elements.
  *
  * Accessibility contract: the browser supplies keyboard activation and expanded
- * state semantics. Consumers must provide a concise summary and meaningful
+ * state semantics, and keyboard focus shows the shared focus ring. Consumers must provide a concise summary and meaningful
  * content; each Accordion is independent, so multiple items may remain open.
  *
  * @example

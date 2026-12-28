@@ -25,6 +25,8 @@ import { expect, test } from '@playwright/experimental-ct-react';
 
 import { Button } from '@grasdouble/lufa_design-system';
 
+import { AnchorButtonHarness, CustomSubmitHarness, RouterButtonHarness } from './Button.harness';
+
 // ============================================
 // TEST SUITE: Basic Rendering
 // ============================================
@@ -309,6 +311,37 @@ test.describe('Button Component', () => {
       });
     });
 
+    test.describe('Disabled fieldset', () => {
+      test('should look disabled inside a disabled fieldset', async ({ mount }) => {
+        const component = await mount(
+          <div>
+            <Button disabled>Reference</Button>
+            <fieldset disabled>
+              <Button>Inherited</Button>
+            </fieldset>
+          </div>
+        );
+        const readStyles = (name: string) =>
+          component.getByRole('button', { name }).evaluate((element) => {
+            const { opacity, cursor, pointerEvents } = getComputedStyle(element);
+            return { opacity, cursor, pointerEvents };
+          });
+
+        await expect(component.getByRole('button', { name: 'Inherited' })).toBeDisabled();
+        expect(await readStyles('Inherited')).toEqual(await readStyles('Reference'));
+        expect((await readStyles('Inherited')).opacity).not.toBe('1');
+      });
+
+      test('should keep the loading appearance distinct from the disabled one', async ({ mount }) => {
+        const component = await mount(
+          <div style={{ '--lufa-semantic-interactive-opacity-loading': '0.61' } as React.CSSProperties}>
+            <Button loading>Saving</Button>
+          </div>
+        );
+        await expect(component.getByRole('button')).toHaveCSS('opacity', '0.61');
+      });
+    });
+
     test.describe('Combined States', () => {
       test('should handle both disabled and loading', async ({ mount }) => {
         const component = await mount(
@@ -510,6 +543,148 @@ test.describe('Button Component', () => {
       await expect(component).toHaveClass(/_variant-secondary/);
       await expect(component).toHaveClass(/_size-lg/);
       await expect(component).toHaveClass(/_radius-full/);
+    });
+  });
+
+  // ============================================
+  // TEST SUITE: Motion
+  // ============================================
+
+  test.describe('Motion', () => {
+    test('should only animate the properties its states change', async ({ mount }) => {
+      const component = await mount(<Button>Save</Button>);
+      await expect(component).toHaveCSS(
+        'transition-property',
+        'background-color, border-color, color, box-shadow, text-shadow, opacity'
+      );
+      await expect(component).not.toHaveCSS('transition-duration', '0s');
+    });
+
+    test('should spin the loader by default', async ({ mount }) => {
+      const component = await mount(<Button loading>Saving</Button>);
+      await expect(component.locator('svg')).toHaveCSS('animation-duration', '1s');
+    });
+
+    test('should stop all motion but keep loading perceivable with reduced motion', async ({ mount, page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const component = await mount(
+        <div>
+          <Button>Save</Button>
+          <Button loading>Saving</Button>
+        </div>
+      );
+      const idle = component.getByRole('button', { name: 'Save' });
+      const loading = component.getByRole('button', { name: 'Saving' });
+
+      await expect(idle).toHaveCSS('transition-property', 'none');
+      await expect(loading).toHaveCSS('transition-property', 'none');
+      await expect(loading.locator('svg')).toHaveCSS('animation-name', 'none');
+
+      await expect(loading.locator('svg')).toBeVisible();
+      await expect(loading).toHaveAttribute('aria-busy', 'true');
+      const readOpacity = (element: Element) => Number(getComputedStyle(element).opacity);
+      expect(await loading.evaluate(readOpacity)).toBeLessThan(await idle.evaluate(readOpacity));
+    });
+  });
+
+  // ============================================
+  // TEST SUITE: Disabled state on non-button elements
+  // ============================================
+
+  test.describe('Disabled state on non-button elements', () => {
+    const harnesses = [
+      { label: 'anchor', Harness: 'anchor' },
+      { label: 'router component', Harness: 'router' },
+    ] as const;
+    const states = [
+      { label: 'disabled', props: { disabled: true } },
+      { label: 'loading', props: { loading: true } },
+      { label: 'disabled with consumer overrides', props: { disabled: true, override: true } },
+    ] as const;
+
+    for (const { label, Harness } of harnesses) {
+      for (const state of states) {
+        test(`should not activate a ${label} when ${state.label}`, async ({ mount, page }) => {
+          const component = await mount(
+            Harness === 'anchor' ? <AnchorButtonHarness {...state.props} /> : <RouterButtonHarness {...state.props} />
+          );
+          const button = component.getByRole('link', { name: 'Continue' });
+          const initialUrl = page.url();
+
+          await expect(button).toHaveAttribute('aria-disabled', 'true');
+
+          const box = (await button.boundingBox())!;
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+          await button.evaluate((element: HTMLElement) => element.click());
+          await button.evaluate((element: HTMLElement) => element.focus());
+          await page.keyboard.press('Enter');
+
+          await expect(component.getByTestId('activations')).toHaveText('0');
+          expect(page.url()).toBe(initialUrl);
+        });
+      }
+
+      test(`should remove a disabled ${label} from the tab order`, async ({ mount, page }) => {
+        const component = await mount(
+          Harness === 'anchor' ? <AnchorButtonHarness disabled /> : <RouterButtonHarness disabled />
+        );
+        await component.getByRole('button', { name: 'Before' }).focus();
+        await page.keyboard.press('Tab');
+        await expect(component.getByRole('link', { name: 'Continue' })).not.toBeFocused();
+      });
+
+      test(`should activate an enabled ${label} once per click`, async ({ mount, page }) => {
+        const component = await mount(Harness === 'anchor' ? <AnchorButtonHarness /> : <RouterButtonHarness />);
+        const button = component.getByRole('link', { name: 'Continue' });
+
+        await expect(button).not.toHaveAttribute('aria-disabled');
+        await button.click();
+        await expect(component.getByTestId('activations')).toHaveText('1');
+        await expect(page).toHaveURL(Harness === 'anchor' ? /#destination$/ : /#routed$/);
+      });
+    }
+
+    test('should not expose a destination on a disabled anchor', async ({ mount }) => {
+      const component = await mount(<AnchorButtonHarness disabled />);
+      await expect(component.getByRole('link', { name: 'Continue' })).not.toHaveAttribute('href');
+    });
+
+    test('should not open a disabled router component in a new tab on middle click', async ({ mount, page }) => {
+      const component = await mount(<RouterButtonHarness disabled override />);
+      const popups: string[] = [];
+      page.context().on('page', (popup) => popups.push(popup.url()));
+
+      const box = (await component.getByRole('link', { name: 'Continue' }).boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'middle' });
+
+      // A new tab opens asynchronously; opening a known one afterwards proves the first would have been seen.
+      const known = await page.context().newPage();
+      await known.close();
+      expect(popups).toHaveLength(1);
+    });
+
+    test('should not leak button-only attributes to an enabled router component', async ({ mount }) => {
+      const component = await mount(<RouterButtonHarness />);
+      const link = component.getByRole('link', { name: 'Continue' });
+      await expect(link).not.toHaveAttribute('type');
+      await expect(link).not.toHaveAttribute('disabled');
+      await expect(link).not.toHaveAttribute('tabindex');
+    });
+
+    test('should forward an explicit native type to a custom component', async ({ mount }) => {
+      const component = await mount(<CustomSubmitHarness />);
+      await expect(component.getByRole('button', { name: 'Send' })).toHaveAttribute('type', 'submit');
+      await component.getByRole('button', { name: 'Send' }).click();
+      await expect(component.getByTestId('submissions')).toHaveText('1');
+    });
+
+    test('should disable a custom button component', async ({ mount }) => {
+      const component = await mount(<CustomSubmitHarness disabled />);
+      const button = component.getByRole('button', { name: 'Send' });
+      await expect(button).toBeDisabled();
+      await expect(button).toHaveAttribute('disabled');
+      await button.evaluate((element: HTMLElement) => element.click());
+      await expect(component.getByTestId('submissions')).toHaveText('0');
     });
   });
 

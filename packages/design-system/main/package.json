@@ -58,8 +58,6 @@
   },
   "dependencies": {
     "@grasdouble/lufa_design-system-tokens": "workspace:^",
-    "@headlessui/react": "^2.2.10",
-    "@heroicons/react": "^2.2.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.87.0"
   },

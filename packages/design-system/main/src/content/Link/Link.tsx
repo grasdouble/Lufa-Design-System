@@ -90,8 +90,8 @@ export type LinkProps<T extends ElementType = 'a'> = {
   href?: string;
 
   /**
-   * Link target — where to open the URL
-   * @default '_self'
+   * Link target — where to open the URL. Custom components receive it only when passed.
+   * @default '_self' for a native anchor
    */
   target?: '_self' | '_blank';
 
@@ -140,17 +140,7 @@ type LinkComponentProps<T extends ElementType> = LinkProps<T> & Omit<ComponentPr
  * Link component with ref forwarding
  */
 const LinkImpl = <T extends ElementType = 'a'>(
-  {
-    as,
-    href,
-    target = '_self',
-    rel,
-    variant = 'underline',
-    color,
-    className,
-    children,
-    ...htmlProps
-  }: LinkComponentProps<T>,
+  { as, href, target, rel, variant = 'underline', color, className, children, ...htmlProps }: LinkComponentProps<T>,
   ref: React.ForwardedRef<Element>
 ) => {
   // Determine the element to render
@@ -177,10 +167,19 @@ const LinkImpl = <T extends ElementType = 'a'>(
     className
   );
 
-  // Spread anchor props only when rendering as a native <a> or a custom component.
   // Native non-anchor elements (e.g. span, button) must not receive href/target/rel.
-  const isNativeAnchor = typeof Component === 'string' ? Component === 'a' : true;
-  const anchorProps = isNativeAnchor && href !== undefined ? { href, target, rel: resolvedRel } : {};
+  // Custom components (e.g. a router link) may build their own href, so they receive
+  // exactly what the consumer passed, plus the safe rel for new tabs.
+  let anchorProps = {};
+  if (typeof Component !== 'string') {
+    anchorProps = {
+      ...(href !== undefined && { href }),
+      ...(target !== undefined && { target }),
+      ...(resolvedRel !== undefined && { rel: resolvedRel }),
+    };
+  } else if (Component === 'a' && href !== undefined) {
+    anchorProps = { href, target: target ?? '_self', rel: resolvedRel };
+  }
 
   // Default type="button" for native <button> to prevent accidental form submission.
   const buttonProps = Component === 'button' && !('type' in htmlProps) ? { type: 'button' as const } : {};

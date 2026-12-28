@@ -92,6 +92,14 @@
 /* STANDALONE SELECTORS */
 /* ========================================== */
 
+/* Disabled through a native ancestor, e.g. <fieldset disabled> */
+.input:disabled {
+  background-color: var(--lufa-component-input-background-disabled);
+  color: var(--lufa-component-input-text-disabled);
+  border-color: var(--lufa-component-input-border-disabled);
+  cursor: var(--lufa-component-input-state-disabled-cursor);
+}
+
 /* Placeholder text color */
 .input::placeholder {
   color: var(--lufa-component-input-text-placeholder);

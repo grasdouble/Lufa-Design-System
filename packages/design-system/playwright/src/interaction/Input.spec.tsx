@@ -61,6 +61,38 @@ test.describe('Input theme customization', () => {
     await expect(input).toHaveCSS('border-top-color', 'rgb(185, 28, 28)');
   });
 
+  for (const { state, error } of [
+    { state: 'valid', error: false },
+    { state: 'invalid', error: true },
+  ]) {
+    test(`keeps a visible focus outline on a ${state} input in forced colors`, async ({ mount, page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      const component = await mount(<Input error={error} aria-label="Field" />);
+      await expect(component).toHaveCSS('outline-style', 'none');
+
+      await page.keyboard.press('Tab');
+      await expect(component).toBeFocused();
+      await expect(component).toHaveCSS('outline-style', 'solid');
+      await expect(component).toHaveCSS('outline-width', '2px');
+      const colors = await component.evaluate((element) => {
+        const { outlineColor, backgroundColor } = getComputedStyle(element);
+        return { outlineColor, backgroundColor };
+      });
+      expect(colors.outlineColor).not.toMatch(/, 0\)$/);
+      expect(colors.outlineColor).not.toBe(colors.backgroundColor);
+    });
+  }
+
+  test('keeps the focus outline invisible outside forced colors, where the shadow is the indicator', async ({
+    mount,
+    page,
+  }) => {
+    const component = await mount(<Input aria-label="Field" />);
+    await page.keyboard.press('Tab');
+    await expect(component).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+    await expect(component).not.toHaveCSS('box-shadow', 'none');
+  });
+
   test('themes FormField spacing, label, and feedback without nested Text components', async ({ mount }) => {
     const component = await mount(
       <div
@@ -157,6 +189,30 @@ test.describe('Input', () => {
     const component = await mount(<Input disabled placeholder="Disabled" />);
     await expect(component).toBeDisabled();
     await expect(component).toHaveClass(/disabled/);
+  });
+
+  test('should look disabled inside a disabled fieldset', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        <Input disabled aria-label="Reference" />
+        <Input aria-label="Enabled" />
+        <fieldset disabled>
+          <Input aria-label="Inherited" />
+          <Input error aria-label="Inherited error" />
+        </fieldset>
+      </div>
+    );
+    const readStyles = (name: string) =>
+      component.getByRole('textbox', { name, exact: true }).evaluate((element) => {
+        const { backgroundColor, color, borderTopColor, cursor } = getComputedStyle(element);
+        return { backgroundColor, color, borderTopColor, cursor };
+      });
+    const reference = await readStyles('Reference');
+
+    await expect(component.getByRole('textbox', { name: 'Inherited', exact: true })).toBeDisabled();
+    expect(await readStyles('Enabled')).not.toEqual(reference);
+    expect(await readStyles('Inherited')).toEqual(reference);
+    expect(await readStyles('Inherited error')).toEqual(reference);
   });
 
   test('should apply fullWidth state', async ({ mount }) => {

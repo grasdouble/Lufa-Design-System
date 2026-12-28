@@ -92,22 +92,43 @@ test.describe('AspectRatio Component', () => {
   });
 
   test.describe('Custom Ratio Values', () => {
-    test('renders custom ratio with inline style', async ({ mount, page }) => {
-      await mount(<AspectRatio ratio={2.5} data-testid="aspect-ratio" />);
-      const element = page.getByTestId('aspect-ratio');
+    for (const { ratio, height } of [
+      { ratio: 2.5, height: 160 },
+      { ratio: 0.8, height: 500 },
+    ]) {
+      test(`gives a custom ${ratio} ratio its proportional height`, async ({ mount }) => {
+        const component = await mount(
+          <div style={{ width: '400px' }}>
+            <AspectRatio ratio={ratio} data-testid="aspect-ratio" />
+          </div>
+        );
+        const box = (await component.getByTestId('aspect-ratio').boundingBox())!;
+        expect(box.width).toBeCloseTo(400, 0);
+        expect(box.height).toBeCloseTo(height, 0);
+      });
+    }
 
-      // Custom ratios should have inline style with CSS variable
-      const style = await element.getAttribute('style');
-      expect(style).toContain('--aspect-ratio-padding');
+    test('keeps the proportions of a custom ratio when consumer styles are passed', async ({ mount }) => {
+      const component = await mount(
+        <div style={{ width: '400px' }}>
+          <AspectRatio ratio={2.5} style={{ opacity: 0.5 }} data-testid="aspect-ratio" />
+        </div>
+      );
+      const element = component.getByTestId('aspect-ratio');
+      await expect(element).toHaveCSS('opacity', '0.5');
+      expect((await element.boundingBox())!.height).toBeCloseTo(160, 0);
     });
 
-    test('custom ratio calculates correct padding', async ({ mount, page }) => {
-      // For ratio 2.5 (5:2), padding should be (1/2.5) * 100 = 40%
-      await mount(<AspectRatio ratio={2.5} data-testid="aspect-ratio" />);
-      const element = page.getByTestId('aspect-ratio');
-
-      const style = await element.getAttribute('style');
-      expect(style).toContain('40%');
+    test('does not let a nested custom ratio change its parent ratio', async ({ mount }) => {
+      const component = await mount(
+        <div style={{ width: '400px' }}>
+          <AspectRatio ratio={1} data-testid="outer">
+            <AspectRatio ratio={2.5} data-testid="inner" />
+          </AspectRatio>
+        </div>
+      );
+      expect((await component.getByTestId('outer').boundingBox())!.height).toBeCloseTo(400, 0);
+      expect((await component.getByTestId('inner').boundingBox())!.height).toBeCloseTo(160, 0);
     });
   });
 

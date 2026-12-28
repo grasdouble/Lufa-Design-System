@@ -66,6 +66,54 @@ test.describe('Divider Component', () => {
       await expect(vertical).toHaveClass(/orientation-vertical/);
     });
 
+    for (const spacing of ['compact', 'default', 'comfortable'] as const) {
+      const pixels = { compact: 8, default: 16, comfortable: 24 }[spacing];
+
+      test(`${spacing} spacing separates a horizontal divider vertically without overflow`, async ({ mount }) => {
+        const component = await mount(
+          <div style={{ display: 'flow-root', width: '400px' }}>
+            <Divider spacing={spacing} data-testid="divider" />
+          </div>
+        );
+        const parent = (await component.boundingBox())!;
+        const box = (await component.getByTestId('divider').boundingBox())!;
+        expect(box.x).toBeCloseTo(parent.x, 1);
+        expect(box.width).toBeCloseTo(400, 1);
+        expect(box.y - parent.y).toBeCloseTo(pixels, 1);
+        expect(parent.y + parent.height - (box.y + box.height)).toBeCloseTo(pixels, 1);
+      });
+
+      test(`${spacing} spacing separates a vertical divider horizontally without overflow`, async ({ mount }) => {
+        const component = await mount(
+          <div style={{ display: 'flex', width: '400px', height: '100px' }}>
+            <div data-testid="before" style={{ width: '50px' }} />
+            <Divider orientation="vertical" spacing={spacing} data-testid="divider" />
+            <div data-testid="after" style={{ width: '50px' }} />
+          </div>
+        );
+        const parent = (await component.boundingBox())!;
+        const before = (await component.getByTestId('before').boundingBox())!;
+        const box = (await component.getByTestId('divider').boundingBox())!;
+        const after = (await component.getByTestId('after').boundingBox())!;
+        expect(box.y).toBeCloseTo(parent.y, 1);
+        expect(box.height).toBeCloseTo(100, 1);
+        expect(box.x - (before.x + before.width)).toBeCloseTo(pixels, 1);
+        expect(after.x - (box.x + box.width)).toBeCloseTo(pixels, 1);
+      });
+    }
+
+    test('a vertical divider fits a block parent', async ({ mount }) => {
+      const component = await mount(
+        <div style={{ width: '400px', height: '100px' }}>
+          <Divider orientation="vertical" data-testid="divider" />
+        </div>
+      );
+      const parent = (await component.boundingBox())!;
+      const box = (await component.getByTestId('divider').boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(parent.y);
+      expect(box.y + box.height).toBeLessThanOrEqual(parent.y + parent.height);
+    });
+
     test('horizontal divider has correct ARIA orientation', async ({ mount }) => {
       const component = await mount(<Divider orientation="horizontal" />);
       await expect(component).toHaveAttribute('aria-orientation', 'horizontal');
@@ -126,6 +174,25 @@ test.describe('Divider Component', () => {
   // ==========================================
 
   test.describe('Line Styles', () => {
+    for (const orientation of ['horizontal', 'vertical'] as const) {
+      test(`${orientation} lines stay visible in forced colors`, async ({ mount, page }) => {
+        await page.emulateMedia({ forcedColors: 'active' });
+        const component = await mount(
+          <div style={{ display: 'flex', height: '100px', color: 'CanvasText', backgroundColor: 'Canvas' }}>
+            <Divider orientation={orientation} data-testid="solid" />
+            <Divider orientation={orientation} lineStyle="dashed" data-testid="dashed" />
+          </div>
+        );
+        const text = await component.evaluate((element) => getComputedStyle(element).color);
+        await expect(component).not.toHaveCSS('background-color', text);
+        await expect(component.getByTestId('solid')).toHaveCSS('background-color', text);
+        const dashes = await component
+          .getByTestId('dashed')
+          .evaluate((element) => getComputedStyle(element).backgroundImage);
+        expect(dashes).toContain(text);
+      });
+    }
+
     test('renders solid line style', async ({ mount }) => {
       const component = await mount(<Divider lineStyle="solid" />);
       await expect(component).toHaveClass(/line-style-solid/);
@@ -320,7 +387,7 @@ test.describe('Divider Component', () => {
                 color: 'var(--lufa-semantic-ui-text-secondary)',
               }}
             >
-              Vertical Dividers - Emphasis Levels sdsdsdsdds
+              Vertical Dividers - Emphasis Levels
             </h2>
             <div style={{ display: 'flex', gap: '24px', height: '120px', alignItems: 'stretch' }}>
               {emphasisLevels.map((emphasis) => (

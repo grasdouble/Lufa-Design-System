@@ -21,6 +21,8 @@ import { expect, test } from '@playwright/experimental-ct-react';
 
 import { Link } from '@grasdouble/lufa_design-system';
 
+import { RouterLinkHarness } from './Link.harness';
+
 // ============================================
 // TEST SUITE: Basic Rendering
 // ============================================
@@ -186,6 +188,34 @@ test.describe('Link Component', () => {
       );
       const href = await component.getAttribute('href');
       expect(href).toBeNull();
+    });
+
+    test('should open a router link in a new tab when target="_blank" is passed', async ({ mount, page }) => {
+      const component = await mount(<RouterLinkHarness target="_blank" />);
+      const popupPromise = page.waitForEvent('popup', { timeout: 3000 });
+      await component.click();
+      const popup = await popupPromise;
+      await expect(popup).toHaveURL(/#about$/);
+      expect(await popup.evaluate(() => window.opener === null)).toBe(true);
+      await expect(component).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    test('should forward an explicit rel to a router link', async ({ mount }) => {
+      const component = await mount(<RouterLinkHarness target="_blank" rel="nofollow" />);
+      await expect(component).toHaveAttribute('target', '_blank');
+      await expect(component).toHaveAttribute('rel', 'nofollow');
+    });
+
+    test('should not send default target or rel to a router link', async ({ mount }) => {
+      const component = await mount(<RouterLinkHarness />);
+      await expect(component).not.toHaveAttribute('target');
+      await expect(component).not.toHaveAttribute('rel');
+    });
+
+    test('should not send the default target to a custom component receiving href', async ({ mount }) => {
+      const component = await mount(<RouterLinkHarness href="#from-href" />);
+      await expect(component).toHaveAttribute('href', '#from-href');
+      await expect(component).not.toHaveAttribute('target');
     });
 
     test('should render as button when as="button"', async ({ mount }) => {

@@ -16,9 +16,9 @@
 /* Base Divider class */
 .divider {
   border: 0;
-  margin: 0;
   --divider-color: var(--lufa-component-divider-emphasis-default-color);
   --divider-thickness: var(--lufa-component-divider-emphasis-default-thickness);
+  --divider-spacing: var(--lufa-component-divider-spacing-default);
 }
 
 /* ========================================== */
@@ -29,12 +29,16 @@
   width: 100%;
   height: var(--divider-thickness);
   display: block;
+  margin-block: var(--divider-spacing);
+  margin-inline: 0;
 }
 
 .orientation-vertical {
   width: var(--divider-thickness);
   height: 100%;
   display: inline-block;
+  margin-block: 0;
+  margin-inline: var(--divider-spacing);
 }
 
 /* ========================================== */
@@ -71,24 +75,15 @@
 /* ========================================== */
 
 .spacing-compact {
-  margin-top: var(--lufa-component-divider-spacing-compact);
-  margin-bottom: var(--lufa-component-divider-spacing-compact);
-  margin-left: var(--lufa-component-divider-spacing-compact);
-  margin-right: var(--lufa-component-divider-spacing-compact);
+  --divider-spacing: var(--lufa-component-divider-spacing-compact);
 }
 
 .spacing-default {
-  margin-top: var(--lufa-component-divider-spacing-default);
-  margin-bottom: var(--lufa-component-divider-spacing-default);
-  margin-left: var(--lufa-component-divider-spacing-default);
-  margin-right: var(--lufa-component-divider-spacing-default);
+  --divider-spacing: var(--lufa-component-divider-spacing-default);
 }
 
 .spacing-comfortable {
-  margin-top: var(--lufa-component-divider-spacing-comfortable);
-  margin-bottom: var(--lufa-component-divider-spacing-comfortable);
-  margin-left: var(--lufa-component-divider-spacing-comfortable);
-  margin-right: var(--lufa-component-divider-spacing-comfortable);
+  --divider-spacing: var(--lufa-component-divider-spacing-comfortable);
 }
 
 /* ========================================== */
@@ -125,4 +120,16 @@
     transparent var(--lufa-component-divider-dash-size),
     transparent var(--lufa-component-divider-dash-gap)
   );
+}
+
+/* ========================================== */
+/* STANDALONE SELECTORS */
+/* ========================================== */
+
+@media (forced-colors: active) {
+  /* Forced colors remove author backgrounds and gradients; keep them, drawn in a system color */
+  .divider {
+    --divider-color: CanvasText;
+    forced-color-adjust: none;
+  }
 }

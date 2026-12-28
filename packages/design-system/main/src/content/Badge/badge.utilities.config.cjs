@@ -111,9 +111,20 @@ module.exports = {
       'flex-shrink': '0',
     },
 
-    // Badge with dot (add left padding for visual balance)
+    // Badge with dot (tighter padding on the side of the dot for visual balance)
     'badge-with-dot': {
-      'padding-left': 'var(--lufa-semantic-ui-spacing-tight)', // Slightly less than default padding
+      'padding-inline-start': 'var(--lufa-semantic-ui-spacing-tight)', // Slightly less than default padding
     },
   },
+
+  selectors: [
+    {
+      comment: 'Forced colors remove author backgrounds; a system color keeps the dot visible',
+      selector: '.badge-dot',
+      media: '(forced-colors: active)',
+      properties: {
+        'background-color': 'CanvasText',
+      },
+    },
+  ],
 };

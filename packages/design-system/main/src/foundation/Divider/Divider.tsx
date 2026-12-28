@@ -91,7 +91,8 @@ export type DividerProps<T extends ElementType = 'hr'> = {
   emphasis?: EmphasisValue;
 
   /**
-   * Spacing around the divider (margin)
+   * Space on both sides of the line: above and below a horizontal divider,
+   * at the inline start and end of a vertical one
    * @default 'default'
    */
   spacing?: SpacingValue;
@@ -129,6 +130,9 @@ export type PolymorphicDividerProps<T extends ElementType = 'hr'> = DividerProps
  *
  * Creates a visual boundary between content sections.
  * Supports both horizontal and vertical orientations with customizable styling.
+ *
+ * Accessibility contract: exposes a `separator` with its orientation and adds no
+ * keyboard behavior. The line stays visible in forced colors.
  */
 const DividerImpl = <T extends ElementType = 'hr'>(
   {

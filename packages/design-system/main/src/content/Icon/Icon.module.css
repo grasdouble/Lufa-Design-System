@@ -90,6 +90,12 @@
 /* STANDALONE SELECTORS */
 /* ========================================== */
 
+/* The glyph fills the size of its wrapper, whatever its own width and height attributes */
+.icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
