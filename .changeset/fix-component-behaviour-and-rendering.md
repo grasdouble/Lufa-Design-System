@@ -4,11 +4,18 @@
 "@grasdouble/lufa_design-system-tokens": minor
 ---
 
-feat: add `useFormFieldControl`, and fix behaviour and rendering across components
+feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `Radio`) and `useFormFieldControl`, and fix behaviour and rendering across components
 
 **Added**
 
 - `useFormFieldControl`, with its types, connects any native control (`select`, `textarea`, or your own) to `FormField`
+- `Textarea`: a native `textarea` with `size`, `error`, `rows`, `resize`, and `autoGrow`. Its label, description, and error message come from `FormField`
+- `Select`: a native single-choice `select` with `size`, `error`, and `placeholder` (an empty first option). Its label, description, and error message come from `FormField`
+- `Checkbox`: a native checkbox with its own `label`, `description`, and `errorMessage`, and a mixed state with `indeterminate`
+- `Switch`: a native checkbox with the `switch` role, for an on/off setting, with its own `label`, `description`, and `errorMessage`
+- `RadioGroup` and `Radio`: a native radio group with its own `label`, `description`, and `errorMessage`, and its options. A `Radio` outside a `RadioGroup` throws an error
+- Naming: the types require exactly one of `label`, `aria-label`, or `aria-labelledby` on `Checkbox`, `Switch`, and `Radio`, and a `label` on `RadioGroup`. `Textarea` and `Select` need a name from `FormField`, `Label`, or `aria-label`
+- `Input` keeps its look, props, and tokens
 
 **Visual changes to check**
 

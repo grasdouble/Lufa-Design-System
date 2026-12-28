@@ -11,6 +11,7 @@ import {
   Button,
   Card,
   Center,
+  Checkbox,
   Cluster,
   Container,
   Divider,
@@ -22,8 +23,13 @@ import {
   Input,
   Label,
   Link,
+  Radio,
+  RadioGroup,
+  Select,
   Stack,
+  Switch,
   Text,
+  Textarea,
   VisuallyHidden,
 } from '@grasdouble/lufa_design-system';
 
@@ -88,6 +94,8 @@ export function ElementContractHarness({ name, as }: { name: string; as: Element
 
 type HiddenProps = { hidden: true };
 
+const RADIO = <Radio value="a" label="A" />;
+
 /** Every component that renders an element, and the props that change its `display`. */
 const HIDDEN_SUBJECTS = {
   Accordion: (props: HiddenProps) => (
@@ -122,6 +130,8 @@ const HIDDEN_SUBJECTS = {
       Content
     </Center>
   ),
+  Checkbox: (props: HiddenProps) => <Checkbox label="Content" {...props} />,
+  'Checkbox without a label': (props: HiddenProps) => <Checkbox aria-label="Content" {...props} />,
   Cluster: (props: HiddenProps) => <Cluster {...props}>Content</Cluster>,
   Container: (props: HiddenProps) => <Container {...props}>Content</Container>,
   Divider: (props: HiddenProps) => <Divider {...props} />,
@@ -155,8 +165,21 @@ const HIDDEN_SUBJECTS = {
       Content
     </Link>
   ),
+  Radio: (props: HiddenProps) => (
+    <RadioGroup label="Group">
+      <Radio value="a" label="Content" {...props} />
+    </RadioGroup>
+  ),
+  RadioGroup: (props: HiddenProps) => (
+    <RadioGroup label="Content" {...props}>
+      {RADIO}
+    </RadioGroup>
+  ),
+  Select: (props: HiddenProps) => <Select aria-label="Content" {...props} />,
   Stack: (props: HiddenProps) => <Stack {...props}>Content</Stack>,
+  Switch: (props: HiddenProps) => <Switch label="Content" {...props} />,
   Text: (props: HiddenProps) => <Text {...props}>Content</Text>,
+  Textarea: (props: HiddenProps) => <Textarea aria-label="Content" {...props} />,
   VisuallyHidden: (props: HiddenProps) => <VisuallyHidden {...props}>Content</VisuallyHidden>,
 };
 

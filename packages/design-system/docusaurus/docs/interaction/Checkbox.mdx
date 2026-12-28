@@ -1,0 +1,97 @@
+---
+id: checkbox
+title: Checkbox
+sidebar_label: Checkbox
+description: Independent on/off choice with its own label, description, error, and indeterminate state.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { ErrorDemo, LiveDemo, SelectAllDemo } from '../../src/dsExamples/interaction/checkbox';
+
+# Checkbox
+
+<DarkModeCompatible />
+
+## Overview
+
+**Checkbox** is a native checkbox for an independent yes/no choice, or for one of several choices that are each on or off. It has its own label, description and error, so it does not need `FormField`.
+
+## Live Demo
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <LiveDemo /> },
+    { id: 'error', label: 'Error', content: <ErrorDemo /> },
+    { id: 'indeterminate', label: 'Select all', content: <SelectAllDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { Checkbox } from '@grasdouble/lufa_design-system';
+
+export function TermsCheckbox() {
+  return (
+    <Checkbox label="I accept the terms" name="terms" required errorMessage="You must accept the terms to continue." />
+  );
+}
+```
+
+## Props
+
+| Prop            | Type                   | Default | Description                                                                             |
+| --------------- | ---------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `label`         | `ReactNode`            | none    | Visible label. One of `label`, `aria-label` or `aria-labelledby` is required            |
+| `size`          | `'sm' \| 'md' \| 'lg'` | `'md'`  | Visual size of the box and label                                                        |
+| `description`   | `ReactNode`            | none    | Supporting text below the label                                                         |
+| `error`         | `boolean`              | `false` | Error styling                                                                           |
+| `errorMessage`  | `ReactNode`            | none    | Error text. Implies `error`                                                             |
+| `indeterminate` | `boolean`              | none    | Mixed state. Controlled: set it on every render. Leave it unset for the browser's state |
+
+All other native `input` attributes (`name`, `value`, `checked`, `defaultChecked`, `onChange`, `disabled`, `required`, and so on) are passed to the element.
+
+`label` must render something: the type rejects `null`, `undefined` and booleans. Checkbox does not need `FormField`. Inside one, the field label and the checkbox's own label name the control together, so do not repeat the same text.
+
+## Name
+
+Exactly one of `label`, `aria-label` or `aria-labelledby` must be given. The type checker enforces this at compile time.
+
+## Attributes and Refs
+
+- `className`, `style`, `dir` and `hidden` go to the wrapper `<div>`.
+- `ref` and all native input props go to the `<input>` element.
+
+## Keyboard and Assistive Technology
+
+- Tab moves focus to the checkbox. Space toggles it.
+- It is a native checkbox. The name, the description and error (linked through `aria-describedby`), the invalid state (`aria-invalid` when an error is set) and the required state are exposed from the attributes Checkbox renders. The visual box is hidden from assistive technology.
+
+## Indeterminate
+
+`indeterminate` is controlled. Checkbox sets the DOM `indeterminate` property on every render from the prop. Pass a computed value, for example `some && !all` for a select-all checkbox, and update the children from `onChange`. After a click, Checkbox restores the mixed state right away by re-rendering itself, even if the parent does not change the prop.
+
+## Controlled and Uncontrolled
+
+- Uncontrolled: use `defaultChecked`.
+- Controlled: use `checked` with `onChange`.
+- Form reset: the browser restores `defaultChecked` on a native form reset.
+
+## Theming and Tokens
+
+Checkbox uses the shared choice styles and has no component tokens of its own. Its families are: interactive border (`--lufa-semantic-interactive-border-default`, `-hover`, `-error`, `-disabled`); action primary fill (`--lufa-semantic-interactive-action-primary-default`, `-hover`); UI text (`--lufa-semantic-ui-text-primary`, `--lufa-semantic-ui-text-tertiary`); UI background (`--lufa-semantic-ui-background-surface-default`, `--lufa-semantic-ui-background-on-primary`, `--lufa-semantic-interactive-background-disabled`); border width (`--lufa-semantic-ui-border-width-thin`, `--lufa-semantic-ui-border-width-medium`); border radius (`--lufa-semantic-ui-border-radius-small`, `--lufa-semantic-ui-border-radius-full`); shared icon size (`--lufa-component-shared-icon-size-xs`, `-sm`, `-md`); shared focus outline (`--lufa-component-shared-focus-outline-width`, `-color`, `-offset`); and input font (`--lufa-component-input-font-family`, `--lufa-component-input-line-height`, `--lufa-component-input-font-size-sm`, `-md`, `-lg`). No literal colours are used.
+
+:::tip Do
+Use a clear label that says what checking the box does, and use `description` for the consequence.
+:::
+
+:::warning Don't
+Don't use Checkbox for an immediate on/off setting; use [Switch](/docs/interaction/switch). Don't use it for one choice from several; use [RadioGroup](/docs/interaction/radio-group).
+:::
+
+## Related Components
+
+- [Switch](/docs/interaction/switch) for an immediate on/off setting.
+- [RadioGroup](/docs/interaction/radio-group) for one choice from several.
+- [FormField](/docs/interaction/form-field) for custom controls that need the same field composition.

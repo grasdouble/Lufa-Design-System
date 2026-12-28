@@ -72,9 +72,14 @@ const sidebars: SidebarsConfig = {
           items: [
             'interaction/accordion',
             'interaction/button',
+            'interaction/checkbox',
             'interaction/form-field',
             'interaction/input',
             'interaction/label',
+            'interaction/radio-group',
+            'interaction/select',
+            'interaction/switch',
+            'interaction/textarea',
           ],
         },
         {

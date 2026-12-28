@@ -18,7 +18,7 @@ export type FormFieldProps = {
   inputId?: string;
   /** Marks the nested control as required. */
   required?: boolean;
-  /** The single form control of the field: an `Input`, or any control built on `useFormFieldControl`. */
+  /** The single form control of the field: `Input`, `Textarea`, `Select`, or a control built on `useFormFieldControl`. */
   children: ReactNode;
   /** Additional CSS classes. */
   className?: string;
@@ -27,12 +27,13 @@ export type FormFieldProps = {
 /**
  * Composes a visible label, supporting text, validation message, and form control.
  *
- * Accessibility contract: one field labels exactly one control. A Lufa `Input`, or
+ * Accessibility contract: one field labels exactly one control. `Input`, `Textarea`, `Select`, or
  * any control built on `useFormFieldControl`, receives the generated ID,
  * `aria-invalid` when an error is present, and the description and error as its
  * accessible description. The label follows an `id` set on the control itself once
  * mounted; also pass it as `inputId` when the link must exist in server markup.
- * Group several controls with `fieldset` and `legend` instead of one field.
+ * `Checkbox`, `Switch`, and `RadioGroup` have their own label, description, and error, so they
+ * need no field. Group other controls with `fieldset` and `legend` instead of one field.
  * Keyboard interactions remain those of the nested native control; the wrapper
  * introduces no additional role or tab stop. Feedback uses themed component tokens.
  */

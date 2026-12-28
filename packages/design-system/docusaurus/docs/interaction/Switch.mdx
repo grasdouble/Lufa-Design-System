@@ -1,0 +1,100 @@
+---
+id: switch
+title: Switch
+sidebar_label: Switch
+description: On/off setting that applies at once, exposed as a switch.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { DisabledDemo, LiveDemo } from '../../src/dsExamples/interaction/switch';
+
+# Switch
+
+<DarkModeCompatible />
+
+## Overview
+
+**Switch** is an on/off control for a setting that takes effect as soon as it is changed. It is a native checkbox with `role="switch"`, and it has its own label and description. Like Checkbox, it does not need `FormField`.
+
+## Live Demo
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Controlled', content: <LiveDemo /> },
+    { id: 'disabled', label: 'Disabled', content: <DisabledDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { Switch } from '@grasdouble/lufa_design-system';
+
+export function AlertsSwitch({ enabled, onToggle }: { enabled: boolean; onToggle: (on: boolean) => void }) {
+  return (
+    <Switch
+      label="Email alerts"
+      description="You get one email a day."
+      checked={enabled}
+      onChange={(event) => onToggle(event.target.checked)}
+    />
+  );
+}
+```
+
+## Props
+
+| Prop           | Type                   | Default | Description                                                                  |
+| -------------- | ---------------------- | ------- | ---------------------------------------------------------------------------- |
+| `label`        | `ReactNode`            | none    | Visible label. One of `label`, `aria-label` or `aria-labelledby` is required |
+| `size`         | `'sm' \| 'md' \| 'lg'` | `'md'`  | Visual size of the track and label                                           |
+| `description`  | `ReactNode`            | none    | Supporting text below the label                                              |
+| `error`        | `boolean`              | `false` | Error styling                                                                |
+| `errorMessage` | `ReactNode`            | none    | Error text. Implies `error`                                                  |
+
+All other native `input` attributes (`name`, `checked`, `defaultChecked`, `onChange`, `disabled`, and so on) are passed to the element.
+
+`label` must render something: the type rejects `null`, `undefined` and booleans. Switch does not need `FormField`. Inside one, the field label and the switch's own label name the control together, so do not repeat the same text.
+
+## When to Use
+
+Use Switch only for settings that apply immediately, such as turning notifications on or off. For a value that is submitted with a form and confirmed with a button, use [Checkbox](/docs/interaction/checkbox).
+
+## Name
+
+Exactly one of `label`, `aria-label` or `aria-labelledby` must be given. The type checker enforces this at compile time.
+
+## Attributes and Refs
+
+- `className`, `style`, `dir` and `hidden` go to the wrapper `<div>`.
+- `ref` and all native input props go to the `<input>` element.
+
+## Keyboard and Assistive Technology
+
+- Tab moves focus to the switch. Space toggles it.
+- The element is a native checkbox with `role="switch"`. The name, the description and error (linked through `aria-describedby`), and the invalid and required states are exposed from the attributes Switch renders. The track and thumb are hidden from assistive technology.
+- The state is shown by the thumb position as well as by colour.
+
+## Controlled and Uncontrolled
+
+- Uncontrolled: use `defaultChecked`.
+- Controlled: use `checked` with `onChange`.
+- Form reset: the browser restores `defaultChecked` on a native form reset.
+
+## Theming and Tokens
+
+Switch uses the shared choice styles and has no component tokens of its own. Its families are: interactive border (`--lufa-semantic-interactive-border-default`, `-hover`, `-error`, `-disabled`); action primary fill (`--lufa-semantic-interactive-action-primary-default`, `-hover`); UI text (`--lufa-semantic-ui-text-primary`, `--lufa-semantic-ui-text-tertiary`); UI background (`--lufa-semantic-ui-background-surface-default`, `--lufa-semantic-ui-background-on-primary`, `--lufa-semantic-interactive-background-disabled`); border width (`--lufa-semantic-ui-border-width-thin`, `--lufa-semantic-ui-border-width-medium`); border radius (`--lufa-semantic-ui-border-radius-small`, `--lufa-semantic-ui-border-radius-full`); shared icon size (`--lufa-component-shared-icon-size-xs`, `-sm`, `-md`); shared focus outline (`--lufa-component-shared-focus-outline-width`, `-color`, `-offset`); and input font (`--lufa-component-input-font-family`, `--lufa-component-input-line-height`, `--lufa-component-input-font-size-sm`, `-md`, `-lg`). The track uses the border and action fill, the thumb is `currentColor`, and its slide uses `--lufa-semantic-ui-transition-duration-fast`, with no animation under reduced motion. No literal colours are used.
+
+:::tip Do
+Describe what the switch does in the label, and put the current effect in `description`, as in the live demo.
+:::
+
+:::warning Don't
+Don't use Switch in a form that is submitted with a button, and don't use it for a choice that needs confirmation. Use [Checkbox](/docs/interaction/checkbox) there.
+:::
+
+## Related Components
+
+- [Checkbox](/docs/interaction/checkbox) for a value that is submitted with a form.
+- [RadioGroup](/docs/interaction/radio-group) for one choice from several.

@@ -49,4 +49,17 @@ export const exceptions = [
     value: `--lufa-core-typography-${name}`,
     reason: 'Core typography tokens are the scoped override point.',
   })),
+
+  {
+    file: 'src/interaction/Textarea/textarea.utilities.config.cjs',
+    property: 'min-height',
+    value: '1lh',
+    reason: 'One line of the text of the control, to turn the `rows` prop into a height.',
+  },
+  {
+    file: 'src/interaction/ChoiceControl/choice-control.utilities.config.cjs',
+    property: '--choice-line',
+    value: '1lh',
+    reason: 'One line of the label, to center the box on the first one.',
+  },
 ];

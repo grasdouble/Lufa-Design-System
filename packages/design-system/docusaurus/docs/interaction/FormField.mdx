@@ -136,7 +136,7 @@ FormField has no visual variants. Its appearance comes from the control it wraps
 
 ## Custom controls
 
-Build a custom control with `useFormFieldControl` to give it the same label, description, error, and required links as `Input`. The hook takes the control's own `id`, `required`, `aria-describedby`, and `aria-invalid`, and returns `controlProps` to spread on the focusable native element.
+For a select, textarea, checkbox, switch, or radio group, use its component: [Select](/docs/interaction/select), [Textarea](/docs/interaction/textarea), [Checkbox](/docs/interaction/checkbox), [Switch](/docs/interaction/switch), or [RadioGroup](/docs/interaction/radio-group). Build a custom control with `useFormFieldControl` only for a control the design system does not provide, to give it the same label, description, error, and required links as `Input`. The hook takes the control's own `id`, `required`, `aria-describedby`, and `aria-invalid`, and returns `controlProps` to spread on the focusable native element.
 
 ```tsx
 import type { ComponentPropsWithoutRef } from 'react';

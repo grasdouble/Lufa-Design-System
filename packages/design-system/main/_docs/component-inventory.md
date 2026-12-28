@@ -314,6 +314,21 @@ All components are now production-ready:
 </Box>
 ```
 
+### 8. Interaction Form Controls - Textarea, Select, Checkbox, Switch, RadioGroup
+
+Source: `src/interaction/` (`Textarea/`, `Select/`, `ChoiceControl/`, `Checkbox/`, `Switch/`, `RadioGroup/`). Radio is in `RadioGroup/Radio.tsx` and is only valid inside a RadioGroup.
+
+| Component  | Source                      | Name source                                                | Wrapper gets `className`/`style`          |
+| ---------- | --------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
+| Textarea   | `Textarea/Textarea.tsx`     | FormField, Label with `htmlFor`, or `aria-label`           | No; the `<textarea>` gets them            |
+| Select     | `Select/Select.tsx`         | FormField, Label with `htmlFor`, or `aria-label`           | Yes (`<span>`)                            |
+| Checkbox   | `Checkbox/Checkbox.tsx`     | `label`, `aria-label`, or `aria-labelledby` (one required) | Yes (`<div>`)                             |
+| Switch     | `Switch/Switch.tsx`         | `label`, `aria-label`, or `aria-labelledby` (one required) | Yes (`<div>`)                             |
+| RadioGroup | `RadioGroup/RadioGroup.tsx` | Its own `label` (legend)                                   | Yes (`<fieldset>`, which also gets `ref`) |
+| Radio      | `RadioGroup/Radio.tsx`      | `label`, `aria-label`, or `aria-labelledby` (one required) | Yes (`<div>`)                             |
+
+Documentation: `docusaurus/docs/interaction/{Textarea,Select,Checkbox,Switch,RadioGroup}.mdx`. Stories: `storybook/src/stories/interaction/`.
+
 ## Component Organization
 
 ### Directory Structure

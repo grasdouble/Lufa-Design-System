@@ -65,6 +65,10 @@ const COMPONENT_CONFIGS = {
   Button: path.join(INTERACTION_DIR, 'Button/button.utilities.config.cjs'),
   Input: path.join(INTERACTION_DIR, 'Input/input.utilities.config.cjs'),
   Label: path.join(INTERACTION_DIR, 'Label/label.utilities.config.cjs'),
+  Textarea: path.join(INTERACTION_DIR, 'Textarea/textarea.utilities.config.cjs'),
+  Select: path.join(INTERACTION_DIR, 'Select/select.utilities.config.cjs'),
+  ChoiceControl: path.join(INTERACTION_DIR, 'ChoiceControl/choice-control.utilities.config.cjs'),
+  RadioGroup: path.join(INTERACTION_DIR, 'RadioGroup/radio-group.utilities.config.cjs'),
 };
 
 // ==========================================

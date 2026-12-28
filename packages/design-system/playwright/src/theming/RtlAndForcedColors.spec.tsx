@@ -1,7 +1,8 @@
 /**
  * Right-to-left and forced-colors rendering of the components with directional or
- * background-drawn parts. Badge, Accordion and DotNav (direction) and Badge, Divider, DotNav
- * and Input (forced colors) have their own geometry, so their specs cover it.
+ * background-drawn parts. Badge, Accordion and DotNav (direction), Badge, Divider, DotNav and
+ * Input (forced colors), and Select, Checkbox, Switch and RadioGroup (both) have their own
+ * geometry, so their specs cover it.
  */
 
 import { expect, test } from '@playwright/experimental-ct-react';
@@ -24,6 +25,7 @@ import {
   Link,
   Stack,
   Text,
+  Textarea,
 } from '@grasdouble/lufa_design-system';
 
 const items = ['First', 'Second'].map((label) => <span key={label}>{label}</span>);
@@ -124,6 +126,7 @@ test.describe('Forced colors', () => {
     { name: 'Card', subject: <Card>Content</Card> },
     { name: 'Badge', subject: <Badge>Content</Badge> },
     { name: 'Input', subject: <Input aria-label="Content" /> },
+    { name: 'Textarea', subject: <Textarea aria-label="Content" /> },
     { name: 'Outline Button', subject: <Button appearance="outline">Content</Button> },
     { name: 'Solid Button', subject: <Button>Content</Button> },
     { name: 'Alert', subject: <Alert>Content</Alert> },

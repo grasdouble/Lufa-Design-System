@@ -42,6 +42,11 @@ Interactive elements like buttons, inputs, and form controls.
 
 - **[Button](/docs/interaction/button)** - Interactive button with variants, sizes, and states
 - **[Input](/docs/interaction/input)** - Text input field with design system styling
+- **[Textarea](/docs/interaction/textarea)** - Multi-line text field with optional auto-grow
+- **[Select](/docs/interaction/select)** - Native single-choice select with placeholder and option groups
+- **[Checkbox](/docs/interaction/checkbox)** - Independent on/off choice with indeterminate state
+- **[Switch](/docs/interaction/switch)** - On/off setting that applies immediately
+- **[RadioGroup](/docs/interaction/radio-group)** - One choice among several, with Radio options
 - **[Accordion](/docs/interaction/accordion)** - Expandable disclosure built on native details and summary
 - **[FormField](/docs/interaction/form-field)** - Label, description, error, and one form control with the correct accessible links
 - **[Label](/docs/interaction/label)** - Text label for form controls and UI elements

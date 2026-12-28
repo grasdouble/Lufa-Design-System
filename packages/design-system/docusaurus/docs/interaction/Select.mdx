@@ -1,0 +1,101 @@
+---
+id: select
+title: Select
+sidebar_label: Select
+description: Native single-choice select with Lufa styling, placeholder, error, and option groups.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { ErrorDemo, GroupedDemo, LiveDemo } from '../../src/dsExamples/interaction/select';
+
+# Select
+
+<DarkModeCompatible />
+
+## Overview
+
+**Select** is a native `select` for choosing one option from a list. It uses the same label, description and error composition as [Input](/docs/interaction/input). It does not support `multiple`.
+
+## Live Demo
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <LiveDemo /> },
+    { id: 'groups', label: 'Option groups', content: <GroupedDemo /> },
+    { id: 'error', label: 'Error', content: <ErrorDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { FormField, Select } from '@grasdouble/lufa_design-system';
+
+export function CountryField() {
+  return (
+    <FormField label="Country" required>
+      <Select name="country" placeholder="Choose a country">
+        <option value="fr">France</option>
+        <option value="de">Germany</option>
+        <option value="us">United States</option>
+      </Select>
+    </FormField>
+  );
+}
+```
+
+## Props
+
+| Prop           | Type                   | Default | Description                                                     |
+| -------------- | ---------------------- | ------- | --------------------------------------------------------------- |
+| `size`         | `'sm' \| 'md' \| 'lg'` | `'md'`  | Visual size, matching Input                                     |
+| `error`        | `boolean`              | `false` | Error styling. `FormField` sets it when `errorMessage` is given |
+| `placeholder`  | `string`               | none    | Text of an empty first option (`value=""`)                      |
+| `value`        | `string \| number`     | none    | Selected value, for a controlled select                         |
+| `defaultValue` | `string \| number`     | none    | Initially selected value, for an uncontrolled select            |
+
+`multiple` is not supported. Children are native `option` and `optgroup` elements. All other native `select` attributes are passed to the element.
+
+## Placeholder
+
+The placeholder is rendered as an empty first option with `value=""`. It is selected when no value is set. Use it in required and optional fields. A `required` select rejects the empty option. In an optional select, the user can return to the placeholder to clear the choice. The placeholder is not a label: give the select a visible label through `FormField`.
+
+## Attributes and Refs
+
+- `className`, `style`, `dir` and `hidden` go to the wrapper `<span>` around the select.
+- `ref` and all other props go to the `<select>` element.
+- The chevron icon is decorative and hidden from assistive technology.
+
+## Name
+
+Give the select a name through `FormField` with a `label` (the default for forms), a `<Label>` with `htmlFor`, or `aria-label` when no visible label is wanted.
+
+## Keyboard and Assistive Technology
+
+- Tab moves focus to the select. Arrow keys change the option, following the native select.
+- It is a native select. The name, description, invalid state (`aria-invalid` from `FormField`) and required state come from the browser and the attributes Select renders.
+
+## Controlled and Uncontrolled
+
+- Uncontrolled: use `defaultValue`.
+- Controlled: use `value` with `onChange`. A value of `""` selects the placeholder option.
+- Form reset: the browser restores the `defaultValue` (or the first option) on a native form reset.
+
+## Theming and Tokens
+
+Select uses the input tokens (`--lufa-component-input-*`) for background, text, border, focus and error states. No literal colours are used.
+
+:::tip Do
+Put the most common option first, and use `optgroup` for long lists that have clear categories.
+:::
+
+:::warning Don't
+Don't use `placeholder` as the only label, and don't use Select for a choice of more than one item. Use Checkbox for multiple choices.
+:::
+
+## Related Components
+
+- [FormField](/docs/interaction/form-field) for label, description and error.
+- [Input](/docs/interaction/input) for free text.
+- [RadioGroup](/docs/interaction/radio-group) for a choice shown in full on the page.
