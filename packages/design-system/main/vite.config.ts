@@ -1,8 +1,12 @@
+import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import reactPlugin from '@vitejs/plugin-react';
 import dts from 'unplugin-dts/vite';
 import { defineConfig, loadEnv } from 'vite';
 import { externalizeDeps } from 'vite-plugin-externalize-deps';
+
+import packageJson from './package.json' with { type: 'json' };
+import { completeSpecifiers } from './scripts/declaration-specifiers.mjs';
 
 export default defineConfig(({ command, mode, isPreview }) => {
   // Load env file based on `mode` in the current working directory.
@@ -67,11 +71,24 @@ export default defineConfig(({ command, mode, isPreview }) => {
           insertTypesEntry: true,
           outDirs: 'dist',
           exclude: ['**/*.test.*'],
+          afterBuild: async (files) => {
+            const packages = Object.keys({ ...packageJson.dependencies, ...packageJson.peerDependencies });
+            for (const [filePath, content] of files) {
+              if (!filePath.endsWith('.d.ts')) continue;
+              await writeFile(filePath, completeSpecifiers(filePath, content, files, packages));
+            }
+          },
         }),
+        {
+          // TypeScript 6 reports the side-effect import of a file without types
+          name: 'lufa:style-types',
+          generateBundle() {
+            this.emitFile({ type: 'asset', fileName: 'style.css.d.ts', source: 'export {};\n' });
+          },
+        },
         externalizeDeps({
-          deps: true, // Externalize all dependencies EXCEPT those in 'except'
-          devDeps: false,
-          except: ['lucide-react'], // Bundle lucide-react into the library
+          deps: true,
+          devDeps: false, // Bundled, such as lucide-react
           nodeBuiltins: false,
           optionalDeps: false,
           peerDeps: true,
@@ -87,6 +104,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
         declaration: true,
         cssMinify: true,
         outDir: 'dist',
+        // The text that the licences of the bundled packages require in every copy
+        license: { fileName: 'THIRD-PARTY-LICENSES.md' },
         // assetsInlineLimit: isProduction ? 4096 : 0,
         lib: {
           formats: ['es'],
@@ -113,7 +132,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
         },
       },
       // rolldownOptions.external is intentionally not set here.
-      // externalizeDeps plugin (with except: ['lucide-react']) handles externalization
+      // externalizeDeps plugin handles externalization
       // via rollupOptions.external (array-based specifier matching), which correctly
       // externalizes CJS packages like react-dom without inlining their source.
     };

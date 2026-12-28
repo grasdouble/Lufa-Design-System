@@ -97,7 +97,7 @@ module.exports = {
       },
     },
     {
-      comment: 'Disabled — an item without its tone',
+      comment: 'Disabled — an item without its variant colour',
       selector: ".item[aria-disabled='true']",
       properties: {
         color: 'var(--lufa-semantic-ui-text-tertiary)',

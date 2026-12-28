@@ -43,7 +43,7 @@ export const Playground: Story = {
         Open
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem tone="danger">Delete</DropdownMenuItem>
+      <DropdownMenuItem variant="danger">Delete</DropdownMenuItem>
     </DropdownMenu>
   ),
 };

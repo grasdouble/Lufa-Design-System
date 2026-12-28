@@ -241,7 +241,7 @@ test.describe('Bundled themes', () => {
         <div style={{ padding: '40px' }}>
           <DropdownMenu defaultOpen trigger={<Button>Open</Button>}>
             <DropdownMenuItem>Rename</DropdownMenuItem>
-            <DropdownMenuItem tone="danger">Delete</DropdownMenuItem>
+            <DropdownMenuItem variant="danger">Delete</DropdownMenuItem>
           </DropdownMenu>
         </div>
       );

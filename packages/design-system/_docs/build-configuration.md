@@ -98,47 +98,17 @@ The Vite configuration supports **3 distinct modes**:
 
 #### TypeScript Type Generation
 
-**Plugin:** `vite-plugin-dts` (v4.5.4)
+**Plugin:** `unplugin-dts/vite`, configured in `vite.config.ts` with `tsconfig.build.json`
 
-```typescript
-dts({
-  entryRoot: 'src',
-  tsconfigPath: './tsconfig.build.json',
-  rollupTypes: false, // Don't bundle types (keep file structure)
-  insertTypesEntry: true, // Add types field to package.json
-  outDir: 'dist',
-  exclude: ['**/*.test.*'], // Skip test files
-});
-```
+The types are emitted per source file, keeping the file structure: the entry is `dist/src/index.d.ts`, and each component's `.d.ts` sits in its category folder under `dist/<category>/<Component>/`. Declaration maps are not emitted. An `afterBuild` hook rewrites each relative import in the `.d.ts` files to a complete specifier (`./Button` becomes `./Button.js` or `./Button/index.js`) through `scripts/declaration-specifiers.mjs`. Consumers using `node16` or `nodenext` need this. The hook also fails the build when a declaration imports a package that is neither a dependency nor a peer dependency.
 
-**Output:** `dist/index.d.ts` + individual `.d.ts` files for each component
+**Output:** `dist/src/index.d.ts` (the `types` entry) + one `.d.ts` per module, and `dist/style.css.d.ts`, an empty declaration for the CSS side-effect import (TypeScript 6 requires one)
 
 #### Dependency Externalization
 
-**Plugin:** `vite-plugin-externalize-deps` (v0.10.0)
+**Plugin:** `vite-plugin-externalize-deps` (v0.10.0), configured in `vite.config.ts`
 
-```typescript
-externalizeDeps({
-  deps: true, // Externalize dependencies
-  devDeps: false,
-  except: ['lucide-react'], // ⚠️ EXCEPTION: Bundle lucide-react
-  peerDeps: true, // Externalize React (peer dependency)
-});
-```
-
-**Special Case:** `lucide-react` is **bundled** (not externalized) to avoid version conflicts, while React is externalized as a peer dependency.
-
-**Rollup External Override:**
-
-```typescript
-rollupOptions: {
-  external: (id) => {
-    if (id === 'lucide-react') return false; // Bundle it
-    if (id === 'react' || id.startsWith('react/')) return true; // Externalize React
-    return false; // Let plugin handle the rest
-  };
-}
-```
+Runtime `dependencies` and `peerDependencies` (React) are externalized. `devDependencies` are bundled, because the build leaves them out of the consumer's install. `lucide-react` is a devDependency of `main`, so its code is bundled into `dist/lufa-ui.mjs` and it is not a dependency a consumer installs. The package therefore has no `except` list and no separate `rollupOptions.external` override.
 
 #### Pre-Build Step: Utility Class Generation
 
@@ -191,17 +161,22 @@ module.exports = {
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./dist/src/index.d.ts",
       "import": "./dist/lufa-ui.mjs",
       "default": "./dist/lufa-ui.mjs"
     },
-    "./style.css": "./dist/style.css"
+    "./style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/style.css"
+    }
   },
   "main": "./dist/lufa-ui.mjs",
   "module": "./dist/lufa-ui.mjs",
-  "types": "./dist/index.d.ts"
+  "types": "./dist/src/index.d.ts"
 }
 ```
+
+After `pnpm build`, `pnpm typecheck:consumer` compiles `consumer-types/consumer.tsx` against the built package, as an app would import it, once for each of `bundler`, `node16` and `nodenext` module resolution. It catches a published type that does not resolve, because the test imports the package by its name and has no `paths` or `types` escape hatch.
 
 **Consumer Usage:**
 
@@ -460,7 +435,6 @@ pnpm build  # → storybook-static/ (static HTML site)
 - `@grasdouble/lufa_design-system` - Components under test
 - `@grasdouble/lufa_design-system-themes` - Theme CSS files
 - `@grasdouble/lufa_design-system-tokens` - Token JSON (for stories)
-- `lucide-react` - Icons used in stories
 - `react` + `react-dom` - React 19.2.3
 
 **Dev Only:**
@@ -559,7 +533,6 @@ projects: [
 
 - `@playwright/experimental-ct-react` - Component testing framework
 - `@grasdouble/lufa_design-system` - Components under test
-- `lucide-react` - Icons (bundled in components)
 - `react` + `react-dom` - React 19.2.3
 
 **Dev Only:**
@@ -592,7 +565,8 @@ pnpm build
 # → vite build
 # → dist/lufa-ui.mjs
 # → dist/style.css
-# → dist/index.d.ts
+# → dist/src/index.d.ts
+# → dist/THIRD-PARTY-LICENSES.md (licences of the bundled packages)
 
 # 4. Build Storybook (THIRD - imports main + tokens)
 cd ../storybook
@@ -670,7 +644,8 @@ pnpm test-ct:ui  # Interactive test runner
 @grasdouble/lufa_design-system@0.6.0
 ├── dist/lufa-ui.mjs       (main entry)
 ├── dist/style.css         (styles)
-└── dist/index.d.ts        (types)
+├── dist/src/index.d.ts    (types)
+└── dist/THIRD-PARTY-LICENSES.md  (licences of the bundled packages)
 
 @grasdouble/lufa_design-system-tokens@0.4.0
 ├── dist/tokens.css        (CSS variables)
@@ -856,7 +831,6 @@ jobs:
 ```json
 {
   "build": "pnpm generate:utilities --all && vite build",
-  "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly --outDir dist",
   "dev": "vite build --watch",
   "generate:utilities": "node scripts/generate-utilities.cjs"
 }
@@ -865,7 +839,6 @@ jobs:
 **Notes:**
 
 - `generate:utilities` runs BEFORE Vite build (order critical)
-- `build:types` is standalone (can generate types without full build)
 
 ### Storybook Package
 

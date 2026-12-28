@@ -1,6 +1,6 @@
 # ADR-011: Clarify Token Architecture - Primitives as Immutable Constants
 
-**Status:** Proposed  
+**Status:** Implemented  
 **Date:** 2026-01-27  
 **Deciders:** Architecture Team  
 **Context:** Token System Clarification - Phase 2A Extension

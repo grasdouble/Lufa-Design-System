@@ -1,7 +1,9 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "noEmit": false
+    "noEmit": false,
+    // The sources that the maps point to are not published
+    "declarationMap": false
   },
   "exclude": ["src/**/*.test.ts"]
 }

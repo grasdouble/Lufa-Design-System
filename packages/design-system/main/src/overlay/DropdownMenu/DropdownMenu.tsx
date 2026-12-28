@@ -176,7 +176,7 @@ const MenuSurface = ({
  *   <DropdownMenuItem icon="download" onSelect={download}>Download</DropdownMenuItem>
  *   <DropdownMenuItem as="a" href="/invoices/42">Open</DropdownMenuItem>
  *   <DropdownMenuSeparator />
- *   <DropdownMenuItem tone="danger" onSelect={() => setConfirming(true)}>Delete</DropdownMenuItem>
+ *   <DropdownMenuItem variant="danger" onSelect={() => setConfirming(true)}>Delete</DropdownMenuItem>
  * </DropdownMenu>
  * ```
  */

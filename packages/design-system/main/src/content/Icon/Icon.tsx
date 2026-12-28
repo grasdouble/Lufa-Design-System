@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { clsx } from 'clsx';
 import {
   AlertCircle,
@@ -74,11 +75,47 @@ import styles from './Icon.module.css';
 // ICON MAPPING
 // ============================================
 
+// Written out: a type taken from ICON_MAP would bring the types of lucide-react, which consumers do not
+// install, into the published declarations.
+/** Valid icon names. */
+export type IconName =
+  | 'user'
+  | 'home'
+  | 'settings'
+  | 'menu'
+  | 'search'
+  | 'check'
+  | 'x'
+  | 'plus'
+  | 'minus'
+  | 'edit'
+  | 'trash'
+  | 'save'
+  | 'download'
+  | 'upload'
+  | 'chevron-down'
+  | 'chevron-up'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'chevrons-up-down'
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'alert-circle'
+  | 'info'
+  | 'check-circle'
+  | 'x-circle'
+  | 'loader'
+  | 'external-link'
+  | 'eye'
+  | 'eye-off'
+  | 'heart'
+  | 'star';
+
 /**
  * Map of icon names to Lucide React components
- * Add new icons here as needed
+ * To add an icon, also add its name to `IconName`
  */
-const ICON_MAP = {
+const ICON_MAP: Record<IconName, LucideIcon> = {
   // User & Navigation
   user: User,
   home: Home,
@@ -121,12 +158,7 @@ const ICON_MAP = {
   'eye-off': EyeOff,
   heart: Heart,
   star: Star,
-} as const;
-
-/**
- * Valid icon names from the icon map
- */
-export type IconName = keyof typeof ICON_MAP;
+};
 
 // ============================================
 // TYPES

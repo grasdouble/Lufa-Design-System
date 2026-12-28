@@ -48,7 +48,7 @@ export function MenuHarness({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuGroup label="Danger zone">
-            <DropdownMenuItem tone="danger" onSelect={select('delete')}>
+            <DropdownMenuItem variant="danger" onSelect={select('delete')}>
               Delete
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -159,8 +159,8 @@ export function MenuVariantsHarness() {
         <DropdownMenuItem disabled>Rename</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuGroup label="Danger zone">
-          <DropdownMenuItem tone="danger">Archive</DropdownMenuItem>
-          <DropdownMenuItem icon="trash" tone="danger">
+          <DropdownMenuItem variant="danger">Archive</DropdownMenuItem>
+          <DropdownMenuItem icon="trash" variant="danger">
             Delete
           </DropdownMenuItem>
         </DropdownMenuGroup>

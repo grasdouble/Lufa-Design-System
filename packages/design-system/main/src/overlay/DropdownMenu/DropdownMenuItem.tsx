@@ -20,7 +20,7 @@ type DropdownMenuItemOwnProps = {
    * `danger` for an action that destroys something.
    * @default 'default'
    */
-  tone?: 'default' | 'danger';
+  variant?: 'default' | 'danger';
 
   /**
    * Prevents the selection. The item can still receive the focus.
@@ -65,7 +65,7 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
       as,
       children,
       icon,
-      tone = 'default',
+      variant = 'default',
       disabled = false,
       onSelect,
       onClick,
@@ -90,7 +90,7 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
         role="menuitem"
         tabIndex={-1}
         aria-disabled={disabled || undefined}
-        className={clsx(styles.item, tone === 'danger' && !disabled && styles.danger, className)}
+        className={clsx(styles.item, variant === 'danger' && !disabled && styles.danger, className)}
         onClick={(event: MouseEvent<HTMLButtonElement>) => {
           if (disabled) {
             event.preventDefault();

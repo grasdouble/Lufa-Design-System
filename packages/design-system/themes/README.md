@@ -10,6 +10,8 @@ Pre-built theme variants for the Lufa Design System. Each theme provides a full 
 
 ## Installation
 
+The package is on GitHub Packages and needs the `@grasdouble` registry and a token. See the [installation guide](../docusaurus/docs/getting-started/installation.md).
+
 ```bash
 pnpm add @grasdouble/lufa_design-system-themes
 ```

@@ -131,7 +131,7 @@
   outline-color: currentcolor;
 }
 
-/* Disabled — an item without its tone */
+/* Disabled — an item without its variant colour */
 .item[aria-disabled='true'] {
   color: var(--lufa-semantic-ui-text-tertiary);
   cursor: var(--lufa-semantic-interactive-cursor-disabled);

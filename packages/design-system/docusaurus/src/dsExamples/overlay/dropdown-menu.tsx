@@ -23,7 +23,7 @@ export function LiveDemo() {
           Open the Modal page
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem tone="danger" onSelect={() => setMessage('Invoice 42 is deleted.')}>
+        <DropdownMenuItem variant="danger" onSelect={() => setMessage('Invoice 42 is deleted.')}>
           Delete
         </DropdownMenuItem>
       </DropdownMenu>
@@ -38,7 +38,7 @@ export function ModalDemo() {
   return (
     <>
       <DropdownMenu trigger={<IconButton icon="menu" label="Actions on invoice 42" />}>
-        <DropdownMenuItem tone="danger" onSelect={() => setConfirming(true)}>
+        <DropdownMenuItem variant="danger" onSelect={() => setConfirming(true)}>
           Delete
         </DropdownMenuItem>
       </DropdownMenu>

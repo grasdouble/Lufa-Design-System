@@ -40,7 +40,7 @@ export function InvoiceActions({ download, confirmDelete }: { download: () => vo
         Open
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem tone="danger" onSelect={confirmDelete}>
+      <DropdownMenuItem variant="danger" onSelect={confirmDelete}>
         Delete
       </DropdownMenuItem>
     </DropdownMenu>
@@ -69,7 +69,7 @@ The menu is named by its trigger, so `aria-label` and `aria-labelledby` are not 
 | ---------- | ----------------------- | ----------- | ------------------------------------------------------------ |
 | `children` | `string`                | required    | Text of the item, which is also its name                     |
 | `icon`     | `IconName`              | none        | Decorative icon before the text                              |
-| `tone`     | `'default' \| 'danger'` | `'default'` | `danger` for an action that destroys something               |
+| `variant`  | `'default' \| 'danger'` | `'default'` | `danger` for an action that destroys something               |
 | `disabled` | `boolean`               | `false`     | Prevents the selection. The item can still receive the focus |
 | `onSelect` | `() => void`            | none        | Called when the item is selected, after the menu is closed   |
 | `as`       | `'a'` or a component    | `'button'`  | Element of the item. `as="a"` makes a link, with `href`      |

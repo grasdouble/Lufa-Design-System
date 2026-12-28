@@ -95,6 +95,10 @@
   margin: 0 auto 2rem;
 }
 
+.installNote {
+  margin: 0;
+}
+
 .quickStartTip {
   max-width: 700px;
   margin: 0 auto;

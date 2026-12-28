@@ -10,15 +10,46 @@ sidebar_position: 1
 
 ## Package Installation
 
-Install the Lufa Design System package from npm:
+The packages are published on GitHub Packages, not on npmjs.com. GitHub Packages requires authentication for every install, even for public packages, so two setup steps come first.
+
+### 1. Map the scope to GitHub Packages
+
+Add this line to the `.npmrc` at the root of your project:
+
+```ini title=".npmrc"
+@grasdouble:registry=https://npm.pkg.github.com
+```
+
+### 2. Authenticate with a token
+
+Create a GitHub personal access token with the `read:packages` scope. Export it as an environment variable and reference it in `.npmrc`:
+
+```ini title=".npmrc"
+@grasdouble:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
 
 ```bash
+export GITHUB_TOKEN=<your token>
+```
+
+:::warning Never commit a real token
+Keep token values out of `.npmrc` and out of version control. Pass the token only through the environment or your CI secret store.
+:::
+
+A `401 Unauthorized` response from `npm.pkg.github.com` means the registry rejected the request: the token is missing or not exported in the current shell, it has expired, it lacks the `read:packages` scope, or its account has no access to the `grasdouble` packages.
+
+### 3. Install
+
+```bash
+pnpm add @grasdouble/lufa_design-system
+# or
 npm install @grasdouble/lufa_design-system
 # or
 yarn add @grasdouble/lufa_design-system
-# or
-pnpm add @grasdouble/lufa_design-system
 ```
+
+Install only `@grasdouble/lufa_design-system`; it brings `@grasdouble/lufa_design-system-tokens` with it. Add `@grasdouble/lufa_design-system-themes` only if you want the bundled theme CSS. `lucide-react` is bundled into the package build, so you do not install it.
 
 ## CSS Import
 

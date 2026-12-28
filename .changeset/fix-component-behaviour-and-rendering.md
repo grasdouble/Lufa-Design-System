@@ -21,7 +21,7 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - `Toaster` and `createToastStore()`: short messages shown from any module, with an optional `action`. An `error` toast stays until it is dismissed
 - `Tooltip`: a short plain-text `children` on a focusable `trigger`, with `purpose` (`description` or `label`), `placement`, and controlled or uncontrolled opening
 - `Popover`: non-modal content opened by a `trigger`, with a required `aria-label` or `aria-labelledby`, `placement`, `align`, and controlled or uncontrolled opening
-- `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuGroup`, and `DropdownMenuSeparator`: a menu of actions named by its trigger, with keyboard navigation, `tone="danger"`, `disabled`, `onSelect`, and `as="a"` links
+- `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuGroup`, and `DropdownMenuSeparator`: a menu of actions named by its trigger, with keyboard navigation, `variant="danger"`, `disabled`, `onSelect`, and `as="a"` links
 - `IconButton`: a `tooltip` prop shows the `label` as visible text, off by default
 - `Breadcrumb` and `BreadcrumbItem`: the path to the current page, as links, with `as` for a router link. An item with `current` is a text, unless it has an `href` or an `as`
 - `Pagination`: controlled with `page` and `pageCount`. The pages are buttons with `onPageChange`, or links with `getLinkProps` and `linkAs`. Every label can be translated
@@ -43,6 +43,8 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - The generated CSS classes `lufa-show-*`, `lufa-hide-from-*`, and `lufa-*-override`. Use the `show`, `hide`, `showFrom`, and `hideFrom` props; the only visibility classes are now `lufa-hide` and `lufa-hide-at-<range>`
 - The unused `@headlessui/react` and `@heroicons/react` dependencies. The public API does not change and the install is smaller
 - The published JavaScript no longer contains JSDoc comments. The documentation stays in the `.d.ts` types
+- The `lucide-react` dependency: the icons are already in the bundle, so installs are smaller. Add it to your app if you import it yourself. Its licence is in `dist/THIRD-PARTY-LICENSES.md`
+- The `.d.ts.map` files, which pointed to sources that are not published
 
 **Browser support**
 
@@ -53,6 +55,8 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 
 **Fixed**
 
+- Types: they resolve with `moduleResolution` `node16` and `nodenext`; every export used to be reported as missing
+- Types: `import '@grasdouble/lufa_design-system/style.css'` no longer fails with TypeScript 6 and later
 - Responsive visibility: `Flex`, `Grid`, `Stack`, and `Center` keep their own display when shown, combined props all apply, and fractional viewport widths are covered
 - AspectRatio: custom ratios no longer collapse to zero height
 - Button: a disabled or loading button rendered as a link or a custom component can no longer be activated or focused. An explicit `type` reaches custom components

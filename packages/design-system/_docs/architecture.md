@@ -21,7 +21,7 @@ The Lufa Design System is a **token-based React component library** implementing
 | **Test Coverage**    | 2506 Playwright tests listed | ✅ Complete |
 | **Accessibility**    | WCAG 2.1 AA target           | ✅ Complete |
 | **Bundle Size**      | 45.78 KB (minified, gzipped) | ✅ < 50KB   |
-| **ADRs Implemented** | 11/11                        | ✅ Complete |
+| **ADRs Implemented** | 14/14                        | ✅ Complete |
 
 ---
 
@@ -949,7 +949,7 @@ module.exports = {
 
 ## 5. Architecture Decision Records (ADRs)
 
-### 5.1 ADR Summary (11 total - All Implemented ✅)
+### 5.1 ADR Summary (14 total - All Implemented ✅)
 
 | ADR     | Title                                      | Status      | Impact      |
 | ------- | ------------------------------------------ | ----------- | ----------- |
@@ -964,6 +964,9 @@ module.exports = {
 | ADR-009 | Letter-Spacing Token Architecture          | Implemented | Low         |
 | ADR-010 | Extended Type Scale Strategy               | Implemented | Medium      |
 | ADR-011 | Token Architecture - Immutable Foundations | Implemented | ⭐ Critical |
+| ADR-012 | Foundation Component Naming & Scope        | Implemented | High        |
+| ADR-013 | Token Metadata Simplification              | Implemented | High        |
+| ADR-014 | Semantic-Primitive Direct Reference        | Implemented | —           |
 
 **Critical ADRs** (must read for all developers):
 
@@ -971,7 +974,7 @@ module.exports = {
 - **[ADR-001](./adrs/ADR-001-IMPLEMENTED-modes-vs-themes-separation.md)**: Modes vs Themes - How theming works
 - **[ADR-002](./adrs/ADR-002-IMPLEMENTED-html-attributes-naming.md)**: HTML Attributes - `data-mode` vs `data-theme`
 
-**Full ADR Documentation:** [./adrs/](./adrs/) - All 11 ADRs with complete details
+**Full ADR Documentation:** [./adrs/](./adrs/) - All 14 ADRs with complete details
 
 ---
 

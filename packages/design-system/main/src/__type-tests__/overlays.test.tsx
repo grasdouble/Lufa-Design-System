@@ -237,7 +237,7 @@ export function DropdownMenuTests() {
     </DropdownMenuItem>
     <DropdownMenuSeparator className="wide" />
     <DropdownMenuGroup label="Danger zone">
-      <DropdownMenuItem tone="danger">Delete</DropdownMenuItem>
+      <DropdownMenuItem variant="danger">Delete</DropdownMenuItem>
     </DropdownMenuGroup>
   </DropdownMenu>;
 
@@ -251,6 +251,8 @@ export function DropdownMenuTests() {
   <DropdownMenu trigger={trigger} align="center">
     Items
   </DropdownMenu>;
+  // @ts-expect-error The item is named `variant`, not `tone`.
+  <DropdownMenuItem tone="danger">Delete</DropdownMenuItem>;
   // @ts-expect-error An item needs a text.
   <DropdownMenuItem icon="download" />;
   // @ts-expect-error A button has no destination.

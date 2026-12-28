@@ -227,7 +227,7 @@ Components/
 
 - **`src/index.ts`** - Main entry point, exports all public API
 - **`scripts/generate-utilities.cjs`** - Pre-build utility generation (runs before Vite)
-- **`vite.config.ts`** - Library mode config (ESM only, externalize deps except lucide-react)
+- **`vite.config.ts`** - Library mode config (ESM only, externalize dependencies and peer dependencies, bundle lucide-react as a devDependency)
 
 **Package Exports:**
 
@@ -725,20 +725,21 @@ themes (depends on: tokens)
 
 ### External Dependencies (Key)
 
+Versions are not listed here: each package's `package.json` is the reference.
+
 **Shared Across Packages:**
 
-- `react` ^19.2.3 (peer dependency in main, dev dependency elsewhere)
-- `react-dom` ^19.2.3
-- `typescript` ^5.9.3
-- `vite` ^7.3.1
+- `react`, `react-dom` (peer dependencies in main, dev dependencies elsewhere)
+- `typescript`
+- `vite`
 
 **Package-Specific:**
 
-- **main**: `lucide-react` (bundled), `clsx`, `@headlessui/react`
-- **tokens**: `style-dictionary` ^4.4.0
-- **storybook**: `storybook` ^10.1.11, `@storybook/addon-themes`, `@storybook/addon-docs`
-- **playwright**: `@playwright/experimental-ct-react` ^1.57.0
-- **docusaurus**: `@docusaurus/core` ^3.x, `@docusaurus/preset-classic`
+- **main**: runtime `clsx` and `@grasdouble/lufa_design-system-tokens` (workspace); `lucide-react` is a devDependency, bundled into the build; peers `react` and `react-dom`
+- **tokens**: `style-dictionary`
+- **storybook**: `storybook`, `@storybook/addon-themes`, `@storybook/addon-docs`
+- **playwright**: `@playwright/experimental-ct-react`
+- **docusaurus**: `@docusaurus/core`, `@docusaurus/preset-classic`
 
 ---
 

@@ -109,6 +109,12 @@ jobs:
       - name: ♿ Check default theme contrast
         run: pnpm --filter @grasdouble/lufa_design-system-cli run validate:default-theme
 
+      # Reads the built package through its exports, as an app does
+      - name: 📐 Check published types
+        run: |
+          pnpm --filter @grasdouble/lufa_design-system run test:declaration-specifiers
+          pnpm --filter @grasdouble/lufa_design-system run typecheck:consumer
+
       - name: 🔍 Run all DS checks
         id: checks
         uses: ./.github/actions/design-system-checks

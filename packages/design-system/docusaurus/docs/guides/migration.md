@@ -46,7 +46,7 @@ Before upgrading, always check the [Changelog](../changelog.md) for:
 # Update to the latest version
 pnpm update @grasdouble/lufa_design-system
 
-# Or install a specific version
+# Or install a specific version (needs the GitHub Packages registry, see Installation)
 pnpm add @grasdouble/lufa_design-system@0.6.0
 ```
 
@@ -248,7 +248,7 @@ If you encounter issues after upgrading:
 ### Quick Rollback
 
 ```bash
-# Revert to previous version
+# Revert to previous version (needs the GitHub Packages registry, see Installation)
 pnpm add @grasdouble/lufa_design-system@0.5.0
 ```
 

@@ -15,3 +15,5 @@ docs: correct installation, theming, Divider, typography and token-name referenc
 - Tooltip, Popover and DropdownMenu: new pages with live demos, stories under Overlay, and entries in the sidebar and the component overview; the IconButton page documents its `tooltip` prop
 - Navigation and Table: new pages with live demos and stories under Navigation and Content, and entries in the sidebar and the component overview; the component status table lists every component
 - The documentation of the published components is in the `.d.ts` types; the JavaScript no longer contains JSDoc comments
+- Installation: the guide and the package READMEs state the GitHub Packages registry line, the `read:packages` token passed through `GITHUB_TOKEN`, what a 401 means, and that `lucide-react` is not a dependency to install
+- Remove the unused `lucide-react` dependency of both packages

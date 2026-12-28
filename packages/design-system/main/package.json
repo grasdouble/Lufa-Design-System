@@ -14,7 +14,10 @@
       "import": "./dist/lufa-ui.mjs",
       "default": "./dist/lufa-ui.mjs"
     },
-    "./style.css": "./dist/style.css"
+    "./style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/style.css"
+    }
   },
   "main": "./dist/lufa-ui.mjs",
   "module": "./dist/lufa-ui.mjs",
@@ -26,16 +29,19 @@
   ],
   "scripts": {
     "build": "pnpm generate:utilities --all && vite build",
-    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly --outDir dist",
     "dev": "vite build --watch",
     "generate:utilities": "node scripts/generate-utilities.cjs",
     "lint": "eslint .",
     "prettier:check": "prettier --check .",
     "prettier:write": "prettier --write .",
     "preview": "vite preview",
+    "test:declaration-specifiers": "node --test scripts/declaration-specifiers.test.mjs",
     "test:validate-components": "node --test scripts/validate-components.test.mjs",
-    "test-ct": "playwright test -c playwright-ct.config.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:consumer": "pnpm typecheck:consumer:bundler && pnpm typecheck:consumer:node16 && pnpm typecheck:consumer:nodenext",
+    "typecheck:consumer:bundler": "tsc -p consumer-types/tsconfig.json",
+    "typecheck:consumer:node16": "tsc -p consumer-types/tsconfig.json --module node16 --moduleResolution node16",
+    "typecheck:consumer:nodenext": "tsc -p consumer-types/tsconfig.json --module nodenext --moduleResolution nodenext",
     "validate:components": "node scripts/validate-components.js",
     "validate:components:strict": "node scripts/validate-components.js --strict",
     "validate:token-usage": "pnpm --filter @grasdouble/lufa_design-system-tokens run validate:token-usage -- --dir $PWD --ext .css,.cjs,.tsx,.ts",
@@ -59,33 +65,29 @@
   },
   "dependencies": {
     "@grasdouble/lufa_design-system-tokens": "workspace:^",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.87.0"
+    "clsx": "^2.1.1"
   },
   "devDependencies": {
     "@grasdouble/lufa_config_eslint": "^0.1.16",
     "@grasdouble/lufa_config_prettier": "^0.1.6",
     "@grasdouble/lufa_config_tsconfig": "^0.1.5",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
-    "@playwright/experimental-ct-react": "^1.62.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
+    "lucide-react": "^1.87.0",
     "postcss": "^8.5.34",
     "prettier": "^3.10.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sort-package-json": "^4.1.0",
-    "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "unplugin-dts": "^1.1.2",
     "vite": "^8.4.1",
-    "vite-plugin-compression": "^0.5.1",
-    "vite-plugin-externalize-deps": "^0.10.0",
-    "vite-tsconfig-paths": "^6.1.1"
+    "vite-plugin-externalize-deps": "^0.10.0"
   },
   "peerDependencies": {
     "react": "^19.1.0",

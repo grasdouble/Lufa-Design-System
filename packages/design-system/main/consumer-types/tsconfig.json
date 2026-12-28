@@ -1,0 +1,17 @@
+{
+  // An app that installed the package. No `extends`, `paths` or `types`: nothing may hide a problem of the
+  // published types. `pnpm typecheck:consumer` runs it once for each `moduleResolution`.
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "noUncheckedSideEffectImports": true,
+    "types": []
+  },
+  "files": ["./consumer.tsx"]
+}

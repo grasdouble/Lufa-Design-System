@@ -446,7 +446,7 @@ pnpm ds:test
 ### Installation (Consumer)
 
 ```bash
-# Install from GitHub Package Registry
+# Needs the @grasdouble GitHub Packages registry and a token: see the installation guide
 pnpm add @grasdouble/lufa_design-system
 pnpm add @grasdouble/lufa_design-system-tokens
 ```
