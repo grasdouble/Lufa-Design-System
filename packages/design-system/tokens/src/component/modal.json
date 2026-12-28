@@ -163,8 +163,7 @@
             "lufa": {
               "category": "modal",
               "useCase": "Separator between header and body",
-              "contrastWith": ["component.modal.content.background"],
-              "contrastType": "ui",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "advanced"
             }
@@ -193,8 +192,7 @@
             "lufa": {
               "category": "modal",
               "useCase": "Separator between body and footer",
-              "contrastWith": ["component.modal.content.background"],
-              "contrastType": "ui",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "advanced"
             }
@@ -240,6 +238,8 @@
               "lufa": {
                 "category": "modal",
                 "useCase": "Close button icon",
+                "contrastWith": ["component.modal.content.background"],
+                "contrastType": "ui",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -253,6 +253,8 @@
               "lufa": {
                 "category": "modal",
                 "useCase": "Close button hover state",
+                "contrastWith": ["component.modal.content.background"],
+                "contrastType": "ui",
                 "themeable": true,
                 "themeLevel": "advanced"
               }

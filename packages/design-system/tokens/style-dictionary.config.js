@@ -85,6 +85,14 @@ StyleDictionary.registerFormat({
 });
 
 /**
+ * Mode values as written in the token source.
+ *
+ * Style Dictionary also resolves references inside $extensions, always to the light value, so the
+ * transformed copy is wrong for a mode value that references a token which itself changes by mode.
+ */
+const getModes = (token) => token.original?.$extensions?.lufa?.modes;
+
+/**
  * Custom format: CSS themeable token template
  *
  * Generates a CSS template file for theme authors to override themeable tokens.
@@ -130,7 +138,7 @@ StyleDictionary.registerFormat({
 
     // Filter: themeable + has modes
     const hasModes = (token) => {
-      const modes = token.$extensions?.lufa?.modes || token.original?.$extensions?.lufa?.modes;
+      const modes = getModes(token);
       return modes && typeof modes === 'object' && Object.keys(modes).length > 0;
     };
 
@@ -159,7 +167,7 @@ StyleDictionary.registerFormat({
     }
 
     const tokenData = filtered.map((token) => {
-      const modes = token.$extensions?.lufa?.modes || token.original?.$extensions?.lufa?.modes;
+      const modes = getModes(token);
       return { token, modes };
     });
 
@@ -233,7 +241,7 @@ StyleDictionary.registerFormat({
 
     // Helper: Check if token has modes (mode-aware is inferred)
     const hasModes = (token) => {
-      const modes = token.$extensions?.lufa?.modes || token.original?.$extensions?.lufa?.modes;
+      const modes = getModes(token);
       return modes && typeof modes === 'object' && Object.keys(modes).length > 0;
     };
 
@@ -243,7 +251,7 @@ StyleDictionary.registerFormat({
 
     dictionary.allTokens.forEach((token) => {
       if (hasModes(token)) {
-        const modes = token.$extensions?.lufa?.modes || token.original?.$extensions?.lufa?.modes;
+        const modes = getModes(token);
         tokensWithModes.push({ token, modes });
       } else {
         tokensWithoutModes.push(token);

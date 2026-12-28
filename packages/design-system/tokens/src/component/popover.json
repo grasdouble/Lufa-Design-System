@@ -48,6 +48,7 @@
           "lufa": {
             "category": "popover",
             "useCase": "Popover outline border",
+            "contrastType": "decorative",
             "themeable": true,
             "themeLevel": "advanced"
           }

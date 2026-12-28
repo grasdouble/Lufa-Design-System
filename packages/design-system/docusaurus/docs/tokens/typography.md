@@ -55,14 +55,24 @@ Heading sizes (2xl-8xl) use CSS `clamp()` for responsive scaling between mobile 
 
 ## Font Weights
 
-Semantic font weight tokens:
+Primitive font weights are the raw scale. Components should not use them directly.
 
-| Token      | CSS Variable                                       | Value | Usage            |
-| ---------- | -------------------------------------------------- | ----- | ---------------- |
-| `normal`   | `--lufa-primitive-typography-font-weight-normal`   | 400   | Body text        |
-| `medium`   | `--lufa-primitive-typography-font-weight-medium`   | 500   | Emphasized text  |
-| `semibold` | `--lufa-primitive-typography-font-weight-semibold` | 600   | Headings, labels |
-| `bold`     | `--lufa-primitive-typography-font-weight-bold`     | 700   | Strong emphasis  |
+| Token      | CSS Variable                                       | Value |
+| ---------- | -------------------------------------------------- | ----- |
+| `normal`   | `--lufa-primitive-typography-font-weight-normal`   | 400   |
+| `medium`   | `--lufa-primitive-typography-font-weight-medium`   | 500   |
+| `semibold` | `--lufa-primitive-typography-font-weight-semibold` | 600   |
+| `bold`     | `--lufa-primitive-typography-font-weight-bold`     | 700   |
+
+Semantic font weight tokens (defined in `tokens/src/semantic/typography/font-weight.json`) are the ones to use:
+
+| Token      | CSS Variable                                      | Usage                                                |
+| ---------- | ------------------------------------------------- | ---------------------------------------------------- |
+| `normal`   | `--lufa-semantic-typography-font-weight-normal`   | Unemphasized text, accordion indicator               |
+| `medium`   | `--lufa-semantic-typography-font-weight-medium`   | Light emphasis in compact labels, badges, navigation |
+| `semibold` | `--lufa-semantic-typography-font-weight-semibold` | Strong emphasis on actions, button labels            |
+
+Use the semantic tokens in components (`var(--lufa-semantic-typography-font-weight-*)`). In themes, override the semantic tokens or the core tokens they resolve to (`--lufa-core-typography-body-font-weight`, `--lufa-core-typography-medium-font-weight`, `--lufa-core-typography-strong-font-weight`), not the primitives.
 
 ## Line Heights
 

@@ -81,6 +81,7 @@
             "lufa": {
               "category": "accordion",
               "useCase": "FAQ and disclosure row separators",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "advanced"
             }
@@ -96,6 +97,8 @@
             "lufa": {
               "category": "accordion",
               "useCase": "Plus/minus or chevron indicators on disclosure summaries",
+              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+              "contrastType": "ui",
               "themeable": true,
               "themeLevel": "advanced"
             }

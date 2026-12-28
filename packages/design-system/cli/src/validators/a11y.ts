@@ -1,13 +1,15 @@
 /**
- * WCAG 2.2 AA contrast validation for Lufa themes.
+ * WCAG 2.2 contrast validation for Lufa themes: AA, and AAA text in high-contrast mode.
  */
 
 import { readFileSync } from 'node:fs';
 
+import type { ColorPair } from '../utils/contrast.js';
 import type { CSSCustomProperty, CSSSpecificity, ThemeMode } from '../utils/parse-css.js';
+import type { ContrastType } from '../utils/wcag.js';
 import { getColorPairsToCheck } from '../utils/contrast.js';
 import { parseThemeCSSContent, resolveCSSVarValueDetailed } from '../utils/parse-css.js';
-import { getContrastRatio, meetsWCAG_AA_Text, meetsWCAG_AA_UI } from '../utils/wcag.js';
+import { getContrastRatio, requiredContrast } from '../utils/wcag.js';
 
 export type A11yMode = ThemeMode;
 
@@ -16,7 +18,7 @@ export type A11yViolation = {
   background: string;
   ratio: number;
   required: number;
-  type: 'text' | 'ui';
+  type: ContrastType;
   mode: A11yMode;
 };
 
@@ -46,7 +48,6 @@ type TokenMap = Map<string, string>;
 type TokenSource = TokenMap | CSSCustomProperty[];
 type ModeTokenSources = Partial<Record<ThemeMode, TokenSource>>;
 type BaseTokens = TokenMap | ModeTokenSources;
-type ColorPair = [string, string, 'text' | 'ui'];
 
 let baseTokensCache: ModeTokenSources | null = null;
 
@@ -167,8 +168,9 @@ function mergeModeTokens(baseTokens: BaseTokens, mode: ThemeMode, themePropertie
 function validateMode(mergedTokens: TokenMap, mode: A11yMode, colorPairs: ColorPair[]): A11yModeResult {
   const violations: A11yViolation[] = [];
   const skippedChecks: SkippedContrastCheck[] = [];
+  const modePairs = colorPairs.filter(([, , , onlyMode]) => !onlyMode || onlyMode === mode);
 
-  for (const [foregroundSuffix, backgroundSuffix, type] of colorPairs) {
+  for (const [foregroundSuffix, backgroundSuffix, type] of modePairs) {
     const foreground = `--lufa-${foregroundSuffix}`;
     const background = `--lufa-${backgroundSuffix}`;
     const foregroundRaw = mergedTokens.get(foreground);
@@ -205,13 +207,13 @@ function validateMode(mergedTokens: TokenMap, mode: A11yMode, colorPairs: ColorP
       continue;
     }
 
-    const meetsStandard = type === 'text' ? meetsWCAG_AA_Text(ratio) : meetsWCAG_AA_UI(ratio);
-    if (!meetsStandard) {
+    const required = requiredContrast(type, mode);
+    if (ratio < required) {
       violations.push({
         foreground,
         background,
         ratio: Math.round(ratio * 100) / 100,
-        required: type === 'text' ? 4.5 : 3,
+        required,
         type,
         mode,
       });
@@ -222,7 +224,7 @@ function validateMode(mergedTokens: TokenMap, mode: A11yMode, colorPairs: ColorP
     mode,
     valid: violations.length === 0,
     violations,
-    totalChecks: colorPairs.length - skippedChecks.length,
+    totalChecks: modePairs.length - skippedChecks.length,
     skipped: skippedChecks.length,
     skippedChecks,
   };
@@ -257,7 +259,7 @@ export function validateA11yContent(content: string, baseTokens: BaseTokens, col
 }
 
 /**
- * Validate WCAG AA contrast for a theme file across every declared mode.
+ * Validate WCAG contrast for a theme file across every declared mode.
  */
 export async function validateA11y(themePath: string): Promise<A11yResult> {
   const [colorPairs, content] = await Promise.all([

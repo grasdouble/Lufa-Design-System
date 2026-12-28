@@ -4,6 +4,8 @@
 
 import valueParser from 'postcss-value-parser';
 
+import type { ThemeMode } from './parse-css.js';
+
 export type RGBAColor = { r: number; g: number; b: number; a: number };
 
 export function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
@@ -178,6 +180,18 @@ export const WCAG_LEVELS = {
   AAA_LARGE_TEXT: 4.5,
   UI_COMPONENTS: 3,
 } as const;
+
+/** What a foreground colour is used for: readable text, the label of a filled control, or a non-text UI part. */
+export type ContrastType = 'text' | 'control-text' | 'ui';
+
+/**
+ * Ratio a colour pair must reach. High-contrast mode targets AAA for text (ADR-003);
+ * labels on filled controls keep the AA minimum there.
+ */
+export function requiredContrast(type: ContrastType, mode: ThemeMode): number {
+  if (type === 'ui') return WCAG_LEVELS.UI_COMPONENTS;
+  return type === 'text' && mode === 'high-contrast' ? WCAG_LEVELS.AAA_NORMAL_TEXT : WCAG_LEVELS.AA_NORMAL_TEXT;
+}
 
 export function meetsWCAG_AA_Text(contrastRatio: number): boolean {
   return contrastRatio >= WCAG_LEVELS.AA_NORMAL_TEXT;

@@ -326,12 +326,15 @@ Create a complete theme by overriding semantic and component tokens:
 
 [data-theme][data-mode='high-contrast'] {
   /* High-Contrast Mode Overrides */
-  --lufa-semantic-ui-text-primary: #000000;
-  --lufa-semantic-ui-background-page: #ffffff;
-  --lufa-semantic-ui-border-default: #000000;
-  --lufa-component-button-type-solid-variant-primary-background-default: #0000ff;
+  --lufa-semantic-ui-text-primary: #ffffff; /* 21:1 on black */
+  --lufa-semantic-ui-background-page: #000000;
+  --lufa-semantic-ui-border-default: #ffffff;
+  --lufa-component-button-type-solid-variant-primary-background-default: #93c5fd; /* blue-300, 11.65:1 on black */
+  --lufa-component-button-type-solid-variant-primary-text: #000000; /* 11.65:1 on blue-300 */
 }
 ```
+
+Control borders (inputs, outline buttons, dot navigation) read `--lufa-core-color-neutral-border-control-default` and `-hover`, not `--lufa-semantic-ui-border-default`. If your theme changes neutral borders, override those two core tokens too.
 
 Import your custom theme:
 

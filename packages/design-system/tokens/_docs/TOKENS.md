@@ -57,7 +57,7 @@ Colors adapt automatically via CSS data attributes:
   --lufa-core-color-brand-primary: #3b82f6;
 }
 [data-theme='high-contrast'] {
-  --lufa-core-color-brand-primary: #0000ff;
+  --lufa-core-color-brand-primary: #93c5fd;
 }
 ```
 
@@ -70,7 +70,7 @@ Context-specific colors for text, backgrounds, and borders:
 | Use Case       | Token                             | Light      | Dark       |
 | -------------- | --------------------------------- | ---------- | ---------- |
 | Primary text   | `semantic.ui.text.primary`        | `gray-900` | `gray-50`  |
-| Secondary text | `semantic.ui.text.secondary`      | `gray-600` | `gray-400` |
+| Secondary text | `semantic.ui.text.secondary`      | `gray-700` | `gray-300` |
 | Background     | `semantic.ui.background.default`  | `white`    | `gray-900` |
 | Surface        | `semantic.ui.background.elevated` | `gray-50`  | `gray-800` |
 | Border         | `semantic.ui.border.default`      | `gray-200` | `gray-700` |

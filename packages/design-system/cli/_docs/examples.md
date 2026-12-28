@@ -9,7 +9,7 @@ $ lufa-ds-cli theme-validate ./my-theme.css
   ✓ Completeness (starter) — all 44 required tokens present
   ✓ Format — all token values are valid
 
-  A11y (WCAG AA):
+  A11y (WCAG AA, AAA text in high-contrast):
   ✓ [light] 102 checks passed
   ✓ [dark] 102 checks passed
   ✓ [high-contrast] 102 checks passed
@@ -27,7 +27,7 @@ $ lufa-ds-cli theme-validate ./my-theme.css
   ✗ [dark] Missing required starter token: --lufa-core-color-brand-primary-default
   ✓ Format — all token values are valid
 
-  A11y (WCAG AA):
+  A11y (WCAG AA, AAA text in high-contrast):
   ✗ [light] 2 violation(s), 0 unresolved check(s)
       --lufa-semantic-ui-text-primary on --lufa-semantic-ui-background-page — 2.1:1 (needs 4.5:1 WCAG AA Text)
       --lufa-component-button-text on --lufa-component-button-background — 2.8:1 (needs 4.5:1 WCAG AA Text)

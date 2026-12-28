@@ -46,6 +46,17 @@
             }
           }
         },
+        "long": {
+          "$value": "1s",
+          "$type": "duration",
+          "$description": "Long duration for one turn of a continuous rotation (1s)",
+          "$extensions": {
+            "lufa": {
+              "category": "motion",
+              "useCase": "Loading spinners"
+            }
+          }
+        },
         "slower": {
           "$value": "2s",
           "$type": "duration",

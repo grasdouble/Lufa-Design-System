@@ -33,7 +33,7 @@ Validates that every token value uses an accepted CSS format.
 ✗ --lufa-core-color-brand-primary-default (line 12): Invalid format — expected hex or var()
 ```
 
-## A11y (WCAG AA)
+## A11y (WCAG AA, AAA text in high-contrast)
 
 Validates color contrast ratios across every mode defined in the theme
 (`light`, `dark`, `high-contrast`). Color pairs are derived entirely from
@@ -41,8 +41,20 @@ token metadata — no hardcoded lists.
 
 **Standards:**
 
-- Normal text: minimum **4.5:1**
-- UI components and borders: minimum **3:1**
+- Text: minimum **4.5:1** (AA), and **7:1** (AAA) in `high-contrast` mode
+- Labels on filled controls, in default, hover, and active states: minimum **4.5:1** in every mode
+- UI components, control borders, and focus rings: minimum **3:1**
+- Decorative borders and dividers (cards, badges, dividers) are exempt and not checked
+
+**Token metadata** (`$extensions.lufa` in the token sources) defines the pairs:
+
+- `contrastWith` — backgrounds checked in every mode
+- `contrastWithByMode` — extra backgrounds checked in one mode, for example the wider set of
+  surfaces required in `high-contrast`
+- `contrastType` — `text` (default), `control-text`, `ui`, or `decorative`
+
+A `-text` or `-border` token without these annotations is checked against the `-background`
+token of the same name.
 
 CSS is parsed with PostCSS, including declarations nested in at-rules. The DS
 base tokens (`tokens.css`) are loaded first; shared theme declarations,
@@ -51,7 +63,7 @@ then applied per mode. All `var()` chains (including whitespace and fallbacks)
 are resolved before the contrast ratio is calculated.
 
 ```
-  A11y (WCAG AA):
+  A11y (WCAG AA, AAA text in high-contrast):
   ⚠ [light] 99 checks passed, 3 skipped
       --lufa-component-button-text on --lufa-component-button-background — skipped: unsupported contrast colors: "#fff" on "transparent"
   ✗ [dark] 1 violation(s), 0 unresolved check(s)

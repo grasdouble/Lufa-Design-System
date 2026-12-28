@@ -9,6 +9,7 @@ import { Command, CommanderError, Option } from 'commander';
 import type { A11yResult } from './validators/a11y.js';
 import type { CompletenessResult, ThemeLevel } from './validators/completeness.js';
 import { parseCSSFile } from './utils/parse-css.js';
+import { WCAG_LEVELS } from './utils/wcag.js';
 import { validateA11y } from './validators/a11y.js';
 import { validateCompleteness } from './validators/completeness.js';
 import { validateFormat } from './validators/format.js';
@@ -105,9 +106,10 @@ function printA11yResult(result: A11yResult): void {
     }
 
     for (const { foreground, background, ratio, required, type } of modeResult.violations) {
-      const standard = type === 'text' ? 'Text' : 'UI';
+      const level = required === WCAG_LEVELS.AAA_NORMAL_TEXT ? 'AAA' : 'AA';
+      const standard = type === 'ui' ? 'UI' : 'Text';
       console.log(
-        chalk.red(`      ${foreground} on ${background} — ${ratio}:1 (needs ${required}:1 WCAG AA ${standard})`)
+        chalk.red(`      ${foreground} on ${background} — ${ratio}:1 (needs ${required}:1 WCAG ${level} ${standard})`)
       );
     }
 
@@ -151,7 +153,7 @@ async function runCheckAll(file: string, level: ThemeLevel): Promise<boolean> {
   }
 
   console.log('');
-  console.log(chalk.bold('  A11y (WCAG AA):'));
+  console.log(chalk.bold('  A11y (WCAG AA, AAA text in high-contrast):'));
   printA11yResult(a11yResult);
 
   return completenessResult.valid && formatResult.valid && a11yResult.valid;
@@ -227,7 +229,12 @@ function createProgram(setExitCode: (exitCode: number) => void): Command {
   program
     .command('theme-validate [theme-file]')
     .description('Validate a theme CSS file against Lufa Design System requirements')
-    .addOption(new Option('--a11y', 'Run WCAG AA contrast check only').conflicts(['format', 'completeness']))
+    .addOption(
+      new Option('--a11y', 'Run WCAG contrast check only (AA, AAA text in high-contrast)').conflicts([
+        'format',
+        'completeness',
+      ])
+    )
     .addOption(new Option('--format', 'Run format check only').conflicts(['a11y', 'completeness']))
     .addOption(new Option('--completeness', 'Run completeness check only').conflicts(['a11y', 'format']))
     .addOption(new Option('-d, --dir <directory>', 'Validate all *.css files in a directory'))

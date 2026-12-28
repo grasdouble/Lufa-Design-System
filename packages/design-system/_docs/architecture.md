@@ -143,7 +143,7 @@ These 5 principles are **mandatory** for all design system work. Violations shou
 
 ```css
 /* Mode switching (tokens package) */
-[data-mode='dark'] {
+[data-theme][data-mode='dark'] {
   --lufa-core-color-neutral-background: var(--lufa-primitive-color-gray-900);
 }
 
@@ -250,8 +250,8 @@ function Button({ variant, icon, children, ...props }) {
 
 **Pattern "on-X" for AAA Contrast** ([ADR-003](./adrs/ADR-003-IMPLEMENTED-high-contrast-token-strategy.md)):
 
-- 6 tokens: `text-on-primary`, `text-on-secondary`, `text-on-success`, `text-on-error`, `text-on-warning`, `text-on-info`
-- Guarantee **7:1+ contrast ratios** (WCAG AAA)
+- Label colour on primary fills is `semantic.interactive.action-primary-on` (high-contrast: `hc-black` on `blue-300`, 11.65:1)
+- Label colours on fills meet **4.5:1+**; text on the high-contrast page meets **7:1+** (WCAG AAA)
 
 **Testing:**
 
@@ -571,16 +571,16 @@ Level 1: Foundation Tokens (111 tokens)
 ```css
 /* Generated CSS */
 :root,
-[data-mode='light'] {
+[data-theme][data-mode='light'] {
   --lufa-core-color-neutral-background: var(--lufa-primitive-color-gray-50);
 }
 
-[data-mode='dark'] {
+[data-theme][data-mode='dark'] {
   --lufa-core-color-neutral-background: var(--lufa-primitive-color-gray-900);
 }
 
-[data-mode='high-contrast'] {
-  --lufa-core-color-neutral-background: #ffffff;
+[data-theme][data-mode='high-contrast'] {
+  --lufa-core-color-neutral-background: var(--lufa-primitive-color-hc-black);
 }
 ```
 
@@ -1182,23 +1182,20 @@ test.describe('InteractionName', () => {
 
 ### 8.2 Pattern "on-X" ([ADR-003](./adrs/ADR-003-IMPLEMENTED-high-contrast-token-strategy.md))
 
-**6 tokens for guaranteed AAA contrast:**
+**Label on primary fill** (`semantic.interactive.action-primary-on`, verified in `tokens/dist/tokens.css`):
 
-| Token               | Background Color | Text Color | Contrast |
-| ------------------- | ---------------- | ---------- | -------- |
-| `text-on-primary`   | Blue #2563eb     | White      | 7.5:1    |
-| `text-on-secondary` | Purple #9333ea   | White      | 7.2:1    |
-| `text-on-success`   | Green #16a34a    | White      | 7.0:1    |
-| `text-on-error`     | Red #dc2626      | White      | 7.3:1    |
-| `text-on-warning`   | Yellow #eab308   | Black      | 7.1:1    |
-| `text-on-info`      | Cyan #0891b2     | White      | 7.4:1    |
+| Theme         | Fill               | Label    | Contrast |
+| ------------- | ------------------ | -------- | -------- |
+| Light         | blue-600 `#2563eb` | white    | 5.17:1   |
+| Dark          | blue-400 `#60a5fa` | gray-900 | 6.98:1   |
+| High-contrast | blue-300 `#93c5fd` | black    | 11.65:1  |
 
 **Usage:**
 
 ```css
 .button-primary {
-  background: var(--lufa-semantic-ui-action-primary);
-  color: var(--lufa-semantic-ui-text-on-primary); /* ✅ 7.5:1 */
+  background: var(--lufa-semantic-interactive-action-primary-default);
+  color: var(--lufa-semantic-interactive-action-primary-on); /* 5.17:1 light, 11.65:1 high-contrast */
 }
 ```
 
@@ -1210,17 +1207,17 @@ test.describe('InteractionName', () => {
 
 **Implementation:**
 
-- Pure colors: `#000000` (black), `#ffffff` (white), highly saturated primaries
-- 31 tokens with high-contrast overrides
+- Black page (`hc-black` `#000000`), white text (`hc-white`, 21:1), light accents (`blue-300` `#93c5fd`, 11.65:1 on black). Saturated pure colours do not guarantee contrast and are not used.
+- Control borders at 3:1 minimum; labels on filled surfaces at 4.5:1 minimum; text at 7:1
 - System preference: `prefers-contrast: more`
 
-**Example:**
+**Example (matches `tokens/dist/tokens.css`):**
 
 ```css
-[data-mode='high-contrast'] {
-  --lufa-core-color-neutral-background: #ffffff;
-  --lufa-core-color-neutral-text-primary: #000000;
-  --lufa-core-color-brand-primary: #0000ff; /* Pure blue */
+[data-theme][data-mode='high-contrast'] {
+  --lufa-core-color-neutral-background: var(--lufa-primitive-color-hc-black);
+  --lufa-core-color-neutral-text-primary: var(--lufa-primitive-color-hc-white);
+  --lufa-core-color-brand-primary-default: var(--lufa-primitive-color-blue-300);
 }
 ```
 

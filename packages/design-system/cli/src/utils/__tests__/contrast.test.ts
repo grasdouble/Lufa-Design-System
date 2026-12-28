@@ -9,14 +9,62 @@ describe('getColorPairsToCheck', () => {
     expect(pairs.length).toBeGreaterThan(40);
   });
 
-  it('every pair is a [string, string, "text" | "ui"] triplet', async () => {
+  it('every pair names two tokens, a known content type and, optionally, a supported mode', async () => {
     const pairs = await getColorPairsToCheck();
-    for (const pair of pairs) {
-      expect(pair).toHaveLength(3);
-      expect(typeof pair[0]).toBe('string');
-      expect(typeof pair[1]).toBe('string');
-      expect(['text', 'ui']).toContain(pair[2]);
+    for (const [foreground, background, type, mode] of pairs) {
+      expect(typeof foreground).toBe('string');
+      expect(typeof background).toBe('string');
+      expect(['text', 'control-text', 'ui']).toContain(type);
+      expect([undefined, 'light', 'dark', 'high-contrast']).toContain(mode);
     }
+  });
+
+  it('checks filled controls in every state as control text', async () => {
+    const pairs = await getColorPairsToCheck();
+    for (const state of ['default', 'hover', 'active']) {
+      expect(pairs).toContainEqual([
+        'component-button-type-solid-variant-warning-text',
+        `component-button-type-solid-variant-warning-background-${state}`,
+        'control-text',
+      ]);
+    }
+  });
+
+  it('checks text against the wider set of surfaces in high-contrast mode only', async () => {
+    const pairs = await getColorPairsToCheck();
+    expect(pairs).toContainEqual([
+      'semantic-interactive-link-default',
+      'semantic-ui-background-surface-raised',
+      'text',
+      'high-contrast',
+    ]);
+  });
+
+  it('uses the annotated backgrounds of a token instead of inferring a same-named sibling', async () => {
+    const pairs = await getColorPairsToCheck();
+    const backgrounds = pairs
+      .filter(([foreground]) => foreground === 'component-button-type-outline-border-default')
+      .map(([, background]) => background);
+    expect(backgrounds).toEqual(['semantic-ui-background-page', 'semantic-ui-background-surface-default']);
+  });
+
+  it('checks the pressed fill of outline buttons, whose border is decorative', async () => {
+    const pairs = await getColorPairsToCheck();
+    for (const variant of ['primary', 'secondary', 'success', 'destructive', 'warning', 'info']) {
+      const token = `component-button-type-outline-variant-${variant}`;
+      for (const background of ['semantic-ui-background-page', 'semantic-ui-background-surface-default']) {
+        expect(pairs).toContainEqual([`${token}-background-active`, background, 'ui']);
+      }
+      expect(pairs.some(([foreground]) => foreground === `${token}-border-active`)).toBe(false);
+    }
+  });
+
+  it('exempts decorative borders but not control borders', async () => {
+    const foregrounds = new Set((await getColorPairsToCheck()).map(([foreground]) => foreground));
+    expect(foregrounds).not.toContain('semantic-ui-border-default');
+    expect(foregrounds).not.toContain('component-card-border');
+    expect(foregrounds).toContain('semantic-interactive-border-default');
+    expect(foregrounds).toContain('component-input-border-default');
   });
 
   it('pair paths use kebab-case CSS var suffixes (no dots, no camelCase segments)', async () => {

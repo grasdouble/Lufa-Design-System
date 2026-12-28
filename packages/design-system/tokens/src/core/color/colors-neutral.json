@@ -78,7 +78,7 @@
           "active": {
             "$value": "{primitive.color.gray.300}",
             "$type": "color",
-            "$description": "Active/pressed state for interactive surfaces - one shade darker than hover for click feedback",
+            "$description": "Active/pressed state for interactive surfaces - one step beyond hover for click feedback",
             "$extensions": {
               "lufa": {
                 "category": "neutral",
@@ -98,12 +98,12 @@
           "default": {
             "$value": "{primitive.color.gray.500}",
             "$type": "color",
-            "$description": "Default border color for dividers and element boundaries - meets WCAG 1.4.11 Non-text Contrast (3:1)",
+            "$description": "Default border color for dividers and element boundaries - decorative; controls use neutral.border.control",
             "$extensions": {
               "lufa": {
                 "category": "neutral",
                 "role": "content",
-                "useCase": "Input borders, card borders, dividers, separators",
+                "useCase": "Card borders, dividers, separators",
                 "modes": {
                   "dark": "{primitive.color.gray.700}",
                   "high-contrast": "{primitive.color.hc.white}"
@@ -116,18 +116,56 @@
           "strong": {
             "$value": "{primitive.color.gray.600}",
             "$type": "color",
-            "$description": "Stronger border color for emphasis or focus states - meets WCAG 1.4.11 Non-text Contrast (3:1)",
+            "$description": "Stronger border color for emphasized dividers and boundaries - decorative; controls use neutral.border.control",
             "$extensions": {
               "lufa": {
                 "category": "neutral",
                 "role": "content",
-                "useCase": "Emphasized borders, active input borders, strong dividers",
+                "useCase": "Emphasized borders, strong dividers",
                 "modes": {
                   "dark": "{primitive.color.gray.600}",
                   "high-contrast": "{primitive.color.hc.white}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
+              }
+            }
+          },
+          "control": {
+            "default": {
+              "$value": "{core.color.neutral.border.default}",
+              "$type": "color",
+              "$description": "Resting border of interactive controls - meets WCAG 1.4.11 Non-text Contrast (3:1) in every mode",
+              "$extensions": {
+                "lufa": {
+                  "category": "neutral",
+                  "role": "action",
+                  "useCase": "Input borders, navigation dots",
+                  "modes": {
+                    "dark": "{primitive.color.gray.500}",
+                    "high-contrast": "{core.color.neutral.border.default}"
+                  },
+                  "themeable": true,
+                  "themeLevel": "extended"
+                }
+              }
+            },
+            "hover": {
+              "$value": "{core.color.neutral.border.strong}",
+              "$type": "color",
+              "$description": "Hovered or emphasized border of interactive controls - meets WCAG 1.4.11 Non-text Contrast (3:1) in every mode",
+              "$extensions": {
+                "lufa": {
+                  "category": "neutral",
+                  "role": "action",
+                  "useCase": "Hovered input borders, neutral outline buttons",
+                  "modes": {
+                    "dark": "{primitive.color.gray.400}",
+                    "high-contrast": "{core.color.neutral.border.strong}"
+                  },
+                  "themeable": true,
+                  "themeLevel": "extended"
+                }
               }
             }
           }
@@ -152,7 +190,7 @@
             }
           },
           "secondary": {
-            "$value": "{primitive.color.gray.600}",
+            "$value": "{primitive.color.gray.700}",
             "$type": "color",
             "$description": "Secondary text color - medium contrast for supporting text",
             "$extensions": {
@@ -161,7 +199,7 @@
                 "role": "content",
                 "useCase": "Secondary labels, descriptions, captions, metadata",
                 "modes": {
-                  "dark": "{primitive.color.gray.400}",
+                  "dark": "{primitive.color.gray.300}",
                   "high-contrast": "{primitive.color.gray.200}"
                 },
                 "themeable": true,
@@ -170,19 +208,19 @@
             }
           },
           "tertiary": {
-            "$value": "{primitive.color.gray.500}",
+            "$value": "{primitive.color.gray.600}",
             "$type": "color",
-            "$description": "Tertiary text color - lighter than secondary for optional, non-essential content. Use only for metadata, timestamps, and decorative labels where content is not required reading. Does not guarantee WCAG AA on light surfaces.",
+            "$description": "Tertiary text color - lower contrast than secondary, for supporting content such as metadata and timestamps. Reaches at least 4.5:1 (WCAG AA) on the page and default surface in every mode, and 7:1 (AAA) in high contrast.",
             "$extensions": {
               "lufa": {
                 "category": "neutral",
                 "role": "content",
                 "useCase": "Placeholder text, timestamps, optional information",
                 "modes": {
-                  "dark": "{primitive.color.gray.500}",
-                  "high-contrast": "{primitive.color.gray.400}"
+                  "dark": "{primitive.color.gray.400}",
+                  "high-contrast": "{primitive.color.gray.300}"
                 },
-                "note": "Intentionally below secondary (gray.600). Gray.500 is borderline contrast on light surfaces — reserve for non-essential content only.",
+                "note": "Only 4.06:1 on the hover and raised surfaces in dark mode: use secondary there.",
                 "themeable": true,
                 "themeLevel": "starter"
               }

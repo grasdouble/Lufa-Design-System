@@ -23,6 +23,7 @@
             "lufa": {
               "category": "shared",
               "useCase": "Divider component color",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "advanced"
             }

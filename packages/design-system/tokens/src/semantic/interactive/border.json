@@ -3,14 +3,18 @@
     "interactive": {
       "border": {
         "default": {
-          "$value": "{core.color.neutral.border.default}",
+          "$value": "{core.color.neutral.border.control.default}",
           "$type": "color",
           "$description": "Default border color for interactive elements in resting state",
           "$extensions": {
             "lufa": {
               "category": "interactive",
-              "useCase": "Input borders, button outlines, card borders",
-              "contrastWith": ["semantic.ui.background.page"],
+              "useCase": "Input borders, navigation dots",
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.interactive.background.default"
+              ],
               "contrastType": "ui",
               "themeable": true,
               "themeLevel": "extended"
@@ -18,14 +22,18 @@
           }
         },
         "hover": {
-          "$value": "{core.color.neutral.border.strong}",
+          "$value": "{core.color.neutral.border.control.hover}",
           "$type": "color",
           "$description": "Border color when hovering over interactive elements - stronger emphasis",
           "$extensions": {
             "lufa": {
               "category": "interactive",
               "useCase": "Hover state borders for inputs and outlined buttons",
-              "contrastWith": ["semantic.ui.background.page"],
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.interactive.background.hover"
+              ],
               "contrastType": "ui",
               "themeable": true,
               "themeLevel": "extended"
@@ -40,7 +48,30 @@
             "lufa": {
               "category": "interactive",
               "useCase": "Focus rings, focused input borders, keyboard navigation indicators",
-              "contrastWith": ["semantic.ui.background.page"],
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.interactive.background.focus"
+              ],
+              "contrastType": "ui",
+              "themeable": true,
+              "themeLevel": "extended"
+            }
+          }
+        },
+        "error": {
+          "$value": "{core.color.feedback.error.border}",
+          "$type": "color",
+          "$description": "Border color for invalid interactive elements - meets WCAG 1.4.11 Non-text Contrast (3:1) in every mode",
+          "$extensions": {
+            "lufa": {
+              "category": "interactive",
+              "useCase": "Invalid input borders",
+              "modes": {
+                "dark": "{core.color.feedback.error.default}",
+                "high-contrast": "{core.color.feedback.error.border}"
+              },
+              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
               "contrastType": "ui",
               "themeable": true,
               "themeLevel": "extended"

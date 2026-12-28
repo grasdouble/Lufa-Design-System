@@ -118,7 +118,7 @@
                       "component.button.type.solid.variant.primary.background.hover",
                       "component.button.type.solid.variant.primary.background.active"
                     ],
-                    "contrastType": "text",
+                    "contrastType": "control-text",
                     "themeable": true,
                     "themeLevel": "advanced"
                   }
@@ -180,7 +180,7 @@
                       "component.button.type.solid.variant.secondary.background.hover",
                       "component.button.type.solid.variant.secondary.background.active"
                     ],
-                    "contrastType": "text",
+                    "contrastType": "control-text",
                     "themeable": true,
                     "themeLevel": "advanced"
                   }
@@ -242,7 +242,7 @@
                       "component.button.type.solid.variant.destructive.background.hover",
                       "component.button.type.solid.variant.destructive.background.active"
                     ],
-                    "contrastType": "text",
+                    "contrastType": "control-text",
                     "themeable": true,
                     "themeLevel": "advanced"
                   }
@@ -304,7 +304,7 @@
                       "component.button.type.solid.variant.success.background.hover",
                       "component.button.type.solid.variant.success.background.active"
                     ],
-                    "contrastType": "text",
+                    "contrastType": "control-text",
                     "themeable": true,
                     "themeLevel": "advanced"
                   }
@@ -366,7 +366,7 @@
                       "component.button.type.solid.variant.warning.background.hover",
                       "component.button.type.solid.variant.warning.background.active"
                     ],
-                    "contrastType": "text",
+                    "contrastType": "control-text",
                     "themeable": true,
                     "themeLevel": "advanced"
                   }
@@ -428,7 +428,7 @@
                       "component.button.type.solid.variant.info.background.hover",
                       "component.button.type.solid.variant.info.background.active"
                     ],
-                    "contrastType": "text",
+                    "contrastType": "control-text",
                     "themeable": true,
                     "themeLevel": "advanced"
                   }
@@ -490,7 +490,7 @@
                       "component.button.type.solid.variant.neutral.background.hover",
                       "component.button.type.solid.variant.neutral.background.active"
                     ],
-                    "contrastType": "text",
+                    "contrastType": "control-text",
                     "themeable": true,
                     "themeLevel": "advanced"
                   }
@@ -550,7 +550,10 @@
                 "lufa": {
                   "category": "button",
                   "variant": "ghost",
-                  "contrastWith": ["semantic.ui.background.page"],
+                  "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                  "contrastWithByMode": {
+                    "high-contrast": ["semantic.ui.background.surface.raised", "semantic.interactive.background.hover"]
+                  },
                   "contrastType": "text",
                   "themeable": true,
                   "themeLevel": "advanced"
@@ -565,6 +568,8 @@
                 "lufa": {
                   "category": "button",
                   "variant": "ghost",
+                  "contrastWith": ["component.button.type.ghost.background.hover"],
+                  "contrastType": "control-text",
                   "themeable": true,
                   "themeLevel": "advanced"
                 }
@@ -583,7 +588,7 @@
                       "category": "button",
                       "variant": "ghost-primary",
                       "contrastWith": ["component.button.type.ghost.background.active"],
-                      "contrastType": "text",
+                      "contrastType": "control-text",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -602,7 +607,7 @@
                       "category": "button",
                       "variant": "ghost-secondary",
                       "contrastWith": ["component.button.type.ghost.background.active"],
-                      "contrastType": "text",
+                      "contrastType": "control-text",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -621,7 +626,7 @@
                       "category": "button",
                       "variant": "ghost-success",
                       "contrastWith": ["component.button.type.ghost.background.active"],
-                      "contrastType": "text",
+                      "contrastType": "control-text",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -640,7 +645,7 @@
                       "category": "button",
                       "variant": "ghost-destructive",
                       "contrastWith": ["component.button.type.ghost.background.active"],
-                      "contrastType": "text",
+                      "contrastType": "control-text",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -659,7 +664,7 @@
                       "category": "button",
                       "variant": "ghost-warning",
                       "contrastWith": ["component.button.type.ghost.background.active"],
-                      "contrastType": "text",
+                      "contrastType": "control-text",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -678,7 +683,7 @@
                       "category": "button",
                       "variant": "ghost-info",
                       "contrastWith": ["component.button.type.ghost.background.active"],
-                      "contrastType": "text",
+                      "contrastType": "control-text",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -697,7 +702,7 @@
                       "category": "button",
                       "variant": "ghost-neutral",
                       "contrastWith": ["component.button.type.ghost.background.active"],
-                      "contrastType": "text",
+                      "contrastType": "control-text",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -745,7 +750,7 @@
                 "lufa": {
                   "category": "button",
                   "variant": "outline",
-                  "contrastWith": ["semantic.ui.background.page"],
+                  "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
                   "contrastType": "ui",
                   "themeable": true,
                   "themeLevel": "advanced"
@@ -760,6 +765,7 @@
                 "lufa": {
                   "category": "button",
                   "variant": "outline",
+                  "contrastType": "decorative",
                   "themeable": true,
                   "themeLevel": "advanced"
                 }
@@ -775,7 +781,10 @@
                 "lufa": {
                   "category": "button",
                   "variant": "outline",
-                  "contrastWith": ["semantic.ui.background.page"],
+                  "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                  "contrastWithByMode": {
+                    "high-contrast": ["semantic.ui.background.surface.raised", "semantic.interactive.background.hover"]
+                  },
                   "contrastType": "text",
                   "themeable": true,
                   "themeLevel": "advanced"
@@ -790,6 +799,19 @@
                 "lufa": {
                   "category": "button",
                   "variant": "outline",
+                  "contrastWith": [
+                    "component.button.type.outline.background.hover",
+                    "semantic.interactive.action.success.default",
+                    "semantic.interactive.action.destructive.default",
+                    "semantic.interactive.action.warning.default",
+                    "semantic.interactive.action.info.default",
+                    "component.button.type.outline.variant.primary.background.active",
+                    "component.button.type.outline.variant.success.background.active",
+                    "component.button.type.outline.variant.destructive.background.active",
+                    "component.button.type.outline.variant.warning.background.active",
+                    "component.button.type.outline.variant.info.background.active"
+                  ],
+                  "contrastType": "control-text",
                   "themeable": true,
                   "themeLevel": "advanced"
                 }
@@ -807,6 +829,8 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-primary",
+                      "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                      "contrastType": "ui",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -822,6 +846,7 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-primary",
+                      "contrastType": "decorative",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -839,6 +864,8 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-secondary",
+                      "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                      "contrastType": "ui",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -854,6 +881,7 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-secondary",
+                      "contrastType": "decorative",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -871,6 +899,8 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-success",
+                      "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                      "contrastType": "ui",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -886,6 +916,7 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-success",
+                      "contrastType": "decorative",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -903,6 +934,8 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-destructive",
+                      "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                      "contrastType": "ui",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -918,6 +951,7 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-destructive",
+                      "contrastType": "decorative",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -935,6 +969,8 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-warning",
+                      "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                      "contrastType": "ui",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -950,6 +986,7 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-warning",
+                      "contrastType": "decorative",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -967,6 +1004,8 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-info",
+                      "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                      "contrastType": "ui",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -982,6 +1021,7 @@
                     "lufa": {
                       "category": "button",
                       "variant": "outline-info",
+                      "contrastType": "decorative",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }
@@ -1007,13 +1047,15 @@
               },
               "border": {
                 "active": {
-                  "$value": "{semantic.interactive.action.neutral.active}",
+                  "$value": "{semantic.interactive.border.hover}",
                   "$type": "color",
                   "$description": "Outline neutral button active state border color",
                   "$extensions": {
                     "lufa": {
                       "category": "button",
                       "variant": "outline-neutral",
+                      "contrastWith": ["semantic.ui.background.page"],
+                      "contrastType": "ui",
                       "themeable": true,
                       "themeLevel": "advanced"
                     }

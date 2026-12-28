@@ -490,6 +490,16 @@
             }
           }
         },
+        "750": {
+          "$value": "#93580b",
+          "$type": "color",
+          "$description": "Darker yellow - warning text and fills that stay readable on light surfaces",
+          "$extensions": {
+            "lufa": {
+              "category": "color"
+            }
+          }
+        },
         "800": {
           "$value": "#854d0e",
           "$type": "color",
@@ -641,12 +651,12 @@
         "blue": {
           "$value": "#0000ff",
           "$type": "color",
-          "$description": "Pure blue for high-contrast primary actions and links",
+          "$description": "Pure blue - not used by the default theme: only 2.44:1 on the black high-contrast page",
           "$extensions": {
             "lufa": {
               "category": "color",
               "palette": "high-contrast",
-              "useCase": "High-contrast mode primary buttons, links, focus indicators"
+              "useCase": "Custom high-contrast themes with a light page"
             }
           }
         },
@@ -689,12 +699,12 @@
         "purple": {
           "$value": "#9900ff",
           "$type": "color",
-          "$description": "Pure purple for high-contrast visited links and secondary accents",
+          "$description": "Pure purple - not used by the default theme: only 3.80:1 on the black high-contrast page",
           "$extensions": {
             "lufa": {
               "category": "color",
               "palette": "high-contrast",
-              "useCase": "High-contrast mode visited links, secondary brand accents"
+              "useCase": "Custom high-contrast themes with a light page"
             }
           }
         }

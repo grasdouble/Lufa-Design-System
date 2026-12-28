@@ -157,7 +157,7 @@ All color combinations in Lufa meet **WCAG 2.1 AA** standards (WCAG AAA for high
 - **Text colors**: Minimum 4.5:1 contrast ratio against backgrounds (7:1 for high-contrast)
 - **Large text**: Minimum 3:1 contrast ratio (18pt+ or 14pt+ bold)
 - **UI elements**: Minimum 3:1 contrast ratio for interactive elements
-- **High-contrast mode**: Enhanced contrast ratios for maximum accessibility
+- **High-contrast mode**: black page, white text (21:1), blue-300 accents (11.65:1 on black), 3:1 control borders
 
 ## Mode Adaptation
 
@@ -165,22 +165,22 @@ Color tokens automatically adapt to the user's mode preference:
 
 ```css
 /* Light Mode */
-[data-mode='light'] {
+[data-theme][data-mode='light'] {
   --lufa-semantic-ui-text-primary: var(--lufa-primitive-color-gray-900);
   --lufa-semantic-ui-background-page: var(--lufa-primitive-color-gray-50);
 }
 
 /* Dark Mode */
-[data-mode='dark'] {
+[data-theme][data-mode='dark'] {
   --lufa-semantic-ui-text-primary: var(--lufa-primitive-color-gray-50);
   --lufa-semantic-ui-background-page: var(--lufa-primitive-color-gray-900);
 }
 
 /* High-Contrast Mode */
-[data-mode='high-contrast'] {
-  --lufa-semantic-ui-text-primary: #000000;
-  --lufa-semantic-ui-background-page: #ffffff;
-  --lufa-semantic-ui-border-default: #000000;
+[data-theme][data-mode='high-contrast'] {
+  --lufa-semantic-ui-text-primary: var(--lufa-primitive-color-hc-white);
+  --lufa-semantic-ui-background-page: var(--lufa-primitive-color-hc-black);
+  --lufa-semantic-ui-border-default: var(--lufa-primitive-color-hc-white);
 }
 ```
 

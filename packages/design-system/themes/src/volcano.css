@@ -43,7 +43,7 @@
 [data-theme='volcano'],
 [data-theme='volcano'][data-mode='light'] {
   /* Brand */
-  --lufa-core-color-brand-primary-default: #dc2626;
+  --lufa-core-color-brand-primary-default: #da2323;
   --lufa-core-color-brand-primary-hover: #450a0a;
   --lufa-core-color-brand-primary-active: #991b1b;
   --lufa-core-color-brand-primary-on-background: #ffffff;
@@ -131,6 +131,8 @@
   --lufa-core-color-neutral-surface-active: #0f0505;
   --lufa-core-color-neutral-border-default: #dc2626;
   --lufa-core-color-neutral-border-strong: #f87171;
+  --lufa-core-color-neutral-border-control-default: var(--lufa-core-color-neutral-border-default);
+  --lufa-core-color-neutral-border-control-hover: var(--lufa-core-color-neutral-border-strong);
   --lufa-core-color-neutral-text-primary: #fef2f2;
   --lufa-core-color-neutral-text-secondary: #fca5a5;
   --lufa-core-color-neutral-text-tertiary: #f87171;
@@ -187,15 +189,15 @@
 
 [data-theme='volcano'][data-mode='high-contrast'] {
   /* Brand — active must be bright enough for black text (4.5:1) and visible on black surface */
-  --lufa-core-color-brand-primary-default: #ff3300;
+  --lufa-core-color-brand-primary-default: #ff704d;
   --lufa-core-color-brand-primary-hover: #ffffff;
-  --lufa-core-color-brand-primary-active: #ff3300;
+  --lufa-core-color-brand-primary-active: #ff704d;
   --lufa-core-color-brand-primary-on-background: #000000;
   --lufa-core-color-brand-secondary-default: #ff8800;
   --lufa-core-color-brand-secondary-hover: #ffaa33;
   --lufa-core-color-brand-secondary-active: #cc6600;
   --lufa-core-color-brand-secondary-on-background: #000000;
-  --lufa-core-color-brand-accent-visited: #bf00ff;
+  --lufa-core-color-brand-accent-visited: #db6eff;
 
   /* Neutral — surface-active = black so bright text passes */
   --lufa-core-color-neutral-background: #000000;
@@ -207,7 +209,7 @@
   --lufa-core-color-neutral-border-strong: #ff3300;
   --lufa-core-color-neutral-text-primary: #ffffff;
   --lufa-core-color-neutral-text-secondary: #ffffff;
-  --lufa-core-color-neutral-text-tertiary: #ff3300;
+  --lufa-core-color-neutral-text-tertiary: #ff704d;
   --lufa-core-color-neutral-text-disabled: #441111;
 
   /* Feedback — on-background uses black because HC feedback BGs are bright */
@@ -216,7 +218,7 @@
   --lufa-core-color-feedback-success-border: #76ff03;
   --lufa-core-color-feedback-success-hover: #b2ff59;
   --lufa-core-color-feedback-success-on-background: #000000;
-  --lufa-core-color-feedback-error-default: #ff1744;
+  --lufa-core-color-feedback-error-default: #ff6b88;
   --lufa-core-color-feedback-error-subtle: #000000;
   --lufa-core-color-feedback-error-border: #ff1744;
   --lufa-core-color-feedback-error-hover: #ff5252;

@@ -6,7 +6,7 @@
 # Run all checks (completeness + format + a11y)
 lufa-ds-cli theme-validate ./my-theme.css
 
-# Run only the WCAG AA contrast check
+# Run only the WCAG contrast check (AA, AAA text in high-contrast)
 lufa-ds-cli theme-validate ./my-theme.css --a11y
 
 # Run only the format check

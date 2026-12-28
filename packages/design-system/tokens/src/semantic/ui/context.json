@@ -187,6 +187,12 @@
                 "subcategory": "contrast",
                 "useCase": "Text/icons on primary buttons, primary badges, primary interactive elements",
                 "pairedWith": "core.color.brand.primary.default",
+                "contrastWith": [
+                  "semantic.interactive.action.primary.default",
+                  "semantic.interactive.action.primary.hover",
+                  "semantic.interactive.action.primary.active"
+                ],
+                "contrastType": "control-text",
                 "themeable": true,
                 "themeLevel": "extended"
               }
@@ -202,6 +208,13 @@
                 "subcategory": "contrast",
                 "useCase": "Text/icons on secondary buttons, secondary badges, secondary interactive elements",
                 "pairedWith": "core.color.brand.secondary.default",
+                "contrastWith": [
+                  "semantic.interactive.action.secondary.default",
+                  "semantic.interactive.action.secondary.hover",
+                  "semantic.interactive.action.secondary.active",
+                  "component.button.type.outline.variant.secondary.background.active"
+                ],
+                "contrastType": "control-text",
                 "themeable": true,
                 "themeLevel": "extended"
               }
@@ -310,7 +323,20 @@
             "lufa": {
               "category": "ui",
               "useCase": "Headings, body text, primary labels, main content",
-              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.ui.background.surface.raised",
+                "semantic.interactive.background.hover"
+              ],
+              "contrastWithByMode": {
+                "high-contrast": [
+                  "semantic.ui.background.success",
+                  "semantic.ui.background.error",
+                  "semantic.ui.background.warning",
+                  "semantic.ui.background.info"
+                ]
+              },
               "contrastType": "text",
               "themeable": true,
               "themeLevel": "extended"
@@ -325,7 +351,21 @@
             "lufa": {
               "category": "ui",
               "useCase": "Descriptions, captions, metadata, secondary labels",
-              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.ui.background.surface.raised",
+                "semantic.interactive.background.hover",
+                "semantic.interactive.action.neutral.active"
+              ],
+              "contrastWithByMode": {
+                "high-contrast": [
+                  "semantic.ui.background.success",
+                  "semantic.ui.background.error",
+                  "semantic.ui.background.warning",
+                  "semantic.ui.background.info"
+                ]
+              },
               "contrastType": "text",
               "themeable": true,
               "themeLevel": "extended"
@@ -341,6 +381,16 @@
               "category": "ui",
               "useCase": "Placeholder text, timestamps, optional information",
               "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+              "contrastWithByMode": {
+                "high-contrast": [
+                  "semantic.ui.background.surface.raised",
+                  "semantic.interactive.background.hover",
+                  "semantic.ui.background.success",
+                  "semantic.ui.background.error",
+                  "semantic.ui.background.warning",
+                  "semantic.ui.background.info"
+                ]
+              },
               "contrastType": "text",
               "themeable": true,
               "themeLevel": "extended"
@@ -355,7 +405,20 @@
             "lufa": {
               "category": "ui",
               "useCase": "Success message text, positive status indicators, confirmation text",
-              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.success"],
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.ui.background.success"
+              ],
+              "contrastWithByMode": {
+                "high-contrast": [
+                  "semantic.ui.background.surface.raised",
+                  "semantic.interactive.background.hover",
+                  "semantic.ui.background.error",
+                  "semantic.ui.background.warning",
+                  "semantic.ui.background.info"
+                ]
+              },
               "contrastType": "text",
               "themeable": true,
               "themeLevel": "extended"
@@ -370,7 +433,20 @@
             "lufa": {
               "category": "ui",
               "useCase": "Error message text, validation errors, destructive action warnings",
-              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.error"],
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.ui.background.error"
+              ],
+              "contrastWithByMode": {
+                "high-contrast": [
+                  "semantic.ui.background.surface.raised",
+                  "semantic.interactive.background.hover",
+                  "semantic.ui.background.success",
+                  "semantic.ui.background.warning",
+                  "semantic.ui.background.info"
+                ]
+              },
               "contrastType": "text",
               "themeable": true,
               "themeLevel": "extended"
@@ -385,7 +461,20 @@
             "lufa": {
               "category": "ui",
               "useCase": "Warning message text, caution labels, pending action notices",
-              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.warning"],
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.ui.background.warning"
+              ],
+              "contrastWithByMode": {
+                "high-contrast": [
+                  "semantic.ui.background.surface.raised",
+                  "semantic.interactive.background.hover",
+                  "semantic.ui.background.success",
+                  "semantic.ui.background.error",
+                  "semantic.ui.background.info"
+                ]
+              },
               "contrastType": "text",
               "themeable": true,
               "themeLevel": "extended"
@@ -400,7 +489,20 @@
             "lufa": {
               "category": "ui",
               "useCase": "Info message text, help content, neutral notifications",
-              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.info"],
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.ui.background.info"
+              ],
+              "contrastWithByMode": {
+                "high-contrast": [
+                  "semantic.ui.background.surface.raised",
+                  "semantic.interactive.background.hover",
+                  "semantic.ui.background.success",
+                  "semantic.ui.background.error",
+                  "semantic.ui.background.warning"
+                ]
+              },
               "contrastType": "text",
               "themeable": true,
               "themeLevel": "extended"
@@ -417,8 +519,7 @@
             "lufa": {
               "category": "ui",
               "useCase": "Dividers, separators, card borders, section boundaries",
-              "contrastWith": ["semantic.ui.background.page"],
-              "contrastType": "ui",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "extended"
             }
@@ -432,8 +533,7 @@
             "lufa": {
               "category": "ui",
               "useCase": "Emphasized borders, section separators, strong dividers",
-              "contrastWith": ["semantic.ui.background.page"],
-              "contrastType": "ui",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "extended"
             }
@@ -447,6 +547,7 @@
             "lufa": {
               "category": "ui",
               "useCase": "Success alert borders, positive status borders",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "extended"
             }
@@ -459,7 +560,8 @@
           "$extensions": {
             "lufa": {
               "category": "ui",
-              "useCase": "Error alert borders, invalid input borders, destructive action borders",
+              "useCase": "Error alert borders, destructive action borders",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "extended"
             }
@@ -473,6 +575,7 @@
             "lufa": {
               "category": "ui",
               "useCase": "Warning alert borders, caution element borders",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "extended"
             }
@@ -486,6 +589,7 @@
             "lufa": {
               "category": "ui",
               "useCase": "Info alert borders, help element borders",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "extended"
             }

@@ -105,6 +105,9 @@ jobs:
           build-storybook: 'false'
           build-docusaurus: 'false'
 
+      - name: ♿ Check default theme contrast
+        run: pnpm --filter @grasdouble/lufa_design-system-cli run validate:default-theme
+
       - name: 🔍 Run all DS checks
         id: checks
         uses: ./.github/actions/design-system-checks

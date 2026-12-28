@@ -1,0 +1,47 @@
+{
+  "semantic": {
+    "typography": {
+      "font-weight": {
+        "normal": {
+          "$value": "{core.typography.body.font-weight}",
+          "$type": "fontWeight",
+          "$description": "Regular font weight - for text and symbols without emphasis",
+          "$extensions": {
+            "lufa": {
+              "category": "typography",
+              "useCase": "Accordion plus/minus indicator, unemphasized text in components",
+              "themeable": true,
+              "themeLevel": "extended"
+            }
+          }
+        },
+        "medium": {
+          "$value": "{core.typography.medium.font-weight}",
+          "$type": "fontWeight",
+          "$description": "Medium font weight - for light emphasis in compact labels",
+          "$extensions": {
+            "lufa": {
+              "category": "typography",
+              "useCase": "Badges, navigation labels",
+              "themeable": true,
+              "themeLevel": "extended"
+            }
+          }
+        },
+        "semibold": {
+          "$value": "{core.typography.strong.font-weight}",
+          "$type": "fontWeight",
+          "$description": "Semibold font weight - for strong emphasis on actions",
+          "$extensions": {
+            "lufa": {
+              "category": "typography",
+              "useCase": "Button labels",
+              "themeable": true,
+              "themeLevel": "extended"
+            }
+          }
+        }
+      }
+    }
+  }
+}
