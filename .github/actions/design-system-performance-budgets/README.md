@@ -161,12 +161,12 @@ The action posts (or updates) a comment on the PR with marker `<!-- performance-
 
 | Metric                 | Current   | Budget | Status  |
 |------------------------|-----------|--------|---------|
-| Minified Bundle Size   | 240.15 KB | 300 KB | ✅ Pass |
-| Minified JS Size       | 77.98 KB  | —      | ℹ️ Info |
-| Minified CSS Size      | 162.17 KB | —      | ℹ️ Info |
-| Published Size         | 333.67 KB | —      | ℹ️ Info |
-| Gzipped Size (minified) | 45.94 KB | 50 KB  | ✅ Pass |
-| Only Button, Gzipped (JS) | 5.24 KB | 6 KB  | ✅ Pass |
+| Minified Bundle Size   | 241.19 KB | 300 KB | ✅ Pass |
+| Minified JS Size       | 78.78 KB  | —      | ℹ️ Info |
+| Minified CSS Size      | 162.41 KB | —      | ℹ️ Info |
+| Published Size         | 335.80 KB | —      | ℹ️ Info |
+| Gzipped Size (minified) | 46.28 KB | 50 KB  | ✅ Pass |
+| Only Button, Gzipped (JS) | 5.32 KB | 6 KB  | ✅ Pass |
 | Build Time             | 18.45s    | 30s    | ✅ Pass |
 | CSS Cascade            | 12ms      | 1000ms | ✅ Pass |
 ```

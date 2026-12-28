@@ -180,14 +180,16 @@ export function Toolbar() {
 
 ## Props
 
-| Prop        | Type                                                                          | Default        | Description                               |
-| ----------- | ----------------------------------------------------------------------------- | -------------- | ----------------------------------------- |
-| `spacing`   | `'tight' \| 'compact' \| 'default' \| 'comfortable' \| 'spacious'`            | `'default'`    | Gap between children                      |
-| `align`     | `'flex-start' \| 'center' \| 'flex-end' \| 'baseline' \| 'stretch'`           | `'center'`     | Cross-axis alignment (align-items)        |
-| `justify`   | `'flex-start' \| 'center' \| 'flex-end' \| 'space-between' \| 'space-around'` | `'flex-start'` | Main-axis justification (justify-content) |
-| `as`        | `'div' \| 'nav' \| 'ul' \| 'section' \| 'article'`                            | `'div'`        | HTML element to render                    |
-| `children`  | `ReactNode`                                                                   | -              | Elements to arrange in cluster            |
-| `className` | `string`                                                                      | -              | Additional CSS classes                    |
+| Prop        | Type                                                                                  | Default     | Description                               |
+| ----------- | ------------------------------------------------------------------------------------- | ----------- | ----------------------------------------- |
+| `spacing`   | `'tight' \| 'compact' \| 'default' \| 'comfortable' \| 'spacious'`                    | `'default'` | Gap between children                      |
+| `align`     | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'`                             | `'center'`  | Cross-axis alignment (align-items)        |
+| `justify`   | `'start' \| 'center' \| 'end' \| 'space-between' \| 'space-around' \| 'space-evenly'` | `'start'`   | Main-axis justification (justify-content) |
+| `as`        | `'div' \| 'nav' \| 'ul' \| 'section' \| 'article'`                                    | `'div'`     | HTML element to render                    |
+| `children`  | `ReactNode`                                                                           | -           | Elements to arrange in cluster            |
+| `className` | `string`                                                                              | -           | Additional CSS classes                    |
+
+`align` and `justify` take the same words as in Stack and Flex. The previous words `flex-start` and `flex-end` still work until the next major version.
 
 Also supports all standard HTML attributes for the underlying element.
 

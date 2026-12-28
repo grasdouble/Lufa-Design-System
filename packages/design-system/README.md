@@ -44,21 +44,21 @@ See **[Development Guide](./_docs/development-guide.md)** for detailed instructi
 
 ## 📦 Packages
 
-| Package        | Description                                          | Status                         |
-| -------------- | ---------------------------------------------------- | ------------------------------ |
-| **tokens**     | Design tokens (453 tokens, 4 levels, DTCG-compliant) | ✅ Complete                    |
-| **main**       | React components library                             | ✅ Complete (16/16 components) |
-| **themes**     | Theme configurations                                 | ✅ Complete                    |
-| **storybook**  | Interactive component documentation                  | ✅ Complete                    |
-| **docusaurus** | API documentation site                               | ✅ Complete                    |
-| **playwright** | Component testing suite (599 tests)                  | ✅ Complete                    |
-| **cli**        | CLI tools and utilities                              | ✅ Complete                    |
+| Package        | Description                                          | Status      |
+| -------------- | ---------------------------------------------------- | ----------- |
+| **tokens**     | Design tokens (453 tokens, 4 levels, DTCG-compliant) | ✅ Complete |
+| **main**       | React components library                             | ✅ Complete |
+| **themes**     | Theme configurations                                 | ✅ Complete |
+| **storybook**  | Interactive component documentation                  | ✅ Complete |
+| **docusaurus** | API documentation site                               | ✅ Complete |
+| **playwright** | Component testing suite (599 tests)                  | ✅ Complete |
+| **cli**        | CLI tools and utilities                              | ✅ Complete |
 
 ## 🧪 Development Status
 
 **Version**: 0.7.0
 
-**Components Progress**: 16/16 (100% complete ✅)
+**Components**: see the [component inventory](./main/_docs/component-inventory.md)
 
 **Foundation (Layout & Structure)**
 

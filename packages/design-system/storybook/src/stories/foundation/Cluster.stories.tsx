@@ -94,22 +94,22 @@ const meta = {
     },
     align: {
       control: 'select',
-      options: ['flex-start', 'center', 'flex-end', 'baseline', 'stretch'],
+      options: ['start', 'center', 'end', 'stretch', 'baseline'],
       description: 'Cross-axis alignment (align-items)',
       table: {
         category: 'Layout',
-        type: { summary: 'AlignValue' },
+        type: { summary: 'LayoutAlign' },
         defaultValue: { summary: 'center' },
       },
     },
     justify: {
       control: 'select',
-      options: ['flex-start', 'center', 'flex-end', 'space-between', 'space-around'],
+      options: ['start', 'center', 'end', 'space-between', 'space-around', 'space-evenly'],
       description: 'Main-axis justification (justify-content)',
       table: {
         category: 'Layout',
-        type: { summary: 'JustifyValue' },
-        defaultValue: { summary: 'flex-start' },
+        type: { summary: 'LayoutJustify' },
+        defaultValue: { summary: 'start' },
       },
     },
 
@@ -141,7 +141,7 @@ export const Playground: Story = {
   args: {
     spacing: 'default',
     align: 'center',
-    justify: 'flex-start',
+    justify: 'start',
   },
   render: (args) => {
     return (
@@ -242,7 +242,7 @@ export const PropSpacing: Story = {
  */
 export const PropAlign: Story = {
   render: () => {
-    const alignValues = ['flex-start', 'center', 'flex-end', 'baseline', 'stretch'] as const;
+    const alignValues = ['start', 'center', 'end', 'stretch', 'baseline'] as const;
 
     const generateCode = (align: string): string => {
       return `<Cluster align="${align}" spacing="default">
@@ -328,7 +328,7 @@ export const PropAlign: Story = {
  */
 export const PropJustify: Story = {
   render: () => {
-    const justifyValues = ['flex-start', 'center', 'flex-end', 'space-between', 'space-around'] as const;
+    const justifyValues = ['start', 'center', 'end', 'space-between', 'space-around', 'space-evenly'] as const;
 
     const generateCode = (justify: string): string => {
       return `<Cluster justify="${justify}" spacing="default">
@@ -372,7 +372,7 @@ export const PropJustify: Story = {
           </div>
 
           {/* Code block */}
-          <CodeBlock code={generateCode('flex-start')} language="jsx" title="JSX" subtitle='justify="flex-start"' />
+          <CodeBlock code={generateCode('start')} language="jsx" title="JSX" subtitle='justify="start"' />
         </div>
       </StoryContainer>
     );

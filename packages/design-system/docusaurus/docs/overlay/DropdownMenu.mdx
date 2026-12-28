@@ -65,14 +65,14 @@ The menu is named by its trigger, so `aria-label` and `aria-labelledby` are not 
 
 ### DropdownMenuItem
 
-| Prop       | Type                    | Default     | Description                                                  |
-| ---------- | ----------------------- | ----------- | ------------------------------------------------------------ |
-| `children` | `string`                | required    | Text of the item, which is also its name                     |
-| `icon`     | `IconName`              | none        | Decorative icon before the text                              |
-| `variant`  | `'default' \| 'danger'` | `'default'` | `danger` for an action that destroys something               |
-| `disabled` | `boolean`               | `false`     | Prevents the selection. The item can still receive the focus |
-| `onSelect` | `() => void`            | none        | Called when the item is selected, after the menu is closed   |
-| `as`       | `'a'` or a component    | `'button'`  | Element of the item. `as="a"` makes a link, with `href`      |
+| Prop       | Type                       | Default     | Description                                                                                  |
+| ---------- | -------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `children` | `string`                   | required    | Text of the item, which is also its name                                                     |
+| `icon`     | `IconName \| ReactElement` | none        | Decorative icon before the text: a name, or [your own SVG](/docs/content/icon#your-own-icon) |
+| `variant`  | `'default' \| 'danger'`    | `'default'` | `danger` for an action that destroys something                                               |
+| `disabled` | `boolean`                  | `false`     | Prevents the selection. The item can still receive the focus                                 |
+| `onSelect` | `() => void`               | none        | Called when the item is selected, after the menu is closed                                   |
+| `as`       | `'a'` or a component       | `'button'`  | Element of the item. `as="a"` makes a link, with `href`                                      |
 
 ### DropdownMenuGroup
 

@@ -9,6 +9,7 @@ import type { Toast, ToastStore } from './toastStore';
 import { Link } from '../../content/Link';
 import { Text } from '../../content/Text';
 import { IconButton } from '../../interaction/IconButton';
+import { isShown, tryToShow } from '../../overlay/internal/anchoredSurface';
 import { getTopModal, subscribeToModals } from '../../overlay/internal/modalStack';
 import { VisuallyHidden } from '../../utility/VisuallyHidden';
 import { Alert } from '../Alert';
@@ -189,8 +190,14 @@ const ToastRegion = ({ toasts, label, ...props }: ToastRegionProps) => {
   useLayoutEffect(() => {
     const region = regionRef.current!;
     // Safari 16 has no popover: the z-index of the region places it above the page.
-    (region as Partial<HTMLElement>).togglePopover?.(true);
-    return stackRegion(region);
+    tryToShow(region);
+    // Again if the browser refused, because it was closing a popup: a toast can come from a focus event.
+    const retry = isShown(region) ? undefined : setTimeout(() => tryToShow(region));
+    const unstack = stackRegion(region);
+    return () => {
+      clearTimeout(retry);
+      unstack();
+    };
   }, []);
 
   // A modal that opens takes the toasts in, then gives the focus back to the element that has it now.

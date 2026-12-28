@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import type { IconName } from '@grasdouble/lufa_design-system';
-import { Icon } from '@grasdouble/lufa_design-system';
+import { Button, Icon, IconButton } from '@grasdouble/lufa_design-system';
 
 import { CodeBlock, PropCard, StoryContainer } from '../../components/helpers';
 import { STORY_COLORS } from '../../constants/storyColors';
@@ -477,6 +477,51 @@ export const PropTitle: Story = {
               />
             </div>
           </section>
+        </div>
+      </StoryContainer>
+    );
+  },
+};
+
+// ============================================
+// PROP: CHILDREN (Your own icon)
+// ============================================
+
+const Rocket = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
+    <path d="M12 3c4 3 5 7 4 12H8c-1-5 0-9 4-12zM8 15l-3 4M16 15l3 4" />
+  </svg>
+);
+
+/**
+ * ## Prop: `children`
+ *
+ * One SVG element, for an icon that has no name here. It takes the size, the color and the
+ * accessibility rules of a named icon. `Button`, `IconButton` and `DropdownMenuItem` take it too.
+ */
+export const PropChildren: Story = {
+  render: () => {
+    return (
+      <StoryContainer>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
+              <Icon key={size} size={size} color="primary">
+                <Rocket />
+              </Icon>
+            ))}
+            <Button iconLeft={<Rocket />}>Launch</Button>
+            <IconButton icon={<Rocket />} label="Launch" />
+          </div>
+          <CodeBlock
+            code={`<Icon size="lg" color="primary">
+  <Rocket />
+</Icon>
+
+<Button iconLeft={<Rocket />}>Launch</Button>`}
+            language="jsx"
+            title="JSX"
+          />
         </div>
       </StoryContainer>
     );

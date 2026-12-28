@@ -4,10 +4,10 @@ import type { ElementType, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { forwardRef, useContext } from 'react';
 import { clsx } from 'clsx';
 
-import type { IconName } from '../../content/Icon';
+import type { IconSource } from '../../content/Icon';
 import type { VisibleLabel } from '../../interaction/ChoiceControl';
 import type { PolymorphicProps, PolymorphicPropsWithRef } from '../../utils/polymorphic';
-import { Icon } from '../../content/Icon';
+import { SourceIcon } from '../../content/Icon/SourceIcon';
 import styles from './DropdownMenu.module.css';
 import { DropdownMenuContext } from './DropdownMenuContext';
 
@@ -15,8 +15,8 @@ type DropdownMenuItemOwnProps = {
   /** Text of the item, which is also its accessible name. */
   children: VisibleLabel;
 
-  /** Decorative icon before the text. */
-  icon?: IconName;
+  /** Decorative icon before the text: a name, or an SVG element such as `<Rocket />`. */
+  icon?: IconSource;
 
   /**
    * `danger` for an action that destroys something.
@@ -115,7 +115,7 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
           }
         }}
       >
-        {icon && <Icon name={icon} size="sm" />}
+        {icon && <SourceIcon source={icon} size="sm" />}
         <span className={styles.label}>{children}</span>
       </Component>
     );

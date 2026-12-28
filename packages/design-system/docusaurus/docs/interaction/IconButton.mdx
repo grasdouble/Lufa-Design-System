@@ -36,18 +36,18 @@ export function SearchToggle({ onSearch }: { onSearch: () => void }) {
 
 ## Props
 
-| Prop         | Type                                                                                    | Default     | Description                                               |
-| ------------ | --------------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------- |
-| `icon`       | `IconName`                                                                              | required    | Icon shown in the button                                  |
-| `label`      | `string`                                                                                | required    | Accessible name. Becomes `aria-label`                     |
-| `appearance` | `'solid' \| 'outline' \| 'ghost'`                                                       | `'ghost'`   | Visual style, as on Button                                |
-| `variant`    | `'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'neutral'` | `'neutral'` | Colour role, as on Button                                 |
-| `size`       | `'sm' \| 'md' \| 'lg'`                                                                  | `'md'`      | The square side equals the Button height of the same size |
-| `radius`     | as on Button                                                                            | as Button   | Corner radius                                             |
-| `loading`    | `boolean`                                                                               | `false`     | Shows a spinner and disables interaction                  |
-| `disabled`   | `boolean`                                                                               | `false`     | Disabled state                                            |
-| `type`       | `'button' \| 'submit' \| 'reset'`                                                       | `'button'`  | Native button type                                        |
-| `tooltip`    | `boolean`                                                                               | `false`     | Shows the `label` as visible text, off by default         |
+| Prop         | Type                                                                                    | Default     | Description                                                                           |
+| ------------ | --------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
+| `icon`       | `IconName \| ReactElement`                                                              | required    | Icon shown in the button: a name, or [your own SVG](/docs/content/icon#your-own-icon) |
+| `label`      | `string`                                                                                | required    | Accessible name. Becomes `aria-label`                                                 |
+| `appearance` | `'solid' \| 'outline' \| 'ghost'`                                                       | `'ghost'`   | Visual style, as on Button                                                            |
+| `variant`    | `'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'neutral'` | `'neutral'` | Colour role, as on Button                                                             |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                                  | `'md'`      | The square side equals the Button height of the same size                             |
+| `radius`     | as on Button                                                                            | as Button   | Corner radius                                                                         |
+| `loading`    | `boolean`                                                                               | `false`     | Shows a spinner and disables interaction                                              |
+| `disabled`   | `boolean`                                                                               | `false`     | Disabled state                                                                        |
+| `type`       | `'button' \| 'submit' \| 'reset'`                                                       | `'button'`  | Native button type                                                                    |
+| `tooltip`    | `boolean`                                                                               | `false`     | Shows the `label` as visible text, off by default                                     |
 
 Children, `iconLeft`, `iconRight`, `fullWidth`, `aria-label` and `aria-labelledby` are not allowed. Use `label`. Polymorphic `as` works as on Button.
 

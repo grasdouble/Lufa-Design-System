@@ -206,7 +206,7 @@ All components are now production-ready:
 
 **Expected Props**:
 
-- **Name**: `name` (IconName type from Lucide)
+- **Name**: `name` (IconName type from Lucide), or an SVG element in `children`
 - **Size**: `size` (xs, sm, md, lg, xl)
 - **Color**: `color` (semantic color tokens)
 
@@ -237,7 +237,7 @@ All components are now production-ready:
 - **Variant**: `variant` (primary, secondary, success, danger, warning, info, neutral)
 - **Size**: `size` (sm, md, lg)
 - **Radius**: `radius` (none, sm, base, md, full)
-- **Icons**: `iconLeft`, `iconRight` (IconName)
+- **Icons**: `iconLeft`, `iconRight` (IconSource: a name or an SVG element)
 - **States**: `loading`, `disabled`, `fullWidth`
 - **Polymorphic**: `as` (button, a)
 

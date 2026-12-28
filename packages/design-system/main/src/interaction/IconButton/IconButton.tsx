@@ -2,7 +2,7 @@ import type { ElementType, ReactElement } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
-import type { IconName } from '../../content/Icon';
+import type { IconSource } from '../../content/Icon';
 import type { ComponentSize } from '../../utils/component-values';
 import type { PolymorphicProps, PolymorphicPropsWithRef } from '../../utils/polymorphic';
 import type { ButtonAppearance, ButtonNativeType, ButtonProps } from '../Button';
@@ -11,8 +11,8 @@ import { Button } from '../Button';
 import styles from './IconButton.module.css';
 
 type IconButtonOwnProps = {
-  /** Icon shown in the button. It is decorative: `label` gives its meaning. */
-  icon: IconName;
+  /** Icon shown in the button: a name, or an SVG element such as `<Rocket />`. It is decorative: `label` gives its meaning. */
+  icon: IconSource;
 
   /** Accessible name. Describe the action and its target, e.g. "Delete invoice 42". */
   label: string;

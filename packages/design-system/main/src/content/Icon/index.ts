@@ -5,4 +5,4 @@
  */
 
 export { Icon } from './Icon';
-export type { IconProps, IconName } from './Icon';
+export type { CustomIconProps, IconName, IconProps, IconSource } from './Icon';

@@ -74,7 +74,7 @@ export function AlignDemo() {
 
 export function JustifyDemo() {
   return (
-    <Flex gap="default" justify="between" style={{ width: '100%' }}>
+    <Flex gap="default" justify="space-between" style={{ width: '100%' }}>
       <Box padding="compact" background="surface" borderWidth="thin" borderColor="default">
         Start
       </Box>

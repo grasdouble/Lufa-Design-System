@@ -2,8 +2,8 @@
 
 import type { AriaRole, ElementType, MouseEvent } from 'react';
 import { forwardRef } from 'react';
-import type { IconName } from '@content/Icon';
-import { Icon } from '@content/Icon';
+import type { IconSource } from '@content/Icon';
+import { SourceIcon } from '@content/Icon/SourceIcon';
 import { clsx } from 'clsx';
 
 import type { ComponentSize } from '../../utils/component-values';
@@ -115,16 +115,16 @@ type ButtonOwnProps = {
   radius?: RadiusValue;
 
   /**
-   * Icon to display on the left side
+   * Icon to display on the left side: a name, or an SVG element such as `<Rocket />`
    * @default undefined
    */
-  iconLeft?: IconName;
+  iconLeft?: IconSource;
 
   /**
-   * Icon to display on the right side
+   * Icon to display on the right side: a name, or an SVG element such as `<Rocket />`
    * @default undefined
    */
-  iconRight?: IconName;
+  iconRight?: IconSource;
 
   /**
    * Loading state - shows spinner and disables interaction
@@ -298,13 +298,13 @@ const ButtonImpl = <T extends ElementType = 'button'>(
       {loading && <SpinnerGlyph size={CONTROL_ICON_SIZE[size]} />}
 
       {/* Left icon (only if not loading) */}
-      {!loading && iconLeft && <Icon name={iconLeft} size={CONTROL_ICON_SIZE[size]} aria-hidden="true" />}
+      {!loading && iconLeft && <SourceIcon source={iconLeft} size={CONTROL_ICON_SIZE[size]} />}
 
       {/* Button text content */}
       {children && <span>{children}</span>}
 
       {/* Right icon */}
-      {iconRight && <Icon name={iconRight} size={CONTROL_ICON_SIZE[size]} aria-hidden="true" />}
+      {iconRight && <SourceIcon source={iconRight} size={CONTROL_ICON_SIZE[size]} />}
 
       {/* Screen reader text for icon-only buttons in loading state */}
       {isIconOnly && loading && <span className={styles['visually-hidden']}>Loading</span>}

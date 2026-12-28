@@ -1239,8 +1239,8 @@ test.describe('InteractionName', () => {
 
 | Metric                              | Target | Actual   | Status   |
 | ----------------------------------- | ------ | -------- | -------- |
-| **Bundle Size (minified, gzipped)** | <50KB  | 45.94 KB | ✅ Under |
-| **Only `Button` (JS, gzipped)**     | <6KB   | 5.24 KB  | ✅ Under |
+| **Bundle Size (minified, gzipped)** | <50KB  | 46.28 KB | ✅ Under |
+| **Only `Button` (JS, gzipped)**     | <6KB   | 5.32 KB  | ✅ Under |
 
 Measured by `node .github/actions/design-system-performance-budgets/measure-bundle-size.mjs`.
 
@@ -1482,7 +1482,7 @@ pnpm ds:storybook:dev
 - ✅ 745 design tokens (4-level architecture)
 - ✅ 49 exported components (2506 Playwright tests listed)
 - ✅ 11 themes (default plus 10 bundled), in light, dark and high-contrast modes
-- ✅ 45.94 KB gzipped bundle (budget: 50 KB)
+- ✅ 46.28 KB gzipped bundle (budget: 50 KB)
 
 ---
 

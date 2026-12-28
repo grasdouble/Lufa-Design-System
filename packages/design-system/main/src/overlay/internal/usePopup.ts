@@ -1,7 +1,8 @@
 'use client';
 
 import type { MouseEvent, RefObject } from 'react';
-import { useLayoutEffect, useReducer, useState } from 'react';
+import { useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import { hasPopover, isShown, showAnchored } from './anchoredSurface';
 import { useLatest } from './useLatest';
@@ -45,6 +46,7 @@ type PopupOptions = {
 export function usePopup({ surfaceRef, triggerRef, ...handlers }: PopupOptions): boolean {
   const latest = useLatest(handlers);
   const [isPopupShown, setPopupShown] = useState(false);
+  const hasGivenUp = useRef(false);
   const [nativeCloses, countNativeClose] = useReducer((count: number) => count + 1, 0);
 
   // Again after a native close, which the parent may have refused.
@@ -58,6 +60,7 @@ export function usePopup({ surfaceRef, triggerRef, ...handlers }: PopupOptions):
     let hadFocus = false;
     let isPressOutside = false;
     let pressCheck: ReturnType<typeof setTimeout>;
+    let failureCheck: ReturnType<typeof setTimeout>;
 
     const dismiss = () => {
       isPressOutside = false;
@@ -75,6 +78,18 @@ export function usePopup({ surfaceRef, triggerRef, ...handlers }: PopupOptions):
     );
     // The browser has closed the popup. A repeated effect also sends this event, with the popup open.
     surface.addEventListener('toggle', () => !isShown(surface) && dismiss(), { signal });
+
+    // That event comes late: a press on the trigger before it must find the popup already closed. The click
+    // of a pointer has a `detail`, and is left out: the browser may have closed the popup for that press.
+    for (const type of ['pointerdown', 'keydown', 'click'] as const) {
+      trigger.addEventListener(
+        type,
+        ({ detail }) => {
+          if (detail === 0 && !isShown(surface)) flushSync(dismiss);
+        },
+        { capture: true, signal }
+      );
+    }
 
     // Some versions of Safari on iOS do not close it on a press outside, nor do browsers without popovers.
     document.addEventListener(
@@ -120,12 +135,23 @@ export function usePopup({ surfaceRef, triggerRef, ...handlers }: PopupOptions):
     }
 
     const hide = showAnchored(surface, trigger);
-    latest.current.onShow();
+    if (isShown(surface)) {
+      hasGivenUp.current = false;
+      latest.current.onShow();
+    } else if (!hasGivenUp.current) {
+      // The browser refused to show it. The same as a native close, once the current one is over. Only one
+      // time in a row, for a parent that refuses to close a popup that can never show.
+      failureCheck = setTimeout(() => {
+        hasGivenUp.current = true;
+        dismiss();
+      });
+    }
     setPopupShown(isShown(surface));
 
     return () => {
       listeners.abort();
       clearTimeout(pressCheck);
+      clearTimeout(failureCheck);
       const { activeElement } = document;
       const mustReturnFocus = surface.contains(activeElement) || (hadFocus && activeElement === document.body);
       hide();

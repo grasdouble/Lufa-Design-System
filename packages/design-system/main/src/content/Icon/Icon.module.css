@@ -96,6 +96,21 @@
   height: 100%;
 }
 
+/* An SVG from the consumer: its wrapper has no box of its own */
+.custom {
+  display: contents;
+}
+
+/* The limits also win over a size in the style attribute of the SVG */
+.icon > .custom > * {
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -112,6 +127,7 @@
 /* HIDDEN ATTRIBUTE */
 /* ========================================== */
 
-.icon[hidden] {
+.icon[hidden],
+.custom[hidden] {
   display: none;
 }

@@ -72,10 +72,26 @@ function place(surface: HTMLElement, trigger: HTMLElement): void {
   surface.style.left = `${clamp(left, clientWidth - width)}px`;
 }
 
-/** Shows a surface next to its trigger, and keeps it there. Returns a function that hides it. */
+/** Shows a popover. The browser can refuse, for now or for good: `isShown` tells. */
+export function tryToShow(surface: HTMLElement, source?: HTMLElement): void {
+  try {
+    if (hasPopover) surface.showPopover({ source });
+  } catch (error) {
+    // While the browser closes a popover, until the focus is back on its trigger, it refuses to show another
+    // one: a script asked for it from a focus event. It also refuses a surface that is not in the document.
+    if (!(error instanceof DOMException && error.name === 'InvalidStateError')) throw error;
+  }
+}
+
+/**
+ * Shows a surface next to its trigger, and keeps it there. Returns a function that hides it.
+ * The browser can refuse to show it, as for `tryToShow`.
+ */
 export function showAnchored(surface: HTMLElement, trigger: HTMLElement): () => void {
+  tryToShow(surface, trigger);
+  if (!isShown(surface)) return () => undefined;
+  // Not before: the browser would refuse the sample for the same reason.
   hasAnchorPositioning ??= canPlace();
-  if (hasPopover) surface.showPopover({ source: trigger });
   const hide = () => {
     if (hasPopover && isShown(surface)) surface.hidePopover();
   };

@@ -698,7 +698,7 @@ pnpm test-ct:ui  # Interactive test runner
 
 - Build time: **~15 seconds** (full rebuild)
 - Watch mode rebuild: **~2 seconds** (incremental)
-- Size for an app: **77.98 KB** of JavaScript with every component, minified (26 KB gzipped)
+- Size for an app: **78.78 KB** of JavaScript with every component, minified (26 KB gzipped)
 
 **Bundle Analysis Suggestions:**
 

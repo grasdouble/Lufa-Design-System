@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
-import type { SemanticSpacing } from '../../utils/component-values';
+import type { LayoutAlign, LayoutJustify, SemanticSpacing } from '../../utils/component-values';
 import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Cluster.module.css';
 
@@ -52,21 +52,8 @@ import styles from './Cluster.module.css';
 // TYPES
 // ============================================
 
-/**
- * Spacing values based on semantic tokens
- * Maps to: gap using --semantic-ui-spacing-{value}
- */
-/**
- * Alignment of children on cross-axis
- * Maps to: align-items
- */
-type AlignValue = 'flex-start' | 'center' | 'flex-end' | 'baseline' | 'stretch';
-
-/**
- * Justification of children on main-axis
- * Maps to: justify-content
- */
-type JustifyValue = 'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around';
+/** Words of `align` and `justify` before the shared vocabulary. */
+type PreviousValue = 'flex-start' | 'flex-end';
 
 /**
  * Cluster component props
@@ -87,16 +74,18 @@ export type ClusterProps<T extends ElementType = 'div'> = {
   spacing?: Exclude<SemanticSpacing, 'none'>;
 
   /**
-   * Alignment of children on cross-axis
+   * Alignment of children on cross-axis.
+   * The previous words `flex-start` and `flex-end` still work until the next major version: use `start` and `end`.
    * @default 'center'
    */
-  align?: AlignValue;
+  align?: LayoutAlign | PreviousValue;
 
   /**
-   * Justification of children on main-axis
-   * @default 'flex-start'
+   * Justification of children on main-axis.
+   * The previous words `flex-start` and `flex-end` still work until the next major version: use `start` and `end`.
+   * @default 'start'
    */
-  justify?: JustifyValue;
+  justify?: LayoutJustify | PreviousValue;
 
   /**
    * Additional CSS classes
@@ -120,6 +109,10 @@ export type ClusterProps<T extends ElementType = 'div'> = {
    */
   children?: React.ReactNode;
 };
+
+/** The classes keep the previous words. */
+const CLASS_WORDS: Record<string, string> = { start: 'flex-start', end: 'flex-end' };
+
 /**
  * Combined props type including element-specific props
  */
@@ -141,7 +134,7 @@ const ClusterImpl = <T extends ElementType = 'div'>(
     as,
     spacing = 'default',
     align = 'center',
-    justify = 'flex-start',
+    justify = 'start',
     grow = false,
     className,
     children,
@@ -161,10 +154,10 @@ const ClusterImpl = <T extends ElementType = 'div'>(
     spacing && styles[`spacing-${spacing}`],
 
     // Alignment utilities
-    align && styles[`align-${align}`],
+    align && styles[`align-${CLASS_WORDS[align] ?? align}`],
 
     // Justification utilities
-    justify && styles[`justify-${justify}`],
+    justify && styles[`justify-${CLASS_WORDS[justify] ?? justify}`],
 
     // Fill available space when requested
     grow && styles.grow,

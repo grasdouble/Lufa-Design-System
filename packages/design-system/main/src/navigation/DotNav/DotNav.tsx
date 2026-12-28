@@ -31,8 +31,13 @@ export type DotNavProps = {
    */
   position?: 'left' | 'right';
   /**
-   * Accessible label for the nav landmark
+   * Accessible name of the navigation landmark
    * @default 'Page sections'
+   */
+  'aria-label'?: string;
+  /**
+   * Accessible name of the navigation landmark. `aria-label` wins when both are given.
+   * @deprecated Use `aria-label`. This prop goes away in the next major version.
    */
   ariaLabel?: string;
 } & Omit<ComponentPropsWithoutRef<'nav'>, 'onSelect'>;
@@ -66,11 +71,23 @@ export type DotNavProps = {
  * ```
  */
 export const DotNav = forwardRef<HTMLElement, DotNavProps>(
-  ({ sections, activeId, onSelect, position = 'right', ariaLabel = 'Page sections', className, ...rest }, ref) => (
+  (
+    {
+      sections,
+      activeId,
+      onSelect,
+      position = 'right',
+      ariaLabel = 'Page sections',
+      'aria-label': label = ariaLabel,
+      className,
+      ...rest
+    },
+    ref
+  ) => (
     <nav
       ref={ref}
       className={`${styles['dot-nav']} ${styles[`dot-nav--${position}`]}${className ? ` ${className}` : ''}`}
-      aria-label={ariaLabel}
+      aria-label={label}
       {...rest}
     >
       {sections.map(({ id, label }) => {

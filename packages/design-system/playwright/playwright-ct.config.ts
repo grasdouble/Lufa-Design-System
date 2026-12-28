@@ -9,6 +9,7 @@ const CROSS_BROWSER_SPECS = [
   '**/src/navigation/Pagination.spec.tsx',
   '**/src/navigation/Tabs.spec.tsx',
   '**/src/content/Table.spec.tsx',
+  '**/src/content/CustomIcon.spec.tsx',
 ];
 
 /**

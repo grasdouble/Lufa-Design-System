@@ -14,6 +14,7 @@ import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
 import { LiveDemoSection } from '../../src/components/LiveDemoSection';
 import {
   ColorVariants,
+  CustomIcon,
   LiveDemo,
   PolymorphicVariant,
   SizeVariants,
@@ -34,6 +35,7 @@ Use `Icon` when you need…
 - Semantic colors that adapt to light and dark themes
 - Lucide React icon library integration with string-based API
 - Accessibility support (title for screen readers, aria-hidden for decorative)
+- Your own SVG, with the same size, color and accessibility rules
 - Polymorphic rendering via `as` prop
 - Token-based design values that automatically adapt to themes
 
@@ -43,6 +45,7 @@ Use `Icon` when you need…
     { id: 'sizes', label: 'Sizes', content: <BrowserOnly>{() => <SizeVariants />}</BrowserOnly> },
     { id: 'colors', label: 'Colors', content: <BrowserOnly>{() => <ColorVariants />}</BrowserOnly> },
     { id: 'titles', label: 'Titles', content: <BrowserOnly>{() => <TitleExamples />}</BrowserOnly> },
+    { id: 'own', label: 'Your own icon', content: <BrowserOnly>{() => <CustomIcon />}</BrowserOnly> },
     { id: 'as', label: 'As', content: <BrowserOnly>{() => <PolymorphicVariant />}</BrowserOnly> },
   ]}
 />
@@ -101,16 +104,49 @@ function App() {
 }
 ```
 
+### Your own icon
+
+Prefer a name when there is one. For an icon that has no name here, put one SVG element inside `Icon`:
+
+```tsx title="src/Launch.tsx"
+import { Button, Icon } from '@grasdouble/lufa_design-system';
+
+function Rocket() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="M12 3c4 3 5 7 4 12H8c-1-5 0-9 4-12zM8 15l-3 4M16 15l3 4" />
+    </svg>
+  );
+}
+
+export function Launch() {
+  return (
+    <>
+      <Icon size="lg" color="success" title="Launched">
+        <Rocket />
+      </Icon>
+      <Button iconLeft={<Rocket />}>Launch</Button>
+    </>
+  );
+}
+```
+
+- The SVG needs a `viewBox` to scale. `Icon` replaces its own width and height.
+- `currentColor` follows `color`. Other fills and strokes stay as they are.
+- The `title`, `role` and `aria-label` of the SVG are hidden. Use the `title` of `Icon`.
+- Every prop that shows an icon takes an element too: `iconLeft` and `iconRight` of Button, `icon` of IconButton and DropdownMenuItem. Write an element, `<Rocket />`, not a component, `Rocket`: a server component cannot pass a function.
+
 ## Props
 
-| Prop        | Type                                                                                                   | Default          | Description                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------ | ---------------- | --------------------------------------------------------------- |
-| `name`      | `IconName`                                                                                             | Required         | Icon name from Lucide React library                             |
-| `as`        | `'span' \| 'div' \| 'i'`                                                                               | `'span'`         | HTML element to render as container                             |
-| `size`      | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                                                 | `'md'`           | Size variant (dimensions)                                       |
-| `color`     | `'currentColor' \| 'primary' \| 'secondary' \| 'success' \| 'error' \| 'warning' \| 'info' \| 'muted'` | `'currentColor'` | Color variant using semantic tokens                             |
-| `title`     | `string`                                                                                               | `undefined`      | Accessible title for screen readers (makes icon non-decorative) |
-| `className` | `string`                                                                                               | `undefined`      | Additional CSS classes                                          |
+| Prop        | Type                                                                                                   | Default                     | Description                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------ | --------------------------- | --------------------------------------------------------------- |
+| `name`      | `IconName`                                                                                             | Required, unless `children` | Icon name from Lucide React library                             |
+| `children`  | `ReactElement`                                                                                         | Required, unless `name`     | One SVG element, for an icon that has no name here              |
+| `as`        | `'span' \| 'div' \| 'i'`                                                                               | `'span'`                    | HTML element to render as container                             |
+| `size`      | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                                                 | `'md'`                      | Size variant (dimensions)                                       |
+| `color`     | `'currentColor' \| 'primary' \| 'secondary' \| 'success' \| 'error' \| 'warning' \| 'info' \| 'muted'` | `'currentColor'`            | Color variant using semantic tokens                             |
+| `title`     | `string`                                                                                               | `undefined`                 | Accessible title for screen readers (makes icon non-decorative) |
+| `className` | `string`                                                                                               | `undefined`                 | Additional CSS classes                                          |
 
 Also supports all standard HTML attributes for the underlying container element (for example `id`, `role`, `aria-*`, `data-*`, `style`, and event handlers).
 

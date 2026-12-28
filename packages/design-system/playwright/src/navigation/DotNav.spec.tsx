@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { expect, test } from '@playwright/experimental-ct-react';
 
 import { DotNav } from '@grasdouble/lufa_design-system';
@@ -21,7 +22,7 @@ test.describe('DotNav', () => {
     const component = await mount(
       <div>
         <DotNav sections={sections} activeId="intro" onSelect={() => undefined} />
-        <DotNav sections={sections} activeId="details" onSelect={() => undefined} ariaLabel="Article sections" />
+        <DotNav sections={sections} activeId="details" onSelect={() => undefined} aria-label="Article sections" />
       </div>
     );
     await expect(component).toMatchAriaSnapshot(`
@@ -35,6 +36,24 @@ test.describe('DotNav', () => {
     const page = component.getByRole('navigation', { name: 'Page sections' });
     await expect(page.getByRole('button', { name: 'Introduction' })).toHaveAttribute('aria-current', 'location');
     await expect(page.getByRole('button', { name: 'Details' })).not.toHaveAttribute('aria-current');
+  });
+
+  test('should still take its name from ariaLabel, unless it has an aria-label', async ({ mount, page }) => {
+    const names = async (nav: ReactElement) => {
+      const component = await mount(nav);
+      const name = await page.getByRole('navigation').getAttribute('aria-label');
+      await component.unmount();
+      return name;
+    };
+    const props = { sections, activeId: 'intro', onSelect: () => undefined };
+
+    expect(await names(<DotNav {...props} />)).toBe('Page sections');
+    expect(await names(<DotNav {...props} ariaLabel="Old" />)).toBe('Old');
+    expect(await names(<DotNav {...props} ariaLabel="Old" aria-label="New" />)).toBe('New');
+    expect(await names(<DotNav {...props} aria-label="New" ariaLabel="Old" />)).toBe('New');
+    // An optional prop of a wrapper, not given
+    expect(await names(<DotNav {...props} ariaLabel="Old" aria-label={undefined} />)).toBe('Old');
+    expect(await names(<DotNav {...props} aria-label={undefined} />)).toBe('Page sections');
   });
 
   test('should select a section with the pointer, Enter and Space', async ({ mount, page }) => {

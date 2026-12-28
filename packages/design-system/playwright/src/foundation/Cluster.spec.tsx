@@ -32,22 +32,29 @@ const CASES: PropCase<ClusterProps>[] = [
   ...clusterCases(
     'align',
     {
-      'flex-start': 'flex-start',
+      start: 'flex-start',
       center: 'center',
-      'flex-end': 'flex-end',
+      end: 'flex-end',
       baseline: 'baseline',
       stretch: 'stretch',
+      // Previous words
+      'flex-start': 'flex-start',
+      'flex-end': 'flex-end',
     },
     'align-items'
   ),
   ...clusterCases(
     'justify',
     {
-      'flex-start': 'flex-start',
+      start: 'flex-start',
       center: 'center',
-      'flex-end': 'flex-end',
+      end: 'flex-end',
       'space-between': 'space-between',
       'space-around': 'space-around',
+      'space-evenly': 'space-evenly',
+      // Previous words
+      'flex-start': 'flex-start',
+      'flex-end': 'flex-end',
     },
     'justify-content'
   ),

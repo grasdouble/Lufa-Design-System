@@ -4,6 +4,7 @@ import type { BoxComponentProps } from '@foundation/Box/Box';
 import { Box } from '@foundation/Box/Box';
 import { clsx } from 'clsx';
 
+import type { LayoutAlign } from '../../utils/component-values';
 import type { WithElementRef } from '../../utils/polymorphic';
 import type { ResponsiveValue } from '../../utils/responsive-visibility';
 import { getResponsiveLayoutClasses } from '../../utils/responsive-layout';
@@ -31,11 +32,11 @@ export type GridProps<T extends ElementType = 'div'> = BoxComponentProps<T> & {
   /**
    * Align items (align-items)
    */
-  align?: 'start' | 'end' | 'center' | 'stretch' | 'baseline';
+  align?: LayoutAlign;
   /**
-   * Justify items (justify-items)
+   * Justify items (justify-items): places each item in its cell, so there is no `space-between`
    */
-  justify?: 'start' | 'end' | 'center' | 'stretch';
+  justify?: Exclude<LayoutAlign, 'baseline'>;
   /**
    * If true, sets display to inline-grid
    */

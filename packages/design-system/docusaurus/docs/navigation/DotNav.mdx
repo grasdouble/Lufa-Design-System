@@ -39,16 +39,18 @@ Every `sections[].id` must match the `id` of a rendered target element.
 
 ## Props
 
-| Prop        | Type                                    | Default           | Description                                   |
-| ----------- | --------------------------------------- | ----------------- | --------------------------------------------- |
-| `sections`  | `{ id: string; label: string }[]`       | —                 | Ordered targets displayed as navigation dots. |
-| `activeId`  | `string`                                | —                 | ID whose button receives `aria-current`.      |
-| `onSelect`  | `(id: string) => void`                  | —                 | Called when a section button is activated.    |
-| `position`  | `'left' \| 'right'`                     | `'right'`         | Viewport edge used for fixed positioning.     |
-| `ariaLabel` | `string`                                | `'Page sections'` | Accessible name for the navigation landmark.  |
-| `...rest`   | `React.ComponentPropsWithoutRef<'nav'>` | —                 | Native navigation attributes, including `id`. |
+| Prop         | Type                                    | Default           | Description                                   |
+| ------------ | --------------------------------------- | ----------------- | --------------------------------------------- |
+| `sections`   | `{ id: string; label: string }[]`       | —                 | Ordered targets displayed as navigation dots. |
+| `activeId`   | `string`                                | —                 | ID whose button receives `aria-current`.      |
+| `onSelect`   | `(id: string) => void`                  | —                 | Called when a section button is activated.    |
+| `position`   | `'left' \| 'right'`                     | `'right'`         | Viewport edge used for fixed positioning.     |
+| `aria-label` | `string`                                | `'Page sections'` | Accessible name for the navigation landmark.  |
+| `...rest`    | `React.ComponentPropsWithoutRef<'nav'>` | —                 | Native navigation attributes, including `id`. |
 
 The component forwards its ref to the underlying `<nav>`.
+
+`ariaLabel`, the previous name of `aria-label`, is deprecated and still works until the next major version. `aria-label` wins when both are given.
 
 ## Controlled state
 
@@ -78,7 +80,7 @@ Use `useScrollSpy` instead of this direct example when you need reduced-motion s
 - Buttons remain keyboard reachable through the normal Tab sequence; Enter and Space use native activation.
 - Motion styling respects `prefers-reduced-motion`.
 
-Choose labels that describe destinations, not visual position. If the page already has another navigation landmark, provide a distinct `ariaLabel`.
+Choose labels that describe destinations, not visual position. If the page already has another navigation landmark, provide a distinct `aria-label`.
 
 ## Related API
 

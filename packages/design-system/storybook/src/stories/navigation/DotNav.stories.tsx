@@ -66,7 +66,7 @@ const meta = {
         defaultValue: { summary: 'right' },
       },
     },
-    ariaLabel: {
+    'aria-label': {
       control: 'text',
       description: 'Accessible label for the nav landmark',
       table: {
@@ -103,11 +103,11 @@ const DEMO_SECTIONS = [
 function InteractiveDotNav({
   sections = DEMO_SECTIONS,
   position = 'right',
-  ariaLabel,
+  'aria-label': ariaLabel,
 }: {
   sections?: typeof DEMO_SECTIONS;
   position?: 'left' | 'right';
-  ariaLabel?: string;
+  'aria-label'?: string;
 }) {
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '');
 
@@ -118,7 +118,7 @@ function InteractiveDotNav({
         activeId={activeId}
         onSelect={setActiveId}
         position={position}
-        ariaLabel={ariaLabel}
+        aria-label={ariaLabel}
       />
       <div
         style={{

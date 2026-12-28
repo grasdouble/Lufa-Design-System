@@ -74,7 +74,7 @@ They differ in what the browser downloads:
 - **Client components, marked with `'use client'`:** every other component, because it has a state, a context or an event handler. `IconButton` and `Switch` render on the server, but contain a client component.
 - **Functions that also run on the server:** `getContrastRatio` and the other colour helpers, `getResponsiveVisibilityClasses`, and the constants. The hooks, such as `useTheme`, need a client component.
 
-A server component cannot pass a function. For `onClick`, `onOpenChange`, `getLinkProps` or a toast store, write the component in a file of yours that starts with `'use client'`:
+A server component cannot pass a function. An icon of your own is an element, `<Button iconLeft={<Rocket />}>`, not a component. For `onClick`, `onOpenChange`, `getLinkProps` or a toast store, write the component in a file of yours that starts with `'use client'`:
 
 ```tsx title="app/delete-button.tsx"
 'use client';

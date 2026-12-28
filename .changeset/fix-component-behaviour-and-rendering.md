@@ -28,6 +28,9 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - `Tabs`, `TabList`, `Tab`, and `TabPanel`: panels shown one at a time, controlled or uncontrolled, with an `automatic` or `manual` `activation`. The hidden panels stay mounted and keep their state
 - `Table` and `TableSortHeader`: a native table with a required `caption`. The parent writes the rows and sorts them. A table wider than its place scrolls, also with the keyboard
 - `Icon`: the `chevrons-up-down` name
+- Your own icons: `Icon` takes one SVG element as an alternative to `name`, and `iconLeft`, `iconRight` (`Button`) and `icon` (`IconButton`, `DropdownMenuItem`) take an element such as `<Rocket />` as well as a name. It gets the size, the colour and the accessibility rules of a named icon. New types: `IconSource`, `CustomIconProps`
+- `Stack`, `Flex` and `Cluster` take the same words for `align` and `justify`: `start`, `center`, `end`, `stretch`, `baseline`, `space-between`, `space-around` and `space-evenly`. New types: `LayoutAlign`, `LayoutJustify`
+- `DotNav`: `aria-label` is a documented prop, and wins over `ariaLabel`
 - Smaller apps: a bundler keeps only the components you import. An app with only `Button` downloads about 5 KB of JavaScript (gzipped, without React) instead of 21 KB. The package is now one file per module, so a browser that loads it without a bundler makes one request for each
 - React Server Components: every component can be written in a server component, for instance in Next.js. The ones with a state, a context or an event handler have `'use client'`; `Box`, `Text`, `Badge`, `Link` and the other layout and text components stay on the server, as do functions such as `getContrastRatio`. With `next build --webpack`, add the package to `optimizePackageImports`
 
@@ -47,6 +50,14 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - The published JavaScript no longer contains JSDoc comments. The documentation stays in the `.d.ts` types
 - The `lucide-react` dependency: the icons are already in the bundle, so installs are smaller. Add it to your app if you import it yourself. Its licence is in `dist/THIRD-PARTY-LICENSES.md`
 - The `.d.ts.map` files, which pointed to sources that are not published
+
+**Deprecated**
+
+These still work, and go away in the next major version:
+
+- `DotNav`: `ariaLabel`. Use `aria-label`
+- `Cluster`: `flex-start` and `flex-end` for `align` and `justify`. Use `start` and `end`
+- `Flex`: `between`, `around` and `evenly` for `justify`. Use `space-between`, `space-around` and `space-evenly`
 
 **Browser support**
 

@@ -36,6 +36,7 @@ export function App() {
       <Button {...buttonProps} iconLeft={iconName} onClick={(event) => event.currentTarget.form?.reset()}>
         Reset {ratio}
       </Button>
+      <Button iconLeft={<svg viewBox="0 0 24 24" />}>Own icon</Button>
       <Button as="a" href="/home">
         Home
       </Button>
@@ -65,6 +66,8 @@ export function Rejected() {
       <Box padding="unknown" />
       {/* @ts-expect-error Unknown icon name */}
       <Icon name="unknown" />
+      {/* @ts-expect-error A component, not an element */}
+      <Button iconLeft={App} />
       {/* @ts-expect-error `href` needs `as="a"` */}
       <Button href="/home" />
     </>

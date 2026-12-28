@@ -5,7 +5,7 @@ import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import type { OpenStateProps } from '../internal/useOpenState';
-import { showAnchored } from '../internal/anchoredSurface';
+import { isShown, showAnchored } from '../internal/anchoredSurface';
 import { useCanShow } from '../internal/parentShown';
 import { useLatest } from '../internal/useLatest';
 import { useOpenState } from '../internal/useOpenState';
@@ -85,7 +85,15 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(
     useLayoutEffect(() => {
       if (!isPresent) return undefined;
       const tooltip = tooltipRef.current!;
-      const hide = showAnchored(tooltip, triggerRef.current!);
+      const show = () => showAnchored(tooltip, triggerRef.current!);
+      let hide = show();
+      // Again if the browser refused, because it was closing the popup that gives the focus back to this trigger.
+      const retry = isShown(tooltip)
+        ? undefined
+        : setTimeout(() => {
+            hide();
+            hide = show();
+          });
 
       // Before the elements of the page, wherever the focus is.
       const handleKeyDown = (event: KeyboardEvent) => {
@@ -97,6 +105,7 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(
       document.addEventListener('keydown', handleKeyDown, { capture: true });
       return () => {
         document.removeEventListener('keydown', handleKeyDown, { capture: true });
+        clearTimeout(retry);
         hide();
       };
     }, [isPresent, dismiss, triggerRef]);

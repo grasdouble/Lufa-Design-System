@@ -24,6 +24,10 @@ const CASES: PropCase<FlexProps>[] = [
       start: 'flex-start',
       end: 'flex-end',
       center: 'center',
+      'space-between': 'space-between',
+      'space-around': 'space-around',
+      'space-evenly': 'space-evenly',
+      // Previous words
       between: 'space-between',
       around: 'space-around',
       evenly: 'space-evenly',
