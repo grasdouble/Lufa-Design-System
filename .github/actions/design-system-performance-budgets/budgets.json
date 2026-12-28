@@ -46,11 +46,12 @@
     }
   },
   "metadata": {
-    "lastUpdated": "2026-03-03",
+    "lastUpdated": "2026-12-28",
     "action": ".github/actions/design-system-performance-budgets/action.yml",
     "notes": [
-      "Bundle size budgets are for uncompressed files",
-      "Gzipped size represents actual network transfer size",
+      "Bundle size budgets are for the minified JavaScript (minified in memory with Vite's minify) plus the published CSS, which the build already minifies; published files are not modified",
+      "Gzipped size is the minified JavaScript and CSS compressed separately with node:zlib at its default level, representing a consumer's network transfer size",
+      "The published size (JS + CSS as published) is reported for information only and is not budgeted",
       "CSS cascade time measures CLI validation performance",
       "Playwright test execution time budget is in .github/config/playwright-budgets.json"
     ]

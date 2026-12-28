@@ -15,10 +15,13 @@ This composite action measures design system performance metrics and checks them
 
 ### 1. Bundle Size 📦
 
-- JavaScript bundle size (uncompressed)
-- CSS file size (uncompressed)
-- Total bundle size
-- Gzipped size (compression ratio)
+Sizes are measured on a **minified** copy of the published JavaScript, which is minified in memory for the measurement only. The published files are never modified: the library is published unminified on purpose, and consumers minify it in their own build, so the minified size is closer to what end users download.
+
+- JavaScript size (minified, uncompressed)
+- CSS size (uncompressed, as published)
+- Total size (minified JavaScript + CSS)
+- Gzipped size (minified JavaScript and CSS, compressed separately)
+- Published size (published JavaScript + CSS, information only, not budgeted)
 
 **Budget:** Total uncompressed **< 300 KB** — Gzipped **< 50 KB**
 
@@ -87,7 +90,7 @@ On `push` to `main` and `workflow_dispatch`, it always runs.
 ### Step-by-Step Process
 
 1. **Measure Build Time** — Rebuilds tokens + themes + main, records duration in seconds
-2. **Measure Bundle Size** — Reads `dist/lufa-ui.mjs` and `dist/style.css`, computes JS / CSS / total / gzip sizes in KB
+2. **Measure Bundle Size** — Runs `measure-bundle-size.test.mjs`, then `measure-bundle-size.mjs`, which minifies `dist/lufa-ui.mjs` in memory with Vite's `minify` and computes minified JS / CSS / total / gzip sizes in KB, plus the published size for information
 3. **Measure CSS Cascade** — Runs CLI validation against a sample theme, records duration in ms
 4. **Check Budgets** — Compares each metric against `budgets.json`, outputs pass/fail per check
 5. **Aggregate** — Counts failures, sets `overall` output
@@ -106,8 +109,8 @@ Budgets are defined in `budgets.json`, co-located with the action:
 {
   "budgets": {
     "bundle": {
-      "totalSize": { "max": 300 }, // KB, fails on exceed
-      "gzipped": { "max": 50 }, // KB, fails on exceed
+      "totalSize": { "max": 300 }, // KB, minified, fails on exceed
+      "gzipped": { "max": 50 }, // KB, minified, fails on exceed
     },
     "timing": {
       "build": { "max": 30 }, // seconds, fails on exceed
@@ -154,14 +157,15 @@ The action posts (or updates) a comment on the PR with marker `<!-- performance-
 
 ### ✅ All Performance Budgets Passed!
 
-| Metric          | Current   | Budget | Status  |
-|-----------------|-----------|--------|---------|
-| Bundle Size     | 145.32 KB | 300 KB | ✅ Pass |
-| JS Size         | 125.18 KB | —      | ℹ️ Info |
-| CSS Size        | 20.14 KB  | —      | ℹ️ Info |
-| Gzipped Size    | 42.67 KB  | 50 KB  | ✅ Pass |
-| Build Time      | 18.45s    | 30s    | ✅ Pass |
-| CSS Cascade     | 12ms      | 1000ms | ✅ Pass |
+| Metric                 | Current   | Budget | Status  |
+|------------------------|-----------|--------|---------|
+| Minified Bundle Size   | 226.58 KB | 300 KB | ✅ Pass |
+| Minified JS Size       | 71.06 KB  | —      | ℹ️ Info |
+| Minified CSS Size      | 155.52 KB | —      | ℹ️ Info |
+| Published Size         | 285.20 KB | —      | ℹ️ Info |
+| Gzipped Size (minified) | 42.79 KB | 50 KB  | ✅ Pass |
+| Build Time             | 18.45s    | 30s    | ✅ Pass |
+| CSS Cascade            | 12ms      | 1000ms | ✅ Pass |
 ```
 
 ### ❌ Budget exceeded example
@@ -171,12 +175,12 @@ The action posts (or updates) a comment on the PR with marker `<!-- performance-
 
 ### ⚠️ 2 Performance Budget(s) Exceeded
 
-| Metric          | Current   | Budget | Status  |
-|-----------------|-----------|--------|---------|
-| Bundle Size     | 390.48 KB | 300 KB | ❌ Fail |
-| Gzipped Size    | 58.34 KB  | 50 KB  | ❌ Fail |
-| Build Time      | 25.12s    | 30s    | ✅ Pass |
-| CSS Cascade     | 15ms      | 1000ms | ✅ Pass |
+| Metric                  | Current   | Budget | Status  |
+|-------------------------|-----------|--------|---------|
+| Minified Bundle Size    | 390.48 KB | 300 KB | ❌ Fail |
+| Gzipped Size (minified) | 58.34 KB  | 50 KB  | ❌ Fail |
+| Build Time              | 25.12s    | 30s    | ✅ Pass |
+| CSS Cascade             | 15ms      | 1000ms | ✅ Pass |
 ```
 
 ---
@@ -189,15 +193,11 @@ time pnpm ds:tokens:build && \
      pnpm ds:themes:build && \
      pnpm ds:main:build
 
-# 2. Check bundle size
-ls -lh packages/design-system/main/dist/
+# 2. Measure minified bundle size (tests first, then the measurement)
+node --test .github/actions/design-system-performance-budgets/measure-bundle-size.test.mjs
+node .github/actions/design-system-performance-budgets/measure-bundle-size.mjs
 
-# 3. Check gzipped size
-JS_GZ=$(gzip -c packages/design-system/main/dist/lufa-ui.mjs | wc -c)
-CSS_GZ=$(gzip -c packages/design-system/main/dist/style.css | wc -c)
-echo "Gzipped total: $(( (JS_GZ + CSS_GZ) / 1024 )) KB"
-
-# 4. Run CSS cascade validation
+# 3. Run CSS cascade validation
 cd packages/design-system/cli
 time pnpm exec tsx src/index.ts validate --theme <your-theme.css> --all
 ```
@@ -242,17 +242,6 @@ time pnpm ds:main:build
 ```
 
 **Common causes:** more components (expected), complex TypeScript types, more tokens, slower CI runner.
-
----
-
-### Gzipped size shows N/A
-
-`gzip` is not available in the CI runner. Fix:
-
-```yaml
-- name: Install gzip
-  run: sudo apt-get install -y gzip
-```
 
 ---
 
