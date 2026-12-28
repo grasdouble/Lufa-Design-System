@@ -21,7 +21,7 @@
   gap: var(--lufa-semantic-ui-spacing-compact);
   cursor: var(--lufa-component-button-state-default-cursor);
   font-family: inherit;
-  font-weight: var(--lufa-primitive-typography-font-weight-semibold);
+  font-weight: var(--lufa-semantic-typography-font-weight-semibold);
   text-decoration: none;
   border-radius: var(--lufa-semantic-ui-border-radius-default);
   transition-property: background-color, border-color, color, box-shadow, text-shadow, opacity;
@@ -43,7 +43,7 @@
 }
 
 .type-outline {
-  border-width: 1px;
+  border-width: var(--lufa-semantic-ui-border-width-thin);
   border-style: solid;
 }
 
@@ -531,6 +531,14 @@
   pointer-events: none;
 }
 
+@media (forced-colors: active) {
+  /* Forced colors remove the fill; an inner outline draws the edge without changing the size */
+  .button.type-solid:not(:focus-visible) {
+    outline: var(--lufa-semantic-ui-border-width-thin) solid CanvasText;
+    outline-offset: calc(-1 * var(--lufa-semantic-ui-border-width-thin));
+  }
+}
+
 /* Focus ring (keyboard navigation) */
 .button:focus-visible {
   outline: var(--lufa-component-shared-focus-outline-width) solid var(--lufa-component-shared-focus-outline-color);
@@ -545,7 +553,7 @@
 
 /* Loading spinner — animates first child icon */
 .button.loading > :first-child svg {
-  animation: spin 1s linear infinite;
+  animation: spin var(--lufa-semantic-ui-animation-spin-duration) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -573,6 +581,14 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.button[hidden] {
+  display: none;
 }
 
 /* ========================================== */

@@ -1,56 +1,72 @@
-import AxeBuilder from '@axe-core/playwright';
+/**
+ * Card Component - Playwright Component Tests
+ *
+ * Every prop value is compared with the styles its token resolves to. The element contract
+ * (tag, ref, HTML attributes, class name) is covered in ElementContract.spec.tsx.
+ */
+
 import { expect, test } from '@playwright/experimental-ct-react';
 
-import { Card, Container, Text } from '@grasdouble/lufa_design-system';
+import type { CardProps } from '@grasdouble/lufa_design-system';
+import { Card, Container, Link, Text } from '@grasdouble/lufa_design-system';
+
+import type { PropCase } from '../support/styles';
+import { expectAccessibleInEveryMode } from '../support/contrast';
+import { casesFor, expectStyles, token } from '../support/styles';
+
+const cardCases = casesFor<CardProps>();
+const scale = (property: string) => ({
+  sm: token(`component-card-${property}-sm`),
+  md: token(`component-card-${property}-md`),
+  lg: token(`component-card-${property}-lg`),
+});
+
+const CASES: PropCase<CardProps>[] = [
+  {
+    id: 'default',
+    props: {},
+    styles: {
+      padding: token('component-card-padding-md'),
+      'border-radius': token('component-card-border-radius-md'),
+      'box-shadow': token('component-card-shadow-none'),
+      border: `${token('semantic-ui-border-width-thin')} solid ${token('component-card-border')}`,
+      'background-color': token('component-card-background'),
+      color: token('semantic-ui-text-primary'),
+      overflow: 'hidden',
+    },
+  },
+  ...cardCases('padding', scale('padding'), 'padding'),
+  ...cardCases('radius', scale('border-radius'), 'border-radius'),
+  ...cardCases('shadow', { none: token('component-card-shadow-none'), ...scale('shadow') }, 'box-shadow'),
+];
 
 test.describe('Card', () => {
-  test('should pass a11y checks', async ({ mount, page }) => {
-    await mount(
-      <Card>
-        <Text>Accessible Card</Text>
-      </Card>
-    );
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test('should render correctly', async ({ mount }) => {
-    const component = await mount(
-      <Card>
-        <Text>Card Content</Text>
-      </Card>
-    );
-    await expect(component).toBeVisible();
-    await expect(component).toContainText('Card Content');
-  });
-
-  test('uses token-scale defaults and allows existing scales to be selected', async ({ mount }) => {
+  test('should apply every prop value', async ({ mount }) => {
     const component = await mount(
       <div>
-        <Card data-testid="default-card">Default</Card>
-        <Card data-testid="scaled-card" padding="lg" radius="lg" shadow="none">
-          Scaled
-        </Card>
+        {CASES.map(({ id, props }) => (
+          <Card key={id} data-testid={id} {...props} />
+        ))}
       </div>
     );
-
-    await expect(component.getByTestId('default-card')).toHaveClass(/padding-md/);
-    await expect(component.getByTestId('default-card')).toHaveClass(/radius-md/);
-    await expect(component.getByTestId('default-card')).toHaveClass(/shadow-none/);
-    await expect(component.getByTestId('scaled-card')).toHaveClass(/padding-lg/);
-    await expect(component.getByTestId('scaled-card')).toHaveClass(/radius-lg/);
-    await expect(component.getByTestId('scaled-card')).toHaveClass(/shadow-none/);
+    await expectStyles(component, CASES);
   });
 
-  test('should support polymorphism', async ({ mount }) => {
-    const component = await mount(
-      <Card as="section">
-        <Text>Section Card</Text>
+  test('should pass axe in every mode of the default theme with every text color', async ({ mount, page }) => {
+    const colors = ['primary', 'secondary', 'tertiary', 'success', 'error', 'warning', 'info'] as const;
+    await mount(
+      <Card>
+        {colors.map((color) => (
+          <Text key={color} color={color}>
+            {color} text
+          </Text>
+        ))}
+        <Text>
+          Read <Link href="#details">the details</Link> first.
+        </Text>
       </Card>
     );
-    await expect(component).toHaveAttribute('class', /card/);
+    await expectAccessibleInEveryMode(page);
   });
 
   test.describe('Visual Regression', () => {

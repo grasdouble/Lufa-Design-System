@@ -4,6 +4,7 @@
  */
 
 import type { CSSProperties } from 'react';
+import { useState } from 'react';
 
 import { useScrollSpy } from '@grasdouble/lufa_design-system';
 
@@ -48,6 +49,73 @@ export function ScrollSpyHarness({
           {id}
         </section>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Harness whose observed ids and mounted sections change independently.
+ */
+export function ChangingSectionsHarness({ ids, mounted }: { ids: string[]; mounted: string[] }) {
+  const { activeId } = useScrollSpy({ ids });
+
+  return (
+    <div>
+      <div data-testid="active">{activeId}</div>
+      {mounted.map((id) => (
+        <section key={id} id={id} style={sectionStyle}>
+          {id}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Harness whose last section is too short to reach the active zone, with custom or built-in scrolling.
+ */
+export function ShortLastSectionHarness({ customScroll }: { customScroll: boolean }) {
+  const { activeId, scrollTo } = useScrollSpy({
+    ids: ['intro', 'details', 'contact'],
+    onScroll: customScroll ? (element) => element.scrollIntoView() : undefined,
+    scrollDuration: 300,
+  });
+
+  return (
+    <div>
+      <output data-testid="active" style={{ position: 'fixed' }}>
+        {activeId}
+      </output>
+      <button style={{ position: 'fixed', top: '40px' }} onClick={() => scrollTo('contact')}>
+        Contact
+      </button>
+      <section id="intro" style={sectionStyle} />
+      <section id="details" style={sectionStyle} />
+      <section id="contact" style={{ height: '100px' }} />
+    </div>
+  );
+}
+
+/** Mounts a section on its own, without rendering the component that uses the hook. */
+function LateSection() {
+  const [shown, setShown] = useState(false);
+  return shown ? (
+    <section id="late" style={sectionStyle} />
+  ) : (
+    <button type="button" onClick={() => setShown(true)}>
+      Load
+    </button>
+  );
+}
+
+export function LateSectionHarness() {
+  const { activeId } = useScrollSpy({ ids: ['intro', 'late'] });
+
+  return (
+    <div>
+      <div data-testid="active">{activeId}</div>
+      <section id="intro" style={sectionStyle} />
+      <LateSection />
     </div>
   );
 }

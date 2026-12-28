@@ -2,7 +2,40 @@ import type { CSSProperties } from 'react';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { InputProps } from '@grasdouble/lufa_design-system';
 import { FormField, Input } from '@grasdouble/lufa_design-system';
+
+import type { PropCase } from '../support/styles';
+import {
+  expectAccessibleInEveryMode,
+  paintedContrast,
+  setThemeMode,
+  THEME_MODES,
+  UI_CONTRAST,
+} from '../support/contrast';
+import { expectStyles, token } from '../support/styles';
+
+const state = (background: string, text: string, border: string) => ({
+  'background-color': token(`component-input-background-${background}`),
+  color: token(`component-input-text-${text}`),
+  border: `${token('component-input-border-width')} solid ${token(`component-input-border-${border}`)}`,
+  'border-radius': token('component-input-border-radius'),
+});
+const DISABLED = {
+  ...state('disabled', 'disabled', 'disabled'),
+  cursor: token('component-input-state-disabled-cursor'),
+};
+
+const STATE_CASES: PropCase<InputProps>[] = [
+  {
+    id: 'default',
+    props: {},
+    styles: { ...state('default', 'default', 'default'), 'min-height': token('component-input-height-md') },
+  },
+  { id: 'error', props: { error: true }, styles: state('error', 'default', 'error') },
+  { id: 'disabled', props: { disabled: true }, styles: DISABLED },
+  { id: 'disabled with an error', props: { disabled: true, error: true }, styles: DISABLED },
+];
 
 test.describe('Input theme customization', () => {
   for (const size of ['sm', 'md', 'lg'] as const) {
@@ -130,30 +163,25 @@ test.describe('Input theme customization', () => {
 });
 
 test.describe('Input', () => {
-  test('should pass a11y checks', async ({ mount, page }) => {
-    await mount(<Input placeholder="Accessible Input" />);
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
+  test('should apply its default, error and disabled styles', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        {STATE_CASES.map(({ id, props }) => (
+          <Input key={id} aria-label={id} data-testid={id} {...props} />
+        ))}
+      </div>
+    );
+    await expectStyles(component, STATE_CASES);
+    await expect(component.getByTestId('disabled')).toBeDisabled();
+    await expect(component.getByTestId('error')).toHaveAttribute('aria-invalid', 'true');
+    await expect(component.getByTestId('default')).not.toHaveAttribute('aria-invalid');
   });
 
-  test('should render correctly', async ({ mount }) => {
-    const component = await mount(<Input placeholder="Enter text" />);
-    await expect(component).toBeVisible();
+  test('should accept typing and forward native attributes', async ({ mount }) => {
+    const component = await mount(<Input placeholder="Enter text" maxLength={5} />);
     await expect(component).toHaveAttribute('placeholder', 'Enter text');
-  });
-
-  test('should handle value changes', async ({ mount }) => {
-    const component = await mount(<Input />);
-    await component.fill('Hello World');
-    await expect(component).toHaveValue('Hello World');
-  });
-
-  test('should apply error state', async ({ mount }) => {
-    const component = await mount(<Input error placeholder="Error" />);
-    await expect(component).toHaveClass(/error/);
-    await expect(component).toHaveAttribute('aria-invalid', 'true');
+    await component.pressSequentially('Hello World');
+    await expect(component).toHaveValue('Hello');
   });
 
   test('should preserve an explicit aria-describedby value', async ({ mount }) => {
@@ -185,12 +213,6 @@ test.describe('Input', () => {
     expect(accessibilityScanResults.violations).toEqual([]);
   });
 
-  test('should apply disabled state', async ({ mount }) => {
-    const component = await mount(<Input disabled placeholder="Disabled" />);
-    await expect(component).toBeDisabled();
-    await expect(component).toHaveClass(/disabled/);
-  });
-
   test('should look disabled inside a disabled fieldset', async ({ mount }) => {
     const component = await mount(
       <div>
@@ -215,9 +237,15 @@ test.describe('Input', () => {
     expect(await readStyles('Inherited error')).toEqual(reference);
   });
 
-  test('should apply fullWidth state', async ({ mount }) => {
-    const component = await mount(<Input fullWidth />);
-    await expect(component).toHaveClass(/fullWidth/);
+  test('should fill its container as a block when fullWidth', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ width: '400px' }}>
+        <Input fullWidth aria-label="Full width" />
+      </div>
+    );
+    const input = component.getByRole('textbox');
+    expect((await input.boundingBox())!.width).toBe(400);
+    await expect(input).toHaveCSS('display', 'block');
   });
 });
 
@@ -334,5 +362,44 @@ test.describe('Visual Regression', () => {
       </div>
     );
     await expect(component).toHaveScreenshot('input-all-variants.png');
+  });
+});
+
+test.describe('Input contrast in the default theme', () => {
+  test('should pass axe in every mode inside form fields', async ({ mount, page }) => {
+    await mount(
+      <div>
+        <FormField label="Name" description="As shown on your badge.">
+          <Input placeholder="Ada Lovelace" />
+        </FormField>
+        <FormField label="Email" errorMessage="Enter a valid email address." required>
+          <Input defaultValue="ada" />
+        </FormField>
+      </div>
+    );
+    await expectAccessibleInEveryMode(page);
+  });
+
+  THEME_MODES.forEach((mode) => {
+    test(`should show borders and focus rings in ${mode} mode`, async ({ mount, page }) => {
+      await setThemeMode(page, mode);
+      const component = await mount(
+        <div>
+          <Input aria-label="Name" />
+          <Input aria-label="Email" error />
+        </div>
+      );
+      for (const name of ['Name', 'Email']) {
+        const input = component.getByRole('textbox', { name });
+        for (const backdrop of ['own', 'surrounding'] as const) {
+          const border = await paintedContrast(input, 'border-top-color', backdrop);
+          expect.soft(border, `${name} border against its ${backdrop} backdrop`).toBeGreaterThanOrEqual(UI_CONTRAST);
+        }
+        await page.keyboard.press('Tab');
+        await expect(input).toBeFocused();
+        const ring = await paintedContrast(input, 'box-shadow', 'surrounding');
+        expect.soft(ring, `${name} focus ring`).toBeGreaterThanOrEqual(UI_CONTRAST);
+      }
+    });
   });
 });

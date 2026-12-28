@@ -136,9 +136,11 @@ test.describe('Visual Regression', () => {
     const component = await mount(
       <div>
         <Link href="/default">Default</Link>
-        <Link href="/plain" variant="plain">
-          Plain
-        </Link>
+        <nav aria-label="Plain example">
+          <Link href="/plain" variant="plain">
+            Plain
+          </Link>
+        </nav>
       </div>
     );
 

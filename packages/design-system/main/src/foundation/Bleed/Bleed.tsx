@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Bleed.module.css';
 
 /**
@@ -110,7 +111,12 @@ type BleedComponentProps<T extends ElementType> = BleedProps<T> &
 // ============================================
 
 /**
- * Bleed component with ref forwarding
+ * Bleed component with ref forwarding.
+ *
+ * Accessibility contract: Bleed adds no role or keyboard behavior, and moves content visually
+ * without changing its reading or tab order. Negative margins can cover adjacent content, so
+ * consumers keep text and controls clear of it. `inline="full"` is as wide as the viewport,
+ * including a classic scrollbar, which can make the page scroll horizontally.
  */
 const BleedImpl = <T extends ElementType = 'div'>(
   { as, inline, block, className, children, ...htmlProps }: BleedComponentProps<T>,
@@ -143,6 +149,6 @@ const BleedImpl = <T extends ElementType = 'div'>(
 
 // Forward ref with generic type support and displayName
 export const Bleed = forwardRef(BleedImpl) as (<T extends ElementType = 'div'>(
-  props: BleedComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, BleedComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Bleed.displayName = 'Bleed';

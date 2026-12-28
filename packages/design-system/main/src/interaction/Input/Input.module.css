@@ -117,3 +117,12 @@
   border-color: var(--lufa-component-input-focus-error-border);
   box-shadow: var(--lufa-component-input-focus-error-shadow);
 }
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.input[hidden],
+.fullWidth[hidden] {
+  display: none;
+}

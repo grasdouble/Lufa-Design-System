@@ -1,5 +1,5 @@
 .accordion {
-  border-bottom: 1px solid var(--lufa-component-accordion-border-color);
+  border-bottom: var(--lufa-semantic-ui-border-width-thin) solid var(--lufa-component-accordion-border-color);
   color: var(--lufa-semantic-ui-text-primary);
 }
 
@@ -39,7 +39,7 @@
   height: var(--lufa-component-accordion-indicator-size);
   color: var(--lufa-component-accordion-indicator-color);
   font-size: var(--lufa-component-accordion-indicator-size);
-  font-weight: 400;
+  font-weight: var(--lufa-semantic-typography-font-weight-normal);
   line-height: 1;
   transform: translateY(-50%);
 }

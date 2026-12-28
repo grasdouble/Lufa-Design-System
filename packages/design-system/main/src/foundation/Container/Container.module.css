@@ -64,8 +64,8 @@
 /* ========================================== */
 
 .paddingBlock-none {
-  padding-top: var(--lufa-primitive-spacing-0);
-  padding-bottom: var(--lufa-primitive-spacing-0);
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .paddingBlock-tight {
@@ -98,8 +98,8 @@
 /* ========================================== */
 
 .paddingInline-none {
-  padding-left: var(--lufa-primitive-spacing-0);
-  padding-right: var(--lufa-primitive-spacing-0);
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .paddingInline-tight {

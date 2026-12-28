@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Text.module.css';
 
 /**
@@ -15,7 +16,7 @@ import styles from './Text.module.css';
  * - Semantic color values (primary, secondary, success, error, etc.)
  * - Font family from theme tokens, selected by typography variant
  * - Font weight control (normal, medium, semibold, bold)
- * - Text alignment (left, center, right, justify)
+ * - Text alignment (start, left, center, right, justify)
  * - Text transformation (none, uppercase, lowercase, capitalize)
  * - Polymorphic `as` prop for semantic HTML elements
  * - Performance-optimized (CSS classes, not inline styles)
@@ -72,10 +73,10 @@ type FontFamilyValue = 'inherit' | 'body' | 'heading' | 'code';
 type WeightValue = 'normal' | 'medium' | 'semibold' | 'bold';
 
 /**
- * Text alignment values
+ * Text alignment values. `start` follows the writing direction; `left` and `right` do not.
  * Maps to: text-align CSS property
  */
-type AlignValue = 'left' | 'center' | 'right' | 'justify';
+type AlignValue = 'start' | 'left' | 'center' | 'right' | 'justify';
 
 /**
  * Text transformation values
@@ -121,8 +122,9 @@ export type TextProps<T extends ElementType = 'p'> = {
   weight?: WeightValue;
 
   /**
-   * Text alignment
-   * @default 'left'
+   * Text alignment. The default follows the writing direction: left in left-to-right
+   * content, right in right-to-left content. Use `left` or `right` to fix the side.
+   * @default 'start'
    */
   align?: AlignValue;
 
@@ -167,7 +169,7 @@ const TextImpl = <T extends ElementType = 'p'>(
     color = 'primary',
     fontFamily,
     weight = 'normal',
-    align = 'left',
+    align = 'start',
     transform = 'none',
     className,
     children,
@@ -212,6 +214,6 @@ const TextImpl = <T extends ElementType = 'p'>(
 
 // Forward ref with generic type support and displayName
 export const Text = forwardRef(TextImpl) as (<T extends ElementType = 'p'>(
-  props: TextComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, TextComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Text.displayName = 'Text';

@@ -3,6 +3,7 @@ import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
 import type { SemanticSpacing } from '../../utils/component-values';
+import type { WithElementRef } from '../../utils/polymorphic';
 import type { ResponsiveValue, ResponsiveVisibilityProps } from '../../utils/responsive-visibility';
 import { getResponsiveLayoutClasses } from '../../utils/responsive-layout';
 import { getResponsiveVisibilityClasses } from '../../utils/responsive-visibility';
@@ -253,6 +254,6 @@ const StackImpl = <T extends ElementType = 'div'>(
 
 // Forward ref with generic type support and displayName
 export const Stack = forwardRef(StackImpl) as (<T extends ElementType = 'div'>(
-  props: StackComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, StackComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Stack.displayName = 'Stack';

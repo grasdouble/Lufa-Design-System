@@ -82,6 +82,7 @@ module.exports = {
     align: {
       property: 'text-align',
       values: {
+        start: 'start',
         left: 'left',
         center: 'center',
         right: 'right',

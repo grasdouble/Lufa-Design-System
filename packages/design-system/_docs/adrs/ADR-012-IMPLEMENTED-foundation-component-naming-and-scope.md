@@ -360,6 +360,12 @@ Translation: Lufa must support:
 
 ---
 
+### Numeric Values and Primitive Tokens
+
+The numeric values of `inline` and `block` map to the primitive spacing scale on purpose (`inline={8}` → `--lufa-primitive-spacing-8`): the API exposes the scale itself, so a semantic token would only rename it. This is an exception to the rule that components do not reference primitives, limited to the spacing margins of Bleed and listed in `packages/design-system/main/scripts/validate-components/exceptions.mjs`.
+
+---
+
 ### Alternative Considered: CSS Utility Classes
 
 **Option**: Skip Bleed component, provide utility classes instead

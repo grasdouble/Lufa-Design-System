@@ -6,7 +6,7 @@
  * file and generates Link.module.css automatically.
  *
  * Architecture: Two-dimensional design
- * - VARIANT: Visual style approach (default, subtle, plain)
+ * - VARIANT: Visual style approach (underline, plain)
  * - COLOR:   Semantic text color (same values as Text component)
  *
  * @see packages/design-system/main/scripts/generate-utilities.cjs
@@ -23,9 +23,9 @@ module.exports = {
     'font-family': 'inherit',
     'font-size': 'inherit',
     'font-weight': 'inherit',
-    'text-decoration': 'none',
+    'text-underline-offset': 'var(--lufa-semantic-ui-border-width-medium)',
     transition:
-      'border-color var(--lufa-semantic-ui-transition-duration-fast) var(--lufa-semantic-ui-transition-timing-function-default), color var(--lufa-semantic-ui-transition-duration-fast) var(--lufa-semantic-ui-transition-timing-function-default)',
+      'color var(--lufa-semantic-ui-transition-duration-fast) var(--lufa-semantic-ui-transition-timing-function-default)',
   },
 
   utilities: {
@@ -33,10 +33,10 @@ module.exports = {
     // VARIANT - Visual Style (2 values)
     // ==========================================
     variant: {
-      property: ['border-bottom-width', 'border-bottom-style', 'border-bottom-color'],
+      property: ['text-decoration-line', 'text-decoration-thickness'],
       values: {
-        underline: ['var(--lufa-semantic-ui-border-width-thin)', 'solid', 'transparent'],
-        plain: ['0', 'none', 'transparent'],
+        underline: ['underline', 'var(--lufa-semantic-ui-border-width-thin)'],
+        plain: ['none', 'auto'],
       },
     },
 
@@ -59,14 +59,12 @@ module.exports = {
   // ==========================================
   selectors: [
     {
-      comment: 'Native button reset; the variant retains control of the bottom border',
+      comment: 'Native button reset',
       selector: 'button.link',
       properties: {
         appearance: 'none',
         background: 'transparent',
-        'border-top': '0',
-        'border-right': '0',
-        'border-left': '0',
+        border: '0',
         'border-radius': '0',
         padding: '0',
         margin: '0',
@@ -90,10 +88,10 @@ module.exports = {
       },
     },
     {
-      comment: 'Default variant - border appears on hover',
-      selector: '.link.variant-underline:hover:not(:disabled)',
+      comment: 'Underline variant - the line thickens on hover and keyboard focus',
+      selector: '.link.variant-underline:is(:hover, :focus-visible):not(:disabled)',
       properties: {
-        'border-bottom-color': 'currentColor',
+        'text-decoration-thickness': 'var(--lufa-semantic-ui-border-width-medium)',
       },
     },
     {
@@ -104,6 +102,13 @@ module.exports = {
           'var(--lufa-component-shared-focus-outline-width) solid var(--lufa-component-shared-focus-outline-color)',
         'outline-offset': 'var(--lufa-component-shared-focus-outline-offset)',
         'border-radius': 'var(--lufa-semantic-ui-border-radius-small)',
+      },
+    },
+    {
+      comment: 'Inverse links sit on a primary fill, where the default ring color would disappear',
+      selector: '.link.color-inverse:focus-visible',
+      properties: {
+        'outline-color': 'currentColor',
       },
     },
     {

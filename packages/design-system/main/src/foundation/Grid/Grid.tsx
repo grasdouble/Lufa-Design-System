@@ -4,6 +4,7 @@ import type { BoxComponentProps } from '@foundation/Box/Box';
 import { Box } from '@foundation/Box/Box';
 import { clsx } from 'clsx';
 
+import type { WithElementRef } from '../../utils/polymorphic';
 import type { ResponsiveValue } from '../../utils/responsive-visibility';
 import { getResponsiveLayoutClasses } from '../../utils/responsive-layout';
 import styles from './Grid.module.css';
@@ -47,6 +48,10 @@ export type GridProps<T extends ElementType = 'div'> = BoxComponentProps<T> & {
  * A layout primitive for CSS Grid layouts, including responsive column counts.
  * Inherits all Box props including responsive visibility controls.
  *
+ * Accessibility contract: Grid is a visual layout, not the ARIA `grid` widget: it adds no role
+ * or keyboard behavior. Choose a semantic `as` element matching the content, such as `ul` for a
+ * list of items. Column changes never reorder children, so reading and tab order follow the markup.
+ *
  * @example
  * ```tsx
  * <Grid columns={2} gap="default">
@@ -83,6 +88,6 @@ const GridImpl = <T extends ElementType = 'div'>(
 };
 
 export const Grid = forwardRef(GridImpl) as (<T extends ElementType = 'div'>(
-  props: GridProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, GridProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Grid.displayName = 'Grid';

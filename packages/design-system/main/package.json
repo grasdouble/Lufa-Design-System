@@ -33,6 +33,7 @@
     "prettier:check": "prettier --check .",
     "prettier:write": "prettier --write .",
     "preview": "vite preview",
+    "test:validate-components": "node --test scripts/validate-components.test.mjs",
     "test-ct": "playwright test -c playwright-ct.config.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "validate:components": "node scripts/validate-components.js",

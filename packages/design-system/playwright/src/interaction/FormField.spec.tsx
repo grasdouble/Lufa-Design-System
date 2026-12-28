@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/experimental-ct-react';
 
 import { FormField, Input } from '@grasdouble/lufa_design-system';
 
+import { expectAccessibleInEveryMode } from '../support/contrast';
 import { NativeSelectFieldHarness } from './FormField.harness';
 
 test.describe('useFormFieldControl', () => {
@@ -182,15 +183,12 @@ test.describe('FormField', () => {
     await expect(component.getByRole('textbox')).not.toHaveAttribute('required');
   });
 
-  test('should pass a11y checks', async ({ mount, page }) => {
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
     await mount(
       <FormField label="Email" description="Work address." errorMessage="Required field." required>
         <Input id="account-email" />
       </FormField>
     );
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
+    await expectAccessibleInEveryMode(page);
   });
 });

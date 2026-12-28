@@ -11,7 +11,7 @@ export type FormFieldControlOptions = {
   required?: boolean;
   /** Error state of the control, combined with the error message of the field. */
   invalid?: boolean;
-  /** Additional description IDs, announced after the field description and error. */
+  /** Additional description IDs, listed after the field description and error. */
   'aria-describedby'?: string;
   /** Explicit invalid state. Overrides the value derived from `invalid` and the field. */
   'aria-invalid'?: AriaAttributes['aria-invalid'];

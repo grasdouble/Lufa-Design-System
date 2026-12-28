@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 
 import type { IconSize } from '../../utils/component-values';
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Icon.module.css';
 
 /**
@@ -195,8 +196,9 @@ type IconComponentProps<T extends ElementType> = IconProps<T> & Omit<ComponentPr
  * Icon component with ref forwarding.
  *
  * Accessibility contract: icons without `title` are decorative and hidden from
- * assistive technology. A titled icon exposes one `img` accessible name; do not
- * repeat adjacent visible text in `title`.
+ * assistive technology. A titled icon has `role="img"` and `title` as its accessible
+ * name; do not repeat adjacent visible text in it. Icon has no keyboard behavior:
+ * place it in a button or link, which needs its own name when the icon is decorative.
  */
 const IconImpl = <T extends ElementType = 'span'>(
   { as, name, size = 'md', color = 'currentColor', title, className, ...htmlProps }: IconComponentProps<T>,
@@ -253,7 +255,7 @@ const IconImpl = <T extends ElementType = 'span'>(
 // Note: Icon requires explicit typing due to required 'name' prop
 export const Icon = forwardRef<Element, IconComponentProps<'span'>>(
   IconImpl as React.ForwardRefRenderFunction<Element, IconComponentProps<'span'>>
-) as (<T extends ElementType = 'span'>(
-  props: IconComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
-) => React.ReactElement) & { displayName?: string };
+) as (<T extends ElementType = 'span'>(props: WithElementRef<T, IconComponentProps<T>>) => React.ReactElement) & {
+  displayName?: string;
+};
 Icon.displayName = 'Icon';

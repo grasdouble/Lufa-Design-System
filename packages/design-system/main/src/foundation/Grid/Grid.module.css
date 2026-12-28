@@ -185,3 +185,12 @@
 .inline {
   display: inline-grid;
 }
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.grid[hidden],
+.inline[hidden] {
+  display: none;
+}

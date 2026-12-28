@@ -23,3 +23,11 @@
   color: var(--lufa-component-alert-variant-warning-text);
   background: var(--lufa-component-alert-variant-warning-background);
 }
+
+/* Forced colors remove the background; an inner outline draws the edge without changing the size */
+@media (forced-colors: active) {
+  .alert:not(:focus-visible) {
+    outline: var(--lufa-semantic-ui-border-width-thin) solid CanvasText;
+    outline-offset: calc(-1 * var(--lufa-semantic-ui-border-width-thin));
+  }
+}

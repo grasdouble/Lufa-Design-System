@@ -250,6 +250,38 @@ function generateSelectors(selectors) {
 }
 
 /**
+ * Generate the rule that keeps the native `hidden` attribute working
+ *
+ * The browser hides `[hidden]` elements with `display: none`, which any `display` of a class
+ * overrides. The rule covers every class of the config that sets a visible `display`, and comes
+ * after the other rules, so no config has to repeat it.
+ *
+ * @param {object} config - Component configuration
+ * @returns {string} CSS block, empty when no class sets `display`
+ */
+function generateHiddenRule({ component, base, utilities, custom, selectors }) {
+  const isVisible = (display) => display !== undefined && !String(display).startsWith('none');
+  const classes = [];
+
+  if (isVisible(base?.display)) classes.push(`.${component.toLowerCase()}`);
+  for (const [name, { property, properties, values }] of Object.entries(utilities)) {
+    const index = [properties || property].flat().indexOf('display');
+    if (index === -1) continue;
+    for (const [value, css] of Object.entries(values)) {
+      if (isVisible([css].flat()[index] ?? css)) classes.push(value === 'true' ? `.${name}` : `.${name}-${value}`);
+    }
+  }
+  for (const [name, styles] of Object.entries(custom ?? {})) {
+    if (isVisible(styles.display)) classes.push(`.${name}`);
+  }
+  for (const { selector, properties } of selectors ?? []) {
+    if (/^\.[\w-]+$/.test(selector) && isVisible(properties.display)) classes.push(selector);
+  }
+
+  return classes.length > 0 ? `${classes.map((name) => `${name}[hidden]`).join(',\n')} {\n  display: none;\n}` : '';
+}
+
+/**
  * Generate @keyframes blocks
  *
  * Config format:
@@ -341,6 +373,12 @@ function generateCSSFile(config) {
     const selectorBlocks = generateSelectors(selectors);
     const section = `/* ========================================== */\n/* STANDALONE SELECTORS */\n/* ========================================== */\n\n`;
     allSections.push(section + selectorBlocks.join('\n\n'));
+  }
+
+  const hiddenRule = generateHiddenRule(config);
+  if (hiddenRule) {
+    const section = `/* ========================================== */\n/* HIDDEN ATTRIBUTE */\n/* ========================================== */\n\n`;
+    allSections.push(section + hiddenRule);
   }
 
   // Generate @keyframes

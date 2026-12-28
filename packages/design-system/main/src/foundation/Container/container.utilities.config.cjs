@@ -32,7 +32,7 @@ module.exports = {
     paddingBlock: {
       properties: ['padding-top', 'padding-bottom'],
       values: {
-        none: '--lufa-primitive-spacing-0',
+        none: '0',
         tight: '--lufa-semantic-ui-spacing-tight',
         compact: '--lufa-semantic-ui-spacing-compact',
         default: '--lufa-semantic-ui-spacing-default',
@@ -44,7 +44,7 @@ module.exports = {
     paddingInline: {
       properties: ['padding-left', 'padding-right'],
       values: {
-        none: '--lufa-primitive-spacing-0',
+        none: '0',
         tight: '--lufa-semantic-ui-spacing-tight',
         compact: '--lufa-semantic-ui-spacing-compact',
         default: '--lufa-semantic-ui-spacing-default',

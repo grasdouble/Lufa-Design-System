@@ -23,3 +23,11 @@
   margin-bottom: var(--lufa-component-input-label-spacing);
   line-height: var(--lufa-component-input-label-line-height);
 }
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.label[hidden] {
+  display: none;
+}

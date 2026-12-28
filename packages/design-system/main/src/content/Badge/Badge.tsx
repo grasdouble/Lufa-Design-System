@@ -106,9 +106,10 @@ export type BadgeProps<T extends ValidBadgeElements = 'span'> = PolymorphicProps
  * A versatile badge component for status, labels, and notifications.
  * Uses CSS utility classes generated from badge.utilities.config.cjs.
  *
- * Accessibility contract: the dot is decorative and hidden from assistive
- * technology, and stays visible in forced colors; consumers must provide textual
- * status content. Choose `as="label"`
+ * Accessibility contract: Badge is plain text, without a role or keyboard
+ * behavior. It is not a live region, so consumers announce a status that changes.
+ * The dot is decorative and hidden from assistive technology, and stays visible in
+ * forced colors; consumers must provide textual status content. Choose `as="label"`
  * only when the badge labels a form control.
  */
 const BadgeImpl = <T extends ValidBadgeElements = 'span'>(

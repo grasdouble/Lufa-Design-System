@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './AspectRatio.module.css';
 
 /**
@@ -132,7 +133,12 @@ const getRatioClassName = (ratio: number): string | null => {
 // ============================================
 
 /**
- * AspectRatio component with ref forwarding
+ * AspectRatio component with ref forwarding.
+ *
+ * Accessibility contract: AspectRatio adds no role or keyboard behavior. Consumers provide the
+ * `alt` of an image and the `title` of an iframe. Children are wrapped in a `div`, so `as` must be
+ * an element that accepts one; to add a `figcaption`, wrap AspectRatio in a `figure`. Content is
+ * clipped to the box, including the focus ring of a control that fills it.
  */
 const AspectRatioImpl = <T extends ElementType = 'div'>(
   { as, ratio = 16 / 9, className, children, style, ...htmlProps }: AspectRatioComponentProps<T>,
@@ -174,6 +180,6 @@ const AspectRatioImpl = <T extends ElementType = 'div'>(
 
 // Forward ref with generic type support and displayName
 export const AspectRatio = forwardRef(AspectRatioImpl) as (<T extends ElementType = 'div'>(
-  props: AspectRatioComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, AspectRatioComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 AspectRatio.displayName = 'AspectRatio';

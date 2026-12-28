@@ -23,12 +23,12 @@ module.exports = {
     'align-items': 'center',
     gap: 'var(--lufa-semantic-ui-spacing-tight)', // 4px gap between dot and content
     'font-family': 'inherit',
-    'font-weight': 'var(--lufa-primitive-typography-font-weight-medium)',
+    'font-weight': 'var(--lufa-semantic-typography-font-weight-medium)',
     'line-height': '1',
     'text-align': 'center',
     'white-space': 'nowrap',
     'border-radius': 'var(--lufa-component-badge-border-radius)', // Pill shape (full)
-    border: '1px solid transparent', // Reserve space for optional border (default variant uses it)
+    border: 'var(--lufa-semantic-ui-border-width-thin) solid transparent', // Reserve space for optional border (default variant uses it)
     'user-select': 'none',
   },
 

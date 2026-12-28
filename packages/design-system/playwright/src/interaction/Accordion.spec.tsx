@@ -1,27 +1,86 @@
 import type { CSSProperties } from 'react';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
-import { Accordion } from '../../../main/src/interaction/Accordion';
+import { Accordion } from '@grasdouble/lufa_design-system';
+
+import {
+  expectAccessibleInEveryMode,
+  paintedContrast,
+  setThemeMode,
+  THEME_MODES,
+  UI_CONTRAST,
+} from '../support/contrast';
+import { ControlledAccordionHarness } from './Accordion.harness';
 
 test.describe('Accordion', () => {
-  test('renders a native disclosure with its summary and content', async ({ mount }) => {
-    const component = await mount(<Accordion summary="Question">Answer</Accordion>);
-
+  test('reveals its content with the pointer, Enter and Space, and reports each change', async ({ mount, page }) => {
+    let toggles = 0;
+    const component = await mount(
+      <Accordion
+        summary="Question"
+        onToggle={() => {
+          toggles += 1;
+        }}
+      >
+        Answer
+      </Accordion>
+    );
+    const summary = component.locator('summary');
+    const content = component.getByText('Answer');
     await expect(component).toHaveJSProperty('tagName', 'DETAILS');
-    await expect(component.locator('summary')).toHaveText('Question');
-    await expect(component).toContainText('Answer');
+    await expect(content).toBeHidden();
+
+    await summary.click();
+    await expect(content).toBeVisible();
+    await expect.poll(() => toggles).toBe(1);
+
+    await page.keyboard.press('Enter');
+    await expect(content).toBeHidden();
+    await expect.poll(() => toggles).toBe(2);
+
+    await page.keyboard.press('Space');
+    await expect(content).toBeVisible();
+    await expect.poll(() => toggles).toBe(3);
   });
 
-  test('opens and closes with keyboard activation', async ({ mount }) => {
-    const component = await mount(<Accordion summary="Question">Answer</Accordion>);
-    const summary = component.locator('summary');
+  test('stays in sync with a parent that controls it', async ({ mount }) => {
+    const component = await mount(<ControlledAccordionHarness />);
+    const toggle = component.getByRole('button', { name: 'Toggle' });
+    const state = component.getByTestId('state');
+    const content = component.getByText('Answer');
+    await expect(content).toBeHidden();
 
-    await summary.focus();
-    await summary.press('Enter');
-    await expect(component).toHaveAttribute('open', '');
-    await summary.press('Space');
-    await expect(component).not.toHaveAttribute('open', '');
+    await toggle.click();
+    await expect(content).toBeVisible();
+    await expect(state).toHaveText('open');
+
+    await component.getByText('Question').click();
+    await expect(content).toBeHidden();
+    await expect(state).toHaveText('closed');
+
+    await toggle.click();
+    await expect(content).toBeVisible();
+  });
+
+  test('closes the open item of its group when another one opens', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        <Accordion summary="First" name="faq" open>
+          First answer
+        </Accordion>
+        <Accordion summary="Second" name="faq">
+          Second answer
+        </Accordion>
+        <Accordion summary="Third" name="other" open>
+          Third answer
+        </Accordion>
+      </div>
+    );
+    await expect(component.getByText('First answer')).toBeVisible();
+    await component.getByText('Second', { exact: true }).click();
+    await expect(component.getByText('Second answer')).toBeVisible();
+    await expect(component.getByText('First answer')).toBeHidden();
+    await expect(component.getByText('Third answer')).toBeVisible();
   });
 
   test('keeps disclosures independently operable', async ({ mount }) => {
@@ -40,15 +99,31 @@ test.describe('Accordion', () => {
     await expect(second).toHaveAttribute('open', '');
   });
 
-  test('supports an initially open state and native details attributes', async ({ mount }) => {
+  test('turns the indicator over when open', async ({ mount }) => {
     const component = await mount(
-      <Accordion summary="Question" open data-testid="faq-item">
-        Answer
-      </Accordion>
+      <div>
+        <Accordion summary="Plus" data-testid="plus-minus">
+          Answer
+        </Accordion>
+        <Accordion summary="Chevron" indicator="chevron" data-testid="chevron">
+          Answer
+        </Accordion>
+      </div>
     );
-
-    await expect(component).toHaveAttribute('open', '');
-    await expect(component).toHaveAttribute('data-testid', 'faq-item');
+    const read = async () => ({
+      sign: await component
+        .getByTestId('plus-minus')
+        .locator('summary > [aria-hidden]')
+        .evaluate((element) => getComputedStyle(element, '::before').content),
+      verticalScale: await component
+        .getByTestId('chevron')
+        .locator('summary > [aria-hidden]')
+        .evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).d),
+    });
+    expect(await read()).toEqual({ sign: '"+"', verticalScale: 1 });
+    await component.getByText('Plus').click();
+    await component.getByText('Chevron').click();
+    await expect.poll(read).toEqual({ sign: '"−"', verticalScale: -1 });
   });
 
   for (const indicator of ['plus-minus', 'chevron'] as const) {
@@ -98,16 +173,30 @@ test.describe('Accordion', () => {
     await expect(summary).toHaveCSS('outline-offset', '5px');
   });
 
-  test('passes accessibility checks', async ({ mount, page }) => {
+  test('passes axe in every mode of the default theme', async ({ mount, page }) => {
     await mount(
-      <main>
-        <h1>Frequently asked questions</h1>
-        <Accordion summary="Question">Answer</Accordion>
-      </main>
+      <div>
+        <Accordion summary="Collapsed item">Collapsed content</Accordion>
+        <Accordion summary="Expanded item" open>
+          Expanded content
+        </Accordion>
+      </div>
     );
+    await expectAccessibleInEveryMode(page);
+  });
 
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+  THEME_MODES.forEach((mode) => {
+    test(`shows the indicator and the focus ring in ${mode} mode`, async ({ mount, page }) => {
+      await setThemeMode(page, mode);
+      const component = await mount(<Accordion summary="Question">Answer</Accordion>);
+      const summary = component.locator('summary');
+      const indicator = summary.locator('[aria-hidden="true"]').first();
+
+      expect(await paintedContrast(indicator, 'color', 'own')).toBeGreaterThanOrEqual(UI_CONTRAST);
+      await page.keyboard.press('Tab');
+      await expect(summary).toBeFocused();
+      expect(await paintedContrast(summary, 'outline-color', 'surrounding')).toBeGreaterThanOrEqual(UI_CONTRAST);
+    });
   });
 
   test('matches the all-states visual reference', async ({ mount }) => {

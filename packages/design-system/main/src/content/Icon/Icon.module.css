@@ -107,3 +107,11 @@
   white-space: nowrap;
   border-width: 0;
 }
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.icon[hidden] {
+  display: none;
+}

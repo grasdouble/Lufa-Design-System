@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
 import { Portal } from '@grasdouble/lufa_design-system';
 
+import { expectAccessibleInEveryMode } from '../support/contrast';
 import { PortalContainerHarness, PortalHydrationHarness } from './Portal.harness';
 
 /** Renders the tree hydrated by PortalHydrationHarness in a real Node process, without any DOM. */
@@ -56,15 +56,12 @@ test.describe('Portal', () => {
     await expect(container).toBeEmpty();
   });
 
-  test('should pass a11y checks', async ({ mount, page }) => {
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
     await mount(
       <Portal>
         <div role="status">Accessible Status Message</div>
       </Portal>
     );
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
+    await expectAccessibleInEveryMode(page);
   });
 });

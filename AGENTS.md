@@ -401,7 +401,7 @@ Rules when adding or modifying a component:
 
 - **Props** → all props must have a JSDoc description (enforced by `validate:components`)
 - **Refs** → forward refs to the underlying DOM element using `React.forwardRef`
-- **Tokens** → CSS must use design tokens for all dimensions, colors, spacing — no hard-coded `px`/`rem`/`color` values (enforced by `validate:token-usage`)
+- **Tokens** → CSS must use semantic or component tokens for all dimensions, colors, spacing, durations, and font weights — no hard-coded values and no primitive or core tokens (enforced by `validate:components`); every referenced token must exist (enforced by `validate:token-usage`)
 - **Export** → add the component and its types to the package's top-level `index.ts`
 - **Validate** → run `pnpm validate:components` and `pnpm validate:token-usage` from `packages/design-system/main/` after any component change
 

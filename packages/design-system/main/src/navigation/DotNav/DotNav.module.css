@@ -8,6 +8,10 @@
   z-index: var(--lufa-semantic-z-index-fixed);
 }
 
+.dot-nav[hidden] {
+  display: none;
+}
+
 .dot-nav--right {
   right: var(--lufa-semantic-ui-spacing-comfortable);
 }
@@ -46,7 +50,7 @@
   width: var(--lufa-semantic-ui-spacing-compact);
   height: var(--lufa-semantic-ui-spacing-compact);
   border-radius: var(--lufa-semantic-ui-border-radius-full);
-  background: var(--lufa-semantic-ui-border-default);
+  background: var(--lufa-semantic-interactive-border-default);
   border: none;
   cursor: pointer;
   padding: 0;
@@ -91,7 +95,7 @@
   position: absolute;
   right: calc(100% + var(--lufa-semantic-ui-spacing-compact));
   font-size: var(--lufa-semantic-ui-typography-caption);
-  font-weight: var(--lufa-primitive-typography-font-weight-medium);
+  font-weight: var(--lufa-semantic-typography-font-weight-medium);
   color: var(--lufa-semantic-ui-text-primary);
   background: var(--lufa-semantic-ui-background-page);
   border: var(--lufa-semantic-ui-border-width-thin) solid var(--lufa-semantic-ui-border-default);

@@ -2,7 +2,7 @@
 id: link
 title: Link
 sidebar_label: Link
-description: Inline anchor component with token-based styling and hover animation.
+description: Inline anchor component with token-based styling and an underline that thickens on hover and focus.
 sidebar_position: 7
 ---
 
@@ -10,7 +10,14 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 
 import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
 import { LiveDemoSection } from '../../src/components/LiveDemoSection';
-import { AllVariants, ExternalLinks, InlineUsage, LiveDemo } from '../../src/dsExamples/content/link';
+import {
+  AllVariants,
+  ExternalLinks,
+  InlineUsage,
+  InverseOnPrimary,
+  LiveDemo,
+  NavigationLinks,
+} from '../../src/dsExamples/content/link';
 
 # Link
 
@@ -27,6 +34,8 @@ The Link component provides a token-based inline anchor element designed to pair
     { id: 'default', label: 'Default', content: <BrowserOnly>{() => <LiveDemo />}</BrowserOnly> },
     { id: 'variants', label: 'Variants', content: <BrowserOnly>{() => <AllVariants />}</BrowserOnly> },
     { id: 'inline', label: 'Inline Usage', content: <BrowserOnly>{() => <InlineUsage />}</BrowserOnly> },
+    { id: 'navigation', label: 'Navigation', content: <BrowserOnly>{() => <NavigationLinks />}</BrowserOnly> },
+    { id: 'inverse', label: 'Inverse on Primary', content: <BrowserOnly>{() => <InverseOnPrimary />}</BrowserOnly> },
     { id: 'external', label: 'External Links', content: <BrowserOnly>{() => <ExternalLinks />}</BrowserOnly> },
   ]}
 />
@@ -45,20 +54,20 @@ Avoid using Link for standalone call-to-action buttons. Use `Button` instead.
 The Link component is a single inline element:
 
 ```text
-┌────────────────────────────────────────┐
-│  Link Component                        │
-│  ┌────────────────────────────────┐    │
-│  │  variant: underline | plain           │
-│  │  color: primary | secondary | ...  │
-│  │                                │    │
-│  │  Link text content              │    │
-│  │  ─────────────────── (hover)   │    │
-│  └────────────────────────────────┘    │
-└────────────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│  Link Component                          │
+│  ┌──────────────────────────────────┐    │
+│  │  variant: underline | plain      │    │
+│  │  color: primary | secondary | …  │    │
+│  │                                  │    │
+│  │  Link text content               │    │
+│  │  ───────────────── (underline)   │    │
+│  └──────────────────────────────────┘    │
+└──────────────────────────────────────────┘
 ```
 
 - **Container**: Single anchor element (default `a`, customizable via `as`)
-- **Border-bottom**: Animated underline on hover (`underline` variant)
+- **Underline**: Visible at rest with the `underline` variant; thickens on hover and keyboard focus
 - **Focus ring**: Visible outline using DS focus tokens
 
 ## Usage
@@ -100,7 +109,7 @@ export function Example() {
 
 ### `underline`
 
-Colored text with an animated `border-bottom` that appears on hover. Ideal for links inside body text where the hover interaction helps users discover clickable content.
+Colored text with an underline that is visible at rest. The line thickens on hover and keyboard focus. Use it for every link inside or next to body text, so the link is recognizable without relying on color.
 
 ```tsx
 <Link href="https://example.com" variant="underline">
@@ -110,13 +119,35 @@ Colored text with an animated `border-bottom` that appears on hover. Ideal for l
 
 ### `plain`
 
-No underline. Color only. Use for links inside buttons, badges, or any context where the underline would be visually disruptive.
+No underline; color only. Use it only where the layout already identifies links: navigation menus, breadcrumbs, footers, or other lists of links. Never use `plain` inside body text, because color alone does not meet WCAG 1.4.1 (Use of Color) in running text.
 
 ```tsx
-<Link href="https://example.com" variant="plain">
-  Plain link
-</Link>
+<nav aria-label="Main">
+  <Link href="/home" variant="plain">
+    Home
+  </Link>
+</nav>
 ```
+
+## Colors
+
+### `inverse`
+
+For links on a primary-colored fill. `inverse` follows the active theme and mode, so the text is light or dark depending on the fill: it is dark text wherever the primary color is light, such as the high-contrast mode.
+
+```tsx
+<div style={{ background: 'var(--lufa-semantic-interactive-action-primary-default)', padding: '16px' }}>
+  <Text as="p" variant="body" color="inverse">
+    Read the{' '}
+    <Link href="/terms" color="inverse">
+      Terms of Service
+    </Link>
+    .
+  </Text>
+</div>
+```
+
+Do not use `inverse` on a page background; use `primary` there.
 
 ## Security — External Links
 
@@ -141,7 +172,7 @@ import { Link as RouterLink } from 'react-router-dom';
 <Link as={RouterLink} to="/about">About</Link>
 
 // Use as a button (no href needed)
-<Link as="button" onClick={handleClick} variant="plain">
+<Link as="button" onClick={handleClick}>
   Copy address
 </Link>
 ```
@@ -149,8 +180,8 @@ import { Link as RouterLink } from 'react-router-dom';
 Use `as="button"` for a secondary inline action such as copying text. It renders a
 native button with `type="button"` by default, so it does not submit an enclosing
 form. Native button backgrounds, side borders, and padding are removed; typography
-is inherited from the surrounding text. The `underline` variant retains its hover
-border. Use `disabled` when the action is unavailable. Prefer `Button` for prominent
+is inherited from the surrounding text. The `underline` variant keeps its underline,
+which thickens on hover and focus. Use `disabled` when the action is unavailable. Prefer `Button` for prominent
 actions and a native anchor with `href` for navigation.
 
 ## Font Inheritance
@@ -170,9 +201,10 @@ The Link component inherits `font-size` and `font-weight` from its parent, makin
 - Anchors with `href` activate with Enter; `as="button"` actions activate with Enter and Space
 - Native disabled buttons cannot be activated and are skipped during keyboard navigation
 - Visible focus ring on keyboard navigation (uses DS focus tokens)
-- Hover transitions are disabled when `prefers-reduced-motion: reduce` is set
+- The underline thickens on hover and keyboard focus; hover transitions are disabled when `prefers-reduced-motion: reduce` is set
 - Auto `rel="noopener noreferrer"` when `target="_blank"` prevents tab-nabbing
-- Color is not the only visual affordance — border-bottom appears on hover
+- Color is not the only visual affordance — the `underline` variant is underlined at rest (WCAG 1.4.1)
+- `variant="plain"` is only for navigation, breadcrumbs, footers, and lists of links
 
 ```tsx
 import { Link, Text } from '@grasdouble/lufa_design-system';
@@ -196,12 +228,14 @@ export function AccessibleLinks() {
 
 - Use Link for inline text anchors inside paragraphs
 - Use `target="_blank"` for external links — `rel` is auto-applied
-- Use `variant="plain"` for links inside buttons or badges
+- Use `variant="plain"` only for navigation, breadcrumbs, footers, or lists of links
+- Use `color="inverse"` for links on a primary-colored fill
   :::
 
 :::warning Don't
 
 - Don't use Link as a standalone CTA — use `Button` instead
+- Don't use `variant="plain"` inside body text
 - Don't rely on color alone to indicate a link
 - Don't apply font-size or font-weight manually — Link inherits from parent
   :::

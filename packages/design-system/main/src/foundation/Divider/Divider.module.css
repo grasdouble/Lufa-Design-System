@@ -133,3 +133,12 @@
     forced-color-adjust: none;
   }
 }
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.orientation-horizontal[hidden],
+.orientation-vertical[hidden] {
+  display: none;
+}

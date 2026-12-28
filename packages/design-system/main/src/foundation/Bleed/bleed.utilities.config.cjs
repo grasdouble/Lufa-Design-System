@@ -68,40 +68,9 @@ module.exports = {
     },
   },
 
-  // Custom classes for special cases (full-width bleed uses 100vw technique)
+  // Full-width bleed uses the 100vw technique
   custom: {
-    // Full-width inline bleed at base breakpoint
     'inline-full-base': {
-      width: '100vw',
-      'margin-left': 'calc(50% - 50vw)',
-      'margin-right': 'calc(50% - 50vw)',
-    },
-    // Full-width inline bleed at sm breakpoint
-    'inline-full-sm': {
-      width: '100vw',
-      'margin-left': 'calc(50% - 50vw)',
-      'margin-right': 'calc(50% - 50vw)',
-    },
-    // Full-width inline bleed at md breakpoint
-    'inline-full-md': {
-      width: '100vw',
-      'margin-left': 'calc(50% - 50vw)',
-      'margin-right': 'calc(50% - 50vw)',
-    },
-    // Full-width inline bleed at lg breakpoint
-    'inline-full-lg': {
-      width: '100vw',
-      'margin-left': 'calc(50% - 50vw)',
-      'margin-right': 'calc(50% - 50vw)',
-    },
-    // Full-width inline bleed at xl breakpoint
-    'inline-full-xl': {
-      width: '100vw',
-      'margin-left': 'calc(50% - 50vw)',
-      'margin-right': 'calc(50% - 50vw)',
-    },
-    // Full-width inline bleed at 2xl breakpoint
-    'inline-full-2xl': {
       width: '100vw',
       'margin-left': 'calc(50% - 50vw)',
       'margin-right': 'calc(50% - 50vw)',

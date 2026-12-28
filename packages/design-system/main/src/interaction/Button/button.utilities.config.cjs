@@ -30,7 +30,7 @@ module.exports = {
     gap: 'var(--lufa-semantic-ui-spacing-compact)', // 8px gap for icons
     cursor: 'var(--lufa-component-button-state-default-cursor)',
     'font-family': 'inherit',
-    'font-weight': 'var(--lufa-primitive-typography-font-weight-semibold)',
+    'font-weight': 'var(--lufa-semantic-typography-font-weight-semibold)',
     'text-decoration': 'none',
     'border-radius': 'var(--lufa-semantic-ui-border-radius-default)', // Default radius (8px)
     // Only what the hover, active, disabled, and loading states change
@@ -51,7 +51,7 @@ module.exports = {
       property: ['border-width', 'border-style'],
       values: {
         solid: ['0', 'none'],
-        outline: ['1px', 'solid'],
+        outline: ['var(--lufa-semantic-ui-border-width-thin)', 'solid'],
         ghost: ['0', 'none'],
       },
     },
@@ -558,6 +558,15 @@ module.exports = {
       },
     },
     {
+      comment: 'Forced colors remove the fill; an inner outline draws the edge without changing the size',
+      selector: '.button.type-solid:not(:focus-visible)',
+      media: '(forced-colors: active)',
+      properties: {
+        outline: 'var(--lufa-semantic-ui-border-width-thin) solid CanvasText',
+        'outline-offset': 'calc(-1 * var(--lufa-semantic-ui-border-width-thin))',
+      },
+    },
+    {
       comment: 'Focus ring (keyboard navigation)',
       selector: '.button:focus-visible',
       properties: {
@@ -578,7 +587,7 @@ module.exports = {
       comment: 'Loading spinner — animates first child icon',
       selector: '.button.loading > :first-child svg',
       properties: {
-        animation: 'spin 1s linear infinite',
+        animation: 'spin var(--lufa-semantic-ui-animation-spin-duration) linear infinite',
       },
     },
     {

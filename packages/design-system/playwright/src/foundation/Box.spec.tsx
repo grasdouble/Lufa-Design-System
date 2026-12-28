@@ -1,31 +1,131 @@
 /**
  * Box Component - Playwright Component Tests
  *
- * Comprehensive behavioral test suite for the Box primitive component.
- * Tests cover rendering, all prop variants, user interactions, accessibility,
- * and visual regression in both light and dark modes.
- *
- * Box is a foundational primitive component providing spacing, layout, and styling utilities.
- * It serves as the base for most other components in the design system.
- *
- * Test Categories (following official Playwright CT guidelines):
- * 1. Basic Rendering - Default behavior and core functionality
- * 2. Variants - All prop combinations (padding, margin, background, border, display)
- * 3. User Interactions - Event handlers and interactive behavior
- * 4. Accessibility - ARIA attributes, semantic HTML, keyboard navigation
- * 5. Visual Regression - Comprehensive snapshots in light and dark modes
- *
- * @see .github/instructions/lufa-design-system-playwright-ct.instructions.md
+ * Every prop value is compared with the styles its token resolves to. The element contract
+ * (tag, ref, HTML attributes, class name) is covered in ElementContract.spec.tsx.
  */
 
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { BoxProps } from '@grasdouble/lufa_design-system';
 import { Box } from '@grasdouble/lufa_design-system';
 
-// ============================================
-// TEST SUITE: Basic Rendering
-// ============================================
+import type { PropCase } from '../support/styles';
+import { expectAccessibleInEveryMode } from '../support/contrast';
+import { casesFor, expectStyles, GROW, SPACING_OR_NONE, token } from '../support/styles';
+
+const boxCases = casesFor<BoxProps>();
+
+const PROP_GROUPS: Record<string, PropCase<BoxProps>[]> = {
+  padding: [
+    ...boxCases('padding', SPACING_OR_NONE, 'padding'),
+    ...boxCases('paddingX', SPACING_OR_NONE, (value) => ({ padding: `0px ${value}` })),
+    ...boxCases('paddingY', SPACING_OR_NONE, (value) => ({ padding: `${value} 0px` })),
+    ...boxCases('paddingTop', SPACING_OR_NONE, (value) => ({ padding: `${value} 0px 0px` })),
+    ...boxCases('paddingRight', SPACING_OR_NONE, (value) => ({ padding: `0px ${value} 0px 0px` })),
+    ...boxCases('paddingBottom', SPACING_OR_NONE, (value) => ({ padding: `0px 0px ${value}` })),
+    ...boxCases('paddingLeft', SPACING_OR_NONE, (value) => ({ padding: `0px 0px 0px ${value}` })),
+    {
+      id: 'a side wins over its axis, which wins over padding',
+      props: { paddingTop: 'none', paddingRight: 'none', paddingX: 'tight', paddingY: 'compact', padding: 'spacious' },
+      styles: { padding: `0px 0px ${SPACING_OR_NONE.compact} ${SPACING_OR_NONE.tight}` },
+    },
+  ],
+  margin: [
+    ...boxCases('margin', SPACING_OR_NONE, 'margin'),
+    ...boxCases('marginX', SPACING_OR_NONE, (value) => ({ margin: `0px ${value}` })),
+    ...boxCases('marginY', SPACING_OR_NONE, (value) => ({ margin: `${value} 0px` })),
+    ...boxCases('marginTop', SPACING_OR_NONE, (value) => ({ margin: `${value} 0px 0px` })),
+    ...boxCases('marginRight', SPACING_OR_NONE, (value) => ({ margin: `0px ${value} 0px 0px` })),
+    ...boxCases('marginBottom', SPACING_OR_NONE, (value) => ({ margin: `0px 0px ${value}` })),
+    ...boxCases('marginLeft', SPACING_OR_NONE, (value) => ({ margin: `0px 0px 0px ${value}` })),
+    {
+      id: 'a side wins over its axis, which wins over margin',
+      props: { marginTop: 'none', marginRight: 'none', marginX: 'tight', marginY: 'compact', margin: 'spacious' },
+      styles: { margin: `0px 0px ${SPACING_OR_NONE.compact} ${SPACING_OR_NONE.tight}` },
+    },
+  ],
+  background: boxCases(
+    'background',
+    {
+      page: token('semantic-ui-background-page'),
+      surface: token('semantic-ui-background-surface-default'),
+      success: token('semantic-ui-background-success'),
+      error: token('semantic-ui-background-error'),
+      warning: token('semantic-ui-background-warning'),
+      info: token('semantic-ui-background-info'),
+      overlay: token('semantic-ui-overlay-backdrop'),
+      'on-primary': token('semantic-ui-background-on-primary'),
+      'on-secondary': token('semantic-ui-background-on-secondary'),
+      'on-success': token('semantic-ui-background-on-success'),
+      'on-error': token('semantic-ui-background-on-error'),
+      'on-warning': token('semantic-ui-background-on-warning'),
+      'on-info': token('semantic-ui-background-on-info'),
+    },
+    'background-color'
+  ),
+  border: [
+    ...boxCases(
+      'borderRadius',
+      {
+        none: '0px',
+        small: token('semantic-ui-border-radius-small'),
+        default: token('semantic-ui-border-radius-default'),
+        medium: token('semantic-ui-border-radius-medium'),
+        large: token('semantic-ui-border-radius-large'),
+        full: token('semantic-ui-border-radius-full'),
+      },
+      'border-radius'
+    ),
+    ...boxCases(
+      'borderWidth',
+      {
+        none: '0px',
+        thin: token('semantic-ui-border-width-thin'),
+        medium: token('semantic-ui-border-width-medium'),
+        thick: token('semantic-ui-border-width-thick'),
+      },
+      (value) => ({ 'border-width': value, 'border-style': value === '0px' ? 'none' : 'solid' })
+    ),
+    ...boxCases(
+      'borderColor',
+      {
+        default: token('semantic-ui-border-default'),
+        strong: token('semantic-ui-border-strong'),
+        success: token('semantic-ui-border-success'),
+        error: token('semantic-ui-border-error'),
+        warning: token('semantic-ui-border-warning'),
+        info: token('semantic-ui-border-info'),
+      },
+      'border-color'
+    ),
+    {
+      id: 'width and color together',
+      props: { borderWidth: 'medium', borderColor: 'error' },
+      styles: { border: `${token('semantic-ui-border-width-medium')} solid ${token('semantic-ui-border-error')}` },
+    },
+  ],
+  display: boxCases(
+    'display',
+    {
+      block: 'block',
+      'inline-block': 'inline-block',
+      flex: 'flex',
+      'inline-flex': 'inline-flex',
+      grid: 'grid',
+      none: 'none',
+    },
+    'display'
+  ),
+  'default and grow': [
+    {
+      id: 'default',
+      props: {},
+      styles: { display: 'block', flex: '0 1 auto', padding: '0px', 'background-color': 'transparent' },
+    },
+    { id: 'grow', props: { grow: true }, styles: GROW },
+  ],
+};
 
 test.describe('Box Component', () => {
   test.describe('Shadow', () => {
@@ -66,742 +166,35 @@ test.describe('Box Component', () => {
     test('should leave existing shadows intact when shadow is omitted', async ({ mount }) => {
       const component = await mount(<Box style={{ boxShadow: '0px 3px 9px black' }}>Existing surface</Box>);
       await expect(component).toHaveCSS('box-shadow', 'rgb(0, 0, 0) 0px 3px 9px 0px');
-      await expect(component).not.toHaveClass(/shadow-/);
     });
   });
 
-  test.describe('Basic Rendering', () => {
-    test('should render with default props', async ({ mount }) => {
-      const component = await mount(<Box>Default content</Box>);
-      await expect(component).toBeVisible();
-      await expect(component).toContainText('Default content');
-    });
-
-    test('should render as div element by default', async ({ mount }) => {
-      const component = await mount(<Box>Default div</Box>);
-      const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('div');
-    });
-
-    test('should render with children', async ({ mount }) => {
+  for (const [group, cases] of Object.entries(PROP_GROUPS)) {
+    test(`should apply every ${group} value`, async ({ mount }) => {
       const component = await mount(
-        <Box>
-          <span>Child 1</span>
-          <span>Child 2</span>
-        </Box>
+        <div style={{ height: '200px' }}>
+          {cases.map(({ id, props }) => (
+            <Box key={id} data-testid={id} {...props} />
+          ))}
+        </div>
       );
-      await expect(component).toContainText('Child 1');
-      await expect(component).toContainText('Child 2');
+      await expectStyles(component, cases);
     });
+  }
 
-    test('should apply custom className', async ({ mount }) => {
-      const component = await mount(<Box className="custom-class">Content</Box>);
-      await expect(component).toHaveClass(/custom-class/);
-    });
-
-    test('should apply custom style prop', async ({ mount }) => {
-      const component = await mount(<Box style={{ margin: '10px' }}>Content</Box>);
-      await expect(component).toHaveCSS('margin', '10px');
-    });
-
-    test('should render nested Boxes', async ({ mount }) => {
-      const component = await mount(
-        <Box padding="spacious" background="page">
-          <Box padding="default" background="surface">
-            <Box padding="compact" background="on-primary">
-              Nested content
-            </Box>
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
+    const surfaces = ['page', 'surface', 'success', 'error', 'warning', 'info'] as const;
+    await mount(
+      <div>
+        {surfaces.map((background) => (
+          <Box key={background} as="section" aria-label={background} background={background}>
+            Text on {background}
           </Box>
-        </Box>
-      );
-      await expect(component).toContainText('Nested content');
-    });
-
-    test('should combine custom className with utility classes', async ({ mount }) => {
-      const component = await mount(
-        <Box padding="default" background="surface" className="custom-class">
-          Combined classes
-        </Box>
-      );
-      await expect(component).toHaveClass(/padding-default/);
-      await expect(component).toHaveClass(/background-surface/);
-      await expect(component).toHaveClass(/custom-class/);
-    });
+        ))}
+      </div>
+    );
+    await expectAccessibleInEveryMode(page);
   });
-
-  // ============================================
-  // TEST SUITE: Variants
-  // ============================================
-
-  test.describe('Variants', () => {
-    test.describe('Padding Variants', () => {
-      test.describe('padding (all sides)', () => {
-        const paddingValues = ['none', 'tight', 'compact', 'default', 'comfortable', 'spacious'] as const;
-
-        paddingValues.forEach((value) => {
-          test(`should apply padding="${value}" class`, async ({ mount }) => {
-            const component = await mount(<Box padding={value}>Content</Box>);
-            await expect(component).toContainText('Content');
-            await expect(component).toHaveClass(new RegExp(`padding-${value}`));
-          });
-        });
-      });
-
-      test.describe('paddingX (horizontal)', () => {
-        const paddingValues = ['none', 'tight', 'compact', 'default', 'comfortable', 'spacious'] as const;
-
-        paddingValues.forEach((value) => {
-          test(`should apply paddingX="${value}" class`, async ({ mount }) => {
-            const component = await mount(<Box paddingX={value}>Content</Box>);
-            await expect(component).toContainText('Content');
-            await expect(component).toHaveClass(new RegExp(`paddingX-${value}`));
-          });
-        });
-      });
-
-      test.describe('paddingY (vertical)', () => {
-        const paddingValues = ['none', 'tight', 'compact', 'default', 'comfortable', 'spacious'] as const;
-
-        paddingValues.forEach((value) => {
-          test(`should apply paddingY="${value}" class`, async ({ mount }) => {
-            const component = await mount(<Box paddingY={value}>Content</Box>);
-            await expect(component).toContainText('Content');
-            await expect(component).toHaveClass(new RegExp(`paddingY-${value}`));
-          });
-        });
-      });
-
-      test.describe('paddingTop', () => {
-        test('should apply paddingTop="spacious" class', async ({ mount }) => {
-          const component = await mount(<Box paddingTop="spacious">Content</Box>);
-          await expect(component).toHaveClass(/paddingTop-spacious/);
-        });
-
-        test('should apply paddingTop="tight" class', async ({ mount }) => {
-          const component = await mount(<Box paddingTop="tight">Content</Box>);
-          await expect(component).toHaveClass(/paddingTop-tight/);
-        });
-      });
-
-      test.describe('paddingRight', () => {
-        test('should apply paddingRight="spacious" class', async ({ mount }) => {
-          const component = await mount(<Box paddingRight="spacious">Content</Box>);
-          await expect(component).toHaveClass(/paddingRight-spacious/);
-        });
-
-        test('should apply paddingRight="tight" class', async ({ mount }) => {
-          const component = await mount(<Box paddingRight="tight">Content</Box>);
-          await expect(component).toHaveClass(/paddingRight-tight/);
-        });
-      });
-
-      test.describe('paddingBottom', () => {
-        test('should apply paddingBottom="spacious" class', async ({ mount }) => {
-          const component = await mount(<Box paddingBottom="spacious">Content</Box>);
-          await expect(component).toHaveClass(/paddingBottom-spacious/);
-        });
-
-        test('should apply paddingBottom="tight" class', async ({ mount }) => {
-          const component = await mount(<Box paddingBottom="tight">Content</Box>);
-          await expect(component).toHaveClass(/paddingBottom-tight/);
-        });
-      });
-
-      test.describe('paddingLeft', () => {
-        test('should apply paddingLeft="spacious" class', async ({ mount }) => {
-          const component = await mount(<Box paddingLeft="spacious">Content</Box>);
-          await expect(component).toHaveClass(/paddingLeft-spacious/);
-        });
-
-        test('should apply paddingLeft="tight" class', async ({ mount }) => {
-          const component = await mount(<Box paddingLeft="tight">Content</Box>);
-          await expect(component).toHaveClass(/paddingLeft-tight/);
-        });
-      });
-
-      test.describe('combined padding props', () => {
-        test('should apply multiple padding props together', async ({ mount }) => {
-          const component = await mount(
-            <Box paddingTop="spacious" paddingBottom="tight" paddingX="default">
-              Combined padding
-            </Box>
-          );
-          await expect(component).toHaveClass(/paddingTop-spacious/);
-          await expect(component).toHaveClass(/paddingBottom-tight/);
-          await expect(component).toHaveClass(/paddingX-default/);
-        });
-      });
-    });
-
-    test.describe('Margin Variants', () => {
-      test.describe('margin (all sides)', () => {
-        const marginValues = ['none', 'tight', 'compact', 'default', 'comfortable', 'spacious'] as const;
-
-        marginValues.forEach((value) => {
-          test(`should apply margin="${value}" class`, async ({ mount }) => {
-            const component = await mount(<Box margin={value}>Content</Box>);
-            await expect(component).toContainText('Content');
-            await expect(component).toHaveClass(new RegExp(`margin-${value}`));
-          });
-        });
-      });
-
-      test.describe('marginX (horizontal)', () => {
-        const marginValues = ['none', 'tight', 'compact', 'default', 'comfortable', 'spacious'] as const;
-
-        marginValues.forEach((value) => {
-          test(`should apply marginX="${value}" class`, async ({ mount }) => {
-            const component = await mount(<Box marginX={value}>Content</Box>);
-            await expect(component).toContainText('Content');
-            await expect(component).toHaveClass(new RegExp(`marginX-${value}`));
-          });
-        });
-      });
-
-      test.describe('marginY (vertical)', () => {
-        const marginValues = ['none', 'tight', 'compact', 'default', 'comfortable', 'spacious'] as const;
-
-        marginValues.forEach((value) => {
-          test(`should apply marginY="${value}" class`, async ({ mount }) => {
-            const component = await mount(<Box marginY={value}>Content</Box>);
-            await expect(component).toContainText('Content');
-            await expect(component).toHaveClass(new RegExp(`marginY-${value}`));
-          });
-        });
-      });
-
-      test.describe('marginTop', () => {
-        test('should apply marginTop="spacious" class', async ({ mount }) => {
-          const component = await mount(<Box marginTop="spacious">Content</Box>);
-          await expect(component).toHaveClass(/marginTop-spacious/);
-        });
-
-        test('should apply marginTop="tight" class', async ({ mount }) => {
-          const component = await mount(<Box marginTop="tight">Content</Box>);
-          await expect(component).toHaveClass(/marginTop-tight/);
-        });
-      });
-
-      test.describe('marginRight', () => {
-        test('should apply marginRight="spacious" class', async ({ mount }) => {
-          const component = await mount(<Box marginRight="spacious">Content</Box>);
-          await expect(component).toHaveClass(/marginRight-spacious/);
-        });
-
-        test('should apply marginRight="tight" class', async ({ mount }) => {
-          const component = await mount(<Box marginRight="tight">Content</Box>);
-          await expect(component).toHaveClass(/marginRight-tight/);
-        });
-      });
-
-      test.describe('marginBottom', () => {
-        test('should apply marginBottom="spacious" class', async ({ mount }) => {
-          const component = await mount(<Box marginBottom="spacious">Content</Box>);
-          await expect(component).toHaveClass(/marginBottom-spacious/);
-        });
-
-        test('should apply marginBottom="tight" class', async ({ mount }) => {
-          const component = await mount(<Box marginBottom="tight">Content</Box>);
-          await expect(component).toHaveClass(/marginBottom-tight/);
-        });
-      });
-
-      test.describe('marginLeft', () => {
-        test('should apply marginLeft="spacious" class', async ({ mount }) => {
-          const component = await mount(<Box marginLeft="spacious">Content</Box>);
-          await expect(component).toHaveClass(/marginLeft-spacious/);
-        });
-
-        test('should apply marginLeft="tight" class', async ({ mount }) => {
-          const component = await mount(<Box marginLeft="tight">Content</Box>);
-          await expect(component).toHaveClass(/marginLeft-tight/);
-        });
-      });
-
-      test.describe('combined margin props', () => {
-        test('should apply multiple margin props together', async ({ mount }) => {
-          const component = await mount(
-            <Box marginTop="spacious" marginBottom="tight" marginX="default">
-              Combined margin
-            </Box>
-          );
-          await expect(component).toHaveClass(/marginTop-spacious/);
-          await expect(component).toHaveClass(/marginBottom-tight/);
-          await expect(component).toHaveClass(/marginX-default/);
-        });
-      });
-    });
-
-    test.describe('Background Variants', () => {
-      const backgroundValues = [
-        'page',
-        'surface',
-        'success',
-        'error',
-        'warning',
-        'info',
-        'overlay',
-        'on-primary',
-        'on-secondary',
-        'on-success',
-        'on-error',
-        'on-warning',
-        'on-info',
-      ] as const;
-
-      backgroundValues.forEach((value) => {
-        test(`should apply background="${value}" class`, async ({ mount }) => {
-          const component = await mount(
-            <Box background={value} padding="default">
-              {value}
-            </Box>
-          );
-          await expect(component).toContainText(value);
-          await expect(component).toHaveClass(new RegExp(`background-${value}`));
-        });
-      });
-
-      test('should combine background with other props', async ({ mount }) => {
-        const component = await mount(
-          <Box background="surface" padding="default" borderRadius="medium">
-            Combined props
-          </Box>
-        );
-        await expect(component).toHaveClass(/background-surface/);
-        await expect(component).toHaveClass(/padding-default/);
-        await expect(component).toHaveClass(/borderRadius-medium/);
-      });
-    });
-
-    test.describe('Border Variants', () => {
-      test.describe('borderRadius', () => {
-        const borderRadiusValues = ['none', 'small', 'default', 'medium', 'large', 'full'] as const;
-
-        borderRadiusValues.forEach((value) => {
-          test(`should apply borderRadius="${value}" class`, async ({ mount }) => {
-            const component = await mount(
-              <Box borderRadius={value} padding="default" background="surface">
-                {value}
-              </Box>
-            );
-            await expect(component).toContainText(value);
-            await expect(component).toHaveClass(new RegExp(`borderRadius-${value}`));
-          });
-        });
-      });
-
-      test.describe('borderWidth', () => {
-        const borderWidthValues = ['none', 'thin', 'medium', 'thick'] as const;
-
-        borderWidthValues.forEach((value) => {
-          test(`should apply borderWidth="${value}" class`, async ({ mount }) => {
-            const component = await mount(
-              <Box borderWidth={value} borderColor="default" padding="default">
-                {value}
-              </Box>
-            );
-            await expect(component).toContainText(value);
-            await expect(component).toHaveClass(new RegExp(`borderWidth-${value}`));
-          });
-        });
-      });
-
-      test.describe('borderColor', () => {
-        const borderColorValues = ['default', 'strong', 'success', 'error', 'warning', 'info'] as const;
-
-        borderColorValues.forEach((value) => {
-          test(`should apply borderColor="${value}" class`, async ({ mount }) => {
-            const component = await mount(
-              <Box borderColor={value} borderWidth="thin" padding="default">
-                {value}
-              </Box>
-            );
-            await expect(component).toContainText(value);
-            await expect(component).toHaveClass(new RegExp(`borderColor-${value}`));
-          });
-        });
-      });
-
-      test.describe('combined border props', () => {
-        test('should apply all border props together', async ({ mount }) => {
-          const component = await mount(
-            <Box borderRadius="medium" borderWidth="thin" borderColor="default" padding="default">
-              Card with border
-            </Box>
-          );
-          await expect(component).toHaveClass(/borderRadius-medium/);
-          await expect(component).toHaveClass(/borderWidth-thin/);
-          await expect(component).toHaveClass(/borderColor-default/);
-        });
-      });
-    });
-
-    test.describe('Display Variants', () => {
-      const displayValues = ['block', 'inline-block', 'flex', 'inline-flex', 'grid', 'none'] as const;
-
-      displayValues.forEach((value) => {
-        test(`should apply display="${value}" class`, async ({ mount }) => {
-          const component = await mount(
-            <Box display={value} padding="default">
-              {value}
-            </Box>
-          );
-          await expect(component).toHaveClass(new RegExp(`display-${value}`));
-        });
-      });
-
-      test('should work with flex layout', async ({ mount }) => {
-        const component = await mount(
-          <Box display="flex" padding="default">
-            <Box padding="compact">Item 1</Box>
-            <Box padding="compact">Item 2</Box>
-          </Box>
-        );
-        await expect(component).toHaveClass(/display-flex/);
-        await expect(component).toContainText('Item 1');
-        await expect(component).toContainText('Item 2');
-      });
-    });
-
-    test.describe('Grow Variants', () => {
-      test('should apply grow class when grow={true}', async ({ mount }) => {
-        const component = await mount(<Box grow>Content</Box>);
-        await expect(component).toHaveClass(/grow/);
-      });
-
-      test('should not apply grow class when grow={false}', async ({ mount }) => {
-        const component = await mount(<Box grow={false}>Content</Box>);
-        await expect(component).not.toHaveClass(/grow/);
-      });
-
-      test('should default to grow={false}', async ({ mount }) => {
-        const component = await mount(<Box>Content</Box>);
-        await expect(component).not.toHaveClass(/grow/);
-      });
-
-      test('should apply flex: 1 1 auto when grow={true}', async ({ mount }) => {
-        const component = await mount(<Box grow>Content</Box>);
-        await expect(component).toHaveCSS('flex', '1 1 auto');
-      });
-
-      test('should apply min-height: 0 when grow={true}', async ({ mount }) => {
-        const component = await mount(<Box grow>Content</Box>);
-        await expect(component).toHaveCSS('min-height', '0px');
-      });
-
-      test('should apply min-width: 0 when grow={true}', async ({ mount }) => {
-        const component = await mount(<Box grow>Content</Box>);
-        await expect(component).toHaveCSS('min-width', '0px');
-      });
-
-      test('should apply height: 100% when grow={true}', async ({ mount }) => {
-        // Mount inside a 200px-tall flex container so height:100% resolves to a computable pixel value.
-        const wrapper = await mount(
-          <div style={{ height: '200px', display: 'flex' }}>
-            <Box grow>Content</Box>
-          </div>
-        );
-        await expect(wrapper.locator('> *').first()).toHaveCSS('height', '200px');
-      });
-
-      test('should combine grow with padding without conflict', async ({ mount }) => {
-        const component = await mount(
-          <Box grow padding="comfortable">
-            <div>Content</div>
-          </Box>
-        );
-        await expect(component).toHaveClass(/grow/);
-        await expect(component).toHaveClass(/padding-comfortable/);
-      });
-
-      test('should pass a11y checks when grow={true}', async ({ mount, page }) => {
-        await mount(
-          <Box grow>
-            <div>Accessible growing box</div>
-          </Box>
-        );
-        const accessibilityScanResults = await new AxeBuilder({ page })
-          .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-          .analyze();
-        expect(accessibilityScanResults.violations).toEqual([]);
-      });
-    });
-
-    test.describe('Polymorphic Variants (as prop)', () => {
-      test('should render as section element', async ({ mount }) => {
-        const component = await mount(<Box as="section">Section content</Box>);
-        await expect(component).toContainText('Section content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('section');
-      });
-
-      test('should render as article element', async ({ mount }) => {
-        const component = await mount(<Box as="article">Article content</Box>);
-        await expect(component).toContainText('Article content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('article');
-      });
-
-      test('should render as header element', async ({ mount }) => {
-        const component = await mount(<Box as="header">Header content</Box>);
-        await expect(component).toContainText('Header content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('header');
-      });
-
-      test('should render as footer element', async ({ mount }) => {
-        const component = await mount(<Box as="footer">Footer content</Box>);
-        await expect(component).toContainText('Footer content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('footer');
-      });
-
-      test('should render as main element', async ({ mount }) => {
-        const component = await mount(<Box as="main">Main content</Box>);
-        await expect(component).toContainText('Main content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('main');
-      });
-
-      test('should render as nav element', async ({ mount }) => {
-        const component = await mount(<Box as="nav">Nav content</Box>);
-        await expect(component).toContainText('Nav content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('nav');
-      });
-
-      test('should render as aside element', async ({ mount }) => {
-        const component = await mount(<Box as="aside">Aside content</Box>);
-        await expect(component).toContainText('Aside content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('aside');
-      });
-
-      test('should preserve props when polymorphic', async ({ mount }) => {
-        const component = await mount(
-          <Box as="section" padding="spacious" background="surface" borderRadius="medium">
-            Section with props
-          </Box>
-        );
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('section');
-
-        await expect(component).toHaveClass(/padding-spacious/);
-        await expect(component).toHaveClass(/background-surface/);
-        await expect(component).toHaveClass(/borderRadius-medium/);
-      });
-
-      test('should support HTML attributes when polymorphic', async ({ mount }) => {
-        const component = await mount(
-          <Box as="article" id="test-article" data-testid="box-article">
-            Article with attributes
-          </Box>
-        );
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('article');
-
-        await expect(component).toHaveAttribute('id', 'test-article');
-        await expect(component).toHaveAttribute('data-testid', 'box-article');
-      });
-    });
-
-    test.describe('Complex Combinations', () => {
-      test('should handle all props together', async ({ mount }) => {
-        const component = await mount(
-          <Box
-            as="section"
-            padding="comfortable"
-            margin="default"
-            background="surface"
-            borderRadius="medium"
-            borderWidth="thin"
-            borderColor="default"
-            display="flex"
-            className="complex-box"
-          >
-            Complex box
-          </Box>
-        );
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('section');
-
-        await expect(component).toHaveClass(/padding-comfortable/);
-        await expect(component).toHaveClass(/margin-default/);
-        await expect(component).toHaveClass(/background-surface/);
-        await expect(component).toHaveClass(/borderRadius-medium/);
-        await expect(component).toHaveClass(/borderWidth-thin/);
-        await expect(component).toHaveClass(/borderColor-default/);
-        await expect(component).toHaveClass(/display-flex/);
-        await expect(component).toHaveClass(/complex-box/);
-      });
-    });
-  });
-
-  // ============================================
-  // TEST SUITE: User Interactions
-  // ============================================
-
-  test.describe('User Interactions', () => {
-    test('should handle click events', async ({ mount }) => {
-      let clicked = false;
-      const component = await mount(
-        <Box
-          onClick={() => {
-            clicked = true;
-          }}
-          padding="default"
-        >
-          Clickable box
-        </Box>
-      );
-
-      await component.click();
-      expect(clicked).toBe(true);
-    });
-
-    test('should be focusable with tabIndex', async ({ mount }) => {
-      const component = await mount(
-        <Box tabIndex={0} padding="default">
-          Focusable box
-        </Box>
-      );
-
-      await component.focus();
-      await expect(component).toBeFocused();
-    });
-
-    test('should handle keyboard events', async ({ mount }) => {
-      let keyPressed = false;
-      const component = await mount(
-        <Box
-          tabIndex={0}
-          onKeyDown={() => {
-            keyPressed = true;
-          }}
-          padding="default"
-        >
-          Keyboard box
-        </Box>
-      );
-
-      await component.focus();
-      await component.press('Enter');
-      expect(keyPressed).toBe(true);
-    });
-
-    test('should handle mouse events', async ({ mount }) => {
-      let hovered = false;
-      const component = await mount(
-        <Box
-          onMouseEnter={() => {
-            hovered = true;
-          }}
-          padding="default"
-        >
-          Hover box
-        </Box>
-      );
-
-      await component.hover();
-      expect(hovered).toBe(true);
-    });
-  });
-
-  // ============================================
-  // TEST SUITE: Accessibility
-  // ============================================
-
-  test.describe('Accessibility', () => {
-    test('should pass a11y checks', async ({ mount, page }) => {
-      await mount(<Box>Accessible box</Box>);
-      const accessibilityScanResults = await new AxeBuilder({ page })
-        .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-        .analyze();
-      expect(accessibilityScanResults.violations).toEqual([]);
-    });
-
-    test('should use semantic HTML for better accessibility', async ({ mount }) => {
-      const component = await mount(
-        <Box as="main" padding="default">
-          <Box as="article">
-            <Box as="header">Header</Box>
-            <Box>Content</Box>
-            <Box as="footer">Footer</Box>
-          </Box>
-        </Box>
-      );
-
-      await expect(component).toContainText('Header');
-      await expect(component).toContainText('Content');
-      await expect(component).toContainText('Footer');
-    });
-
-    test('should support ARIA attributes', async ({ mount }) => {
-      const component = await mount(
-        <Box role="region" aria-label="Test region" padding="default">
-          ARIA region
-        </Box>
-      );
-
-      await expect(component).toHaveAttribute('role', 'region');
-      await expect(component).toHaveAttribute('aria-label', 'Test region');
-    });
-
-    test('should support tabIndex for keyboard navigation', async ({ mount }) => {
-      const component = await mount(
-        <Box tabIndex={0} padding="default">
-          Focusable box
-        </Box>
-      );
-
-      await component.focus();
-      await expect(component).toBeFocused();
-    });
-
-    test('should combine semantic elements with ARIA attributes', async ({ mount }) => {
-      const component = await mount(
-        <Box as="nav" role="navigation" aria-label="Main navigation" padding="default">
-          <Box as="ul">
-            <Box as="li">Item 1</Box>
-            <Box as="li">Item 2</Box>
-          </Box>
-        </Box>
-      );
-
-      const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('nav');
-
-      await expect(component).toHaveAttribute('role', 'navigation');
-      await expect(component).toHaveAttribute('aria-label', 'Main navigation');
-    });
-
-    test('should have accessible structure', async ({ mount }) => {
-      const component = await mount(
-        <Box as="nav" role="navigation" aria-label="Test navigation">
-          Navigation content
-        </Box>
-      );
-
-      await expect(component).toMatchAriaSnapshot(`
-        - navigation "Test navigation":
-          - text: Navigation content
-      `);
-    });
-  });
-
-  // ============================================
-  // TEST SUITE: Visual Regression
-  // ============================================
 
   test.describe('Visual Regression', () => {
     test('should match snapshot for all variants', async ({ mount }) => {

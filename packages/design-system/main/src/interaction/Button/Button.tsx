@@ -194,6 +194,8 @@ const getDisabledGuard = (component: ElementType, role: AriaRole | undefined) =>
  * provide an accessible name. Loading and disabled states expose native and
  * ARIA state while preventing activation. With reduced motion, transitions and the
  * loading animation stop; the still spinner and `aria-busy` keep loading perceivable.
+ * In forced colors the solid appearance loses its fill and is drawn with an outlined edge,
+ * which the focus ring replaces on keyboard focus.
  *
  * Other elements have no native disabled state, so while disabled or loading they
  * expose `aria-disabled` and ignore pointer, keyboard, and programmatic activation.

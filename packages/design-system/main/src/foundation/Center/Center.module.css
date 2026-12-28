@@ -27,3 +27,12 @@
 .inline {
   display: inline-flex;
 }
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.center[hidden],
+.inline[hidden] {
+  display: none;
+}

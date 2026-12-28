@@ -1,94 +1,68 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { FlexProps } from '@grasdouble/lufa_design-system';
 import { Flex } from '@grasdouble/lufa_design-system';
 
+import type { PropCase } from '../support/styles';
+import { expectAccessibleInEveryMode } from '../support/contrast';
+import { casesFor, expectStyles, GROW, SPACING_OR_NONE } from '../support/styles';
+
+const flexCases = casesFor<FlexProps>();
+
+const CASES: PropCase<FlexProps>[] = [
+  { id: 'default', props: {}, styles: { display: 'flex', flex: '0 1 auto' } },
+  { id: 'inline', props: { inline: true }, styles: { display: 'inline-flex' } },
+  ...flexCases(
+    'direction',
+    { row: 'row', column: 'column', 'row-reverse': 'row-reverse', 'column-reverse': 'column-reverse' },
+    'flex-direction'
+  ),
+  ...flexCases('wrap', { nowrap: 'nowrap', wrap: 'wrap', 'wrap-reverse': 'wrap-reverse' }, 'flex-wrap'),
+  ...flexCases(
+    'justify',
+    {
+      start: 'flex-start',
+      end: 'flex-end',
+      center: 'center',
+      between: 'space-between',
+      around: 'space-around',
+      evenly: 'space-evenly',
+    },
+    'justify-content'
+  ),
+  ...flexCases(
+    'align',
+    { start: 'flex-start', end: 'flex-end', center: 'center', baseline: 'baseline', stretch: 'stretch' },
+    'align-items'
+  ),
+  ...flexCases('gap', SPACING_OR_NONE, 'gap'),
+  { id: 'grow', props: { grow: true }, styles: GROW },
+  {
+    id: 'grow and wrap',
+    props: { grow: true, wrap: 'wrap' },
+    styles: { 'flex-wrap': 'wrap', flex: '0 1 auto' },
+  },
+];
+
 test.describe('Flex', () => {
-  test('should render properly', async ({ mount }) => {
+  test('should apply every prop value', async ({ mount }) => {
     const component = await mount(
-      <Flex>
-        <div>Item 1</div>
-        <div>Item 2</div>
-      </Flex>
+      <div style={{ height: '200px' }}>
+        {CASES.map(({ id, props }) => (
+          <Flex key={id} data-testid={id} {...props} />
+        ))}
+      </div>
     );
-    await expect(component).toBeVisible();
-    await expect(component).toHaveCSS('display', 'flex');
+    await expectStyles(component, CASES);
   });
 
-  test('should apply flex direction', async ({ mount }) => {
-    const component = await mount(
-      <Flex direction="column">
-        <div>Item 1</div>
-        <div>Item 2</div>
-      </Flex>
-    );
-    await expect(component).toHaveCSS('flex-direction', 'column');
-  });
-
-  test('should pass a11y checks', async ({ mount, page }) => {
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
     await mount(
       <Flex>
         <span>Valid text</span>
       </Flex>
     );
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test.describe('Grow Variants', () => {
-    test('should apply grow class when grow={true}', async ({ mount }) => {
-      const component = await mount(<Flex grow>Content</Flex>);
-      await expect(component).toHaveClass(/grow/);
-    });
-
-    test('should not apply grow class when grow={false}', async ({ mount }) => {
-      const component = await mount(<Flex grow={false}>Content</Flex>);
-      await expect(component).not.toHaveClass(/grow/);
-    });
-
-    test('should default to grow={false}', async ({ mount }) => {
-      const component = await mount(<Flex>Content</Flex>);
-      await expect(component).not.toHaveClass(/grow/);
-    });
-
-    test('should apply flex: 1 1 auto when grow={true}', async ({ mount }) => {
-      const component = await mount(<Flex grow>Content</Flex>);
-      await expect(component).toHaveCSS('flex', '1 1 auto');
-    });
-
-    test('should apply height: 100% when grow={true}', async ({ mount }) => {
-      // Mount inside a 200px-tall flex container so height:100% resolves to a computable pixel value.
-      const wrapper = await mount(
-        <div style={{ height: '200px', display: 'flex' }}>
-          <Flex grow>Content</Flex>
-        </div>
-      );
-      await expect(wrapper.locator('> *').first()).toHaveCSS('height', '200px');
-    });
-
-    test('should apply min-height: 0 when grow={true}', async ({ mount }) => {
-      const component = await mount(<Flex grow>Content</Flex>);
-      await expect(component).toHaveCSS('min-height', '0px');
-    });
-
-    test('should apply min-width: 0 when grow={true}', async ({ mount }) => {
-      const component = await mount(<Flex grow>Content</Flex>);
-      await expect(component).toHaveCSS('min-width', '0px');
-    });
-
-    test('should combine grow with direction and gap without conflict', async ({ mount }) => {
-      const component = await mount(
-        <Flex grow direction="column" gap="compact">
-          <div>A</div>
-          <div>B</div>
-        </Flex>
-      );
-      await expect(component).toHaveClass(/grow/);
-      await expect(component).toHaveClass(/direction-column/);
-      await expect(component).toHaveClass(/gap-compact/);
-    });
+    await expectAccessibleInEveryMode(page);
   });
 });
 

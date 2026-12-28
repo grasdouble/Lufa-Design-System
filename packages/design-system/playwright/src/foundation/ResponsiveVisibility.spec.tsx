@@ -16,6 +16,8 @@ import { expect, test } from '@playwright/experimental-ct-react';
 
 import { Box, Center, Flex, Grid, Stack } from '@grasdouble/lufa_design-system';
 
+import { expectStyle, token } from '../support/styles';
+
 test.describe('Responsive Visibility Pattern', () => {
   // ============================================
   // HIDEFROM PROP TESTS
@@ -494,64 +496,24 @@ test.describe('Responsive Visibility Pattern', () => {
   // ============================================
 
   test.describe('integration with other Box props', () => {
-    test('responsive visibility works with padding props', async ({ mount, page }) => {
-      await mount(
-        <Box hideFrom="md" padding="default" data-testid="test-box">
-          Padded content
-        </Box>
-      );
-
-      const testBox = page.getByTestId('test-box');
-
-      // Mobile - should be visible with padding
+    test('responsive visibility keeps the other styles while visible', async ({ mount, page }) => {
       await page.setViewportSize({ width: 640, height: 800 });
-      await expect(testBox).toBeVisible();
-      await expect(testBox).toHaveCSS('padding', /\d+px/);
-
-      // Desktop - should be hidden (padding doesn't matter)
-      await page.setViewportSize({ width: 1024, height: 768 });
-      await expect(testBox).toBeHidden();
-    });
-
-    test('responsive visibility works with background props', async ({ mount, page }) => {
-      await mount(
-        <Box showFrom="md" background="surface" data-testid="test-box">
-          Styled content
-        </Box>
+      const component = await mount(
+        <div>
+          <Box hideFrom="md" padding="default" background="surface">
+            Styled content
+          </Box>
+        </div>
       );
+      const box = component.getByText('Styled content');
+      await expect(box).toBeVisible();
+      await expectStyle(box, {
+        padding: token('semantic-ui-spacing-default'),
+        'background-color': token('semantic-ui-background-surface-default'),
+      });
 
-      const testBox = page.getByTestId('test-box');
-
-      // Mobile - should be hidden
-      await page.setViewportSize({ width: 640, height: 800 });
-      await expect(testBox).toBeHidden();
-
-      // Desktop - should be visible with background
       await page.setViewportSize({ width: 1024, height: 768 });
-      await expect(testBox).toBeVisible();
-      // Background color should be applied
-      const bgColor = await testBox.evaluate((el) => window.getComputedStyle(el).backgroundColor);
-      expect(bgColor).not.toBe('rgba(0, 0, 0, 0)');
-    });
-
-    test('responsive visibility works with custom className', async ({ mount, page }) => {
-      await mount(
-        <Box hideFrom="md" className="custom-class" data-testid="test-box">
-          Custom styled content
-        </Box>
-      );
-
-      const testBox = page.getByTestId('test-box');
-
-      await expect(testBox).toHaveClass(/custom-class/);
-
-      // Mobile - visible
-      await page.setViewportSize({ width: 640, height: 800 });
-      await expect(testBox).toBeVisible();
-
-      // Desktop - hidden
-      await page.setViewportSize({ width: 1024, height: 768 });
-      await expect(testBox).toBeHidden();
+      await expect(box).toBeHidden();
     });
   });
 

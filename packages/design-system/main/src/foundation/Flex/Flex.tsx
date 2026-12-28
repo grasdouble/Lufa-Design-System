@@ -5,6 +5,7 @@ import { Box } from '@foundation/Box/Box';
 import { clsx } from 'clsx';
 
 import type { SemanticSpacing } from '../../utils/component-values';
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Flex.module.css';
 
 export type FlexProps<T extends ElementType = 'div'> = BoxComponentProps<T> & {
@@ -95,6 +96,6 @@ const FlexImpl = <T extends ElementType = 'div'>(
 };
 
 export const Flex = forwardRef(FlexImpl) as (<T extends ElementType = 'div'>(
-  props: FlexProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, FlexProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Flex.displayName = 'Flex';

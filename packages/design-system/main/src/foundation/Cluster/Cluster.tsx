@@ -3,6 +3,7 @@ import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
 import type { SemanticSpacing } from '../../utils/component-values';
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Cluster.module.css';
 
 /**
@@ -181,6 +182,6 @@ const ClusterImpl = <T extends ElementType = 'div'>(
 
 // Forward ref with generic type support and displayName
 export const Cluster = forwardRef(ClusterImpl) as (<T extends ElementType = 'div'>(
-  props: ClusterComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, ClusterComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Cluster.displayName = 'Cluster';

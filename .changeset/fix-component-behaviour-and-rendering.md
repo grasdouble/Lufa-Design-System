@@ -1,7 +1,7 @@
 ---
 "@grasdouble/lufa_design-system": minor
 "@grasdouble/lufa_design-system-playwright": patch
-"@grasdouble/lufa_design-system-tokens": patch
+"@grasdouble/lufa_design-system-tokens": minor
 ---
 
 feat: add `useFormFieldControl`, and fix behaviour and rendering across components
@@ -40,3 +40,42 @@ feat: add `useFormFieldControl`, and fix behaviour and rendering across componen
 - DotNav, Divider, and the Badge dot stay visible in forced colors
 - Accordion: the indicator follows the text direction, and the summary shows the shared focus ring
 - Badge: the tighter padding of `dot` follows the text direction
+- useScrollSpy: after a scroll during the animation, `activeId` follows the section the user reaches; sections mounted late or removed are picked up; with reduced motion the lock lasts 50 ms instead of the full animation time
+- Text: the default `align` follows the writing direction, so the change is visible only in right-to-left text; `align="left"` keeps the old behaviour
+- Button (solid) and Alert: a visible edge in forced colors
+- Every component: the native `hidden` attribute hides it, also when the component or its `display` prop sets a display type
+- Colour helpers: accept three-digit hex; return `NaN` or `false` for colours they cannot read, instead of a false pass; the suggested text colour is the one with the higher contrast
+
+**Contrast and visibility**
+
+Light
+- Secondary text is darker: gray.700 (was gray.600)
+- Tertiary text is darker: gray.600 (was gray.500)
+- Warning colour is darker: yellow.750 (was yellow.700)
+- Link: underlined at rest (was a transparent border), thicker on hover and keyboard focus
+
+Dark
+- Secondary text is lighter: gray.300 (was gray.400)
+- Tertiary text is lighter: gray.400 (was gray.500)
+- Primary and secondary pressed colours are lighter: blue.200 and purple.200 (were blue.600 and purple.500)
+- Error colour is lighter: red.300 (was red.400). Error hover and pressed are lighter: red.200 and red.100 (were red.300 and red.200)
+- Info hover and pressed are lighter: blue.200 and blue.100 (were blue.300 and blue.200)
+- Control borders are lighter: gray.500 default and gray.400 hover (were gray.700 and gray.600). They apply to inputs, neutral outline buttons and DotNav dots
+- Invalid input border is lighter: red.300 (was red.700)
+
+High contrast
+- Accents are light tints instead of saturated colours: primary blue.300 and primary hover blue.200 (were blue), secondary purple.300 (was purple.600), visited links purple.300 (was purple), error red.300 (was red)
+- Labels on filled buttons are black (were white): primary, secondary, success, error, warning and info
+
+New tokens
+- `--lufa-core-color-neutral-border-control-default` and `-hover`
+- `--lufa-semantic-interactive-border-error`, used for invalid input borders
+- `--lufa-semantic-typography-font-weight-normal`, `-medium` and `-semibold`
+- `--lufa-semantic-ui-animation-spin-duration`, used for loading spinners (still 1s)
+- Primitives: `--lufa-primitive-color-yellow-750` and `--lufa-primitive-motion-duration-long`
+
+Custom themes
+- In high contrast, the default on-background labels are black. If a theme sets a dark brand or feedback `default` colour without setting the matching on-background variable, the label is black on a dark fill. Set `--lufa-core-color-brand-primary-on-background`, `--lufa-core-color-brand-secondary-on-background` or `--lufa-core-color-feedback-{success,error,warning,info}-on-background`
+- Themes that override `--lufa-core-color-neutral-border-default` or `-strong` should also set `--lufa-core-color-neutral-border-control-default` and `-hover`. In dark mode the control tokens have their own fixed values, so the neutral override does not reach them
+- `--lufa-semantic-interactive-background-active` follows the neutral pressed surface (`--lufa-core-color-neutral-surface-active`) instead of the primary pressed colour. A theme that sets its own value keeps it
+- Run `theme-validate --a11y` to find both cases

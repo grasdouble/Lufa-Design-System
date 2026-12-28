@@ -76,3 +76,11 @@
 .aspect-ratio[style*='--aspect-ratio-padding'] {
   padding-top: var(--aspect-ratio-padding);
 }
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.aspect-ratio-content[hidden] {
+  display: none;
+}

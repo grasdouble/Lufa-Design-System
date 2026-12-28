@@ -6,20 +6,7 @@ import { Icon } from '../../content/Icon';
 import { Text } from '../../content/Text';
 import styles from './Accordion.module.css';
 
-/**
- * Accordion disclosure built on native `details` and `summary` elements.
- *
- * Accessibility contract: the browser supplies keyboard activation and expanded
- * state semantics, and keyboard focus shows the shared focus ring. Consumers must provide a concise summary and meaningful
- * content; each Accordion is independent, so multiple items may remain open.
- *
- * @example
- * ```tsx
- * <Accordion summary="How does it work?">
- *   The answer is shown when the summary is expanded.
- * </Accordion>
- * ```
- */
+/** Props for the `Accordion` component. */
 export type AccordionProps = Omit<ComponentPropsWithoutRef<'details'>, 'children'> & {
   /** Content displayed inside the native disclosure summary. */
   summary: ReactNode;
@@ -29,6 +16,22 @@ export type AccordionProps = Omit<ComponentPropsWithoutRef<'details'>, 'children
   indicator?: 'plus-minus' | 'chevron';
 };
 
+/**
+ * Accordion disclosure built on native `details` and `summary` elements.
+ *
+ * Accessibility contract: the native elements supply the expanded state and keyboard
+ * activation with Enter and Space, so no ARIA role is added. Keyboard focus shows the
+ * shared focus ring, and the indicator is hidden from assistive technology. Consumers
+ * must provide a concise summary and meaningful content; each Accordion is
+ * independent, so multiple items may remain open.
+ *
+ * @example
+ * ```tsx
+ * <Accordion summary="How does it work?">
+ *   The answer is shown when the summary is expanded.
+ * </Accordion>
+ * ```
+ */
 const AccordionImpl = (
   { summary, children, className, indicator = 'plus-minus', ...props }: AccordionProps,
   ref: ForwardedRef<HTMLDetailsElement>

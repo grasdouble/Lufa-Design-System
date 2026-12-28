@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ElementType } from 'react';
+import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ComponentRef, ElementType, Ref } from 'react';
 
 /**
  * Ref type inferred from a polymorphic component's rendered element.
@@ -19,4 +19,14 @@ export type PolymorphicProps<T extends ElementType, OwnProps = object> = OwnProp
 export type PolymorphicPropsWithRef<T extends ElementType, OwnProps = object> = PolymorphicProps<T, OwnProps> & {
   /** Ref forwarded to the rendered element. */
   ref?: PolymorphicRef<T>;
+};
+
+/**
+ * Adds a typed ref to complete polymorphic props, which already include `as` and the native attributes.
+ *
+ * Unlike `PolymorphicRef`, it rejects a ref on a custom component that does not accept one.
+ */
+export type WithElementRef<T extends ElementType, Props> = Props & {
+  /** Ref forwarded to the rendered element. */
+  ref?: Ref<ComponentRef<T>>;
 };

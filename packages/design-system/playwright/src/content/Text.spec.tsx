@@ -1,680 +1,210 @@
 /**
  * Text Component - Playwright Component Tests
  *
- * Comprehensive behavioral test suite for the Text typography primitive component.
- * Tests cover rendering, all prop variants, user interactions, accessibility,
- * and visual regression in both light and dark modes.
- *
- * Text is a typography primitive component for consistent text styling across
- * the design system. It provides semantic typography scales, colors, weights,
- * alignments, and transformations.
- *
- * Test Categories (following official Playwright CT guidelines):
- * 1. Basic Rendering - Default behavior and core functionality
- * 2. Variants - All prop combinations (variant, color, weight, align, transform, polymorphic)
- * 3. User Interactions - Event handlers and interactive behavior
- * 4. Accessibility - ARIA attributes, semantic HTML, keyboard navigation
- * 5. Visual Regression - Comprehensive snapshots in light and dark modes
- *
- * @see .github/instructions/lufa-design-system-playwright-ct.instructions.md
+ * Every prop value is compared with the styles its token resolves to. The element contract
+ * (tag, ref, HTML attributes, class name) is covered in ElementContract.spec.tsx.
  */
 
 import type { CSSProperties } from 'react';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { TextProps } from '@grasdouble/lufa_design-system';
 import { Text } from '@grasdouble/lufa_design-system';
 
-// ============================================
-// TEST SUITE: Basic Rendering
-// ============================================
+import type { PropCase } from '../support/styles';
+import { expectAccessibleInEveryMode } from '../support/contrast';
+import { casesFor, expectStyles, token } from '../support/styles';
+
+const textCases = casesFor<TextProps>();
+
+const CASES: PropCase<TextProps>[] = [
+  {
+    id: 'default',
+    props: {},
+    styles: {
+      color: token('semantic-ui-text-primary'),
+      'font-size': token('semantic-typography-body-default'),
+      'font-weight': token('core-typography-body-font-weight'),
+      'text-transform': 'none',
+    },
+  },
+  ...textCases(
+    'variant',
+    {
+      h1: token('semantic-typography-heading-h1'),
+      h2: token('semantic-typography-heading-h2'),
+      h3: token('semantic-typography-heading-h3'),
+      h4: token('semantic-typography-heading-h4'),
+      h5: token('semantic-typography-heading-h5'),
+      h6: token('semantic-typography-heading-h6'),
+      'body-large': token('semantic-typography-body-large'),
+      body: token('semantic-typography-body-default'),
+      'body-small': token('semantic-typography-body-small'),
+      caption: token('semantic-typography-caption'),
+      label: token('semantic-typography-label'),
+    },
+    'font-size'
+  ),
+  ...textCases(
+    'color',
+    {
+      primary: token('semantic-ui-text-primary'),
+      secondary: token('semantic-ui-text-secondary'),
+      tertiary: token('semantic-ui-text-tertiary'),
+      success: token('semantic-ui-text-success'),
+      error: token('semantic-ui-text-error'),
+      warning: token('semantic-ui-text-warning'),
+      info: token('semantic-ui-text-info'),
+      inverse: token('semantic-ui-background-on-primary'),
+    },
+    'color'
+  ),
+  ...textCases(
+    'weight',
+    {
+      normal: token('core-typography-body-font-weight'),
+      medium: token('core-typography-medium-font-weight'),
+      semibold: token('core-typography-strong-font-weight'),
+      bold: token('core-typography-heading-font-weight'),
+    },
+    'font-weight'
+  ),
+  ...textCases(
+    'align',
+    { start: 'start', left: 'left', center: 'center', right: 'right', justify: 'justify' },
+    'text-align'
+  ),
+  ...textCases(
+    'transform',
+    { none: 'none', uppercase: 'uppercase', lowercase: 'lowercase', capitalize: 'capitalize' },
+    'text-transform'
+  ),
+];
 
 test.describe('Text Component', () => {
-  test.describe('Basic Rendering', () => {
-    test('should render with default props', async ({ mount }) => {
-      const component = await mount(<Text>Default text content</Text>);
-      await expect(component).toBeVisible();
-      await expect(component).toContainText('Default text content');
-    });
-
-    test('should render as p element by default', async ({ mount }) => {
-      const component = await mount(<Text>Content</Text>);
-      const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('p');
-    });
-
-    test('should render with children', async ({ mount }) => {
-      const component = await mount(
-        <Text>
-          <span>Nested content</span>
-        </Text>
-      );
-      await expect(component).toContainText('Nested content');
-    });
-
-    test('should apply custom className', async ({ mount }) => {
-      const component = await mount(<Text className="custom-text-class">Content</Text>);
-      await expect(component).toHaveClass(/custom-text-class/);
-    });
-
-    test('should apply custom style prop', async ({ mount }) => {
-      const component = await mount(<Text style={{ marginTop: '10px' }}>Content</Text>);
-      await expect(component).toHaveCSS('margin-top', '10px');
-    });
-
-    test('should render nested Text components', async ({ mount }) => {
-      const component = await mount(
-        <Text>
-          Parent text <Text as="span">nested text</Text> more parent text
-        </Text>
-      );
-      await expect(component).toContainText('Parent text nested text more parent text');
-    });
-
-    test('should combine custom className with utility classes', async ({ mount }) => {
-      const component = await mount(
-        <Text variant="h1" color="primary" className="custom-class">
-          Content
-        </Text>
-      );
-      await expect(component).toHaveClass(/variant-h1/);
-      await expect(component).toHaveClass(/color-primary/);
-      await expect(component).toHaveClass(/custom-class/);
-    });
+  test('should apply every prop value', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        {CASES.map(({ id, props }) => (
+          <Text key={id} data-testid={id} {...props} />
+        ))}
+      </div>
+    );
+    await expectStyles(component, CASES);
   });
 
-  // ============================================
-  // TEST SUITE: Variants
-  // ============================================
+  test.describe('Font Family', () => {
+    const families = [
+      ['inherit', 'Verdana, sans-serif'],
+      ['body', 'Arial, sans-serif'],
+      ['heading', 'Georgia, serif'],
+      ['code', 'monospace'],
+    ] as const;
 
-  test.describe('Variants', () => {
-    test.describe('Font Family', () => {
-      const families = [
-        ['inherit', 'Verdana, sans-serif'],
-        ['body', 'Arial, sans-serif'],
-        ['heading', 'Georgia, serif'],
-        ['code', 'monospace'],
-      ] as const;
-
-      for (const [fontFamily, expected] of families) {
-        test(`should resolve fontFamily="${fontFamily}" through the surrounding theme`, async ({ mount }) => {
-          const component = await mount(
-            <div
-              style={
-                {
-                  fontFamily: 'Verdana, sans-serif',
-                  '--lufa-core-typography-body-font-family': 'Arial, sans-serif',
-                  '--lufa-core-typography-heading-font-family': 'Georgia, serif',
-                  '--lufa-core-typography-code-font-family': 'monospace',
-                } as CSSProperties
-              }
-            >
-              <Text as="span" fontFamily={fontFamily}>
-                Theme font
-              </Text>
-            </div>
-          );
-          const text = component.locator('span');
-          await expect(text).toHaveCSS('font-family', expected);
-          await expect(text).not.toHaveAttribute('font-family');
-          await expect(text).not.toHaveAttribute('fontfamily');
-        });
-      }
-
-      test('should use the body token by default instead of the surrounding font', async ({ mount }) => {
+    for (const [fontFamily, expected] of families) {
+      test(`should resolve fontFamily="${fontFamily}" through the surrounding theme`, async ({ mount }) => {
         const component = await mount(
           <div
             style={
               {
                 fontFamily: 'Verdana, sans-serif',
                 '--lufa-core-typography-body-font-family': 'Arial, sans-serif',
-              } as CSSProperties
-            }
-          >
-            <Text>Default body font</Text>
-            <Text as="h2" variant="body">
-              Semantic heading with body appearance
-            </Text>
-          </div>
-        );
-        await expect(component.locator('p')).toHaveCSS('font-family', 'Arial, sans-serif');
-        await expect(component.getByRole('heading', { level: 2 })).toHaveCSS('font-family', 'Arial, sans-serif');
-      });
-
-      test('should use the heading token for heading variants without changing HTML semantics', async ({ mount }) => {
-        const component = await mount(
-          <div style={{ '--lufa-core-typography-heading-font-family': 'Georgia, serif' } as CSSProperties}>
-            <Text as="span" variant="h2">
-              Visual heading
-            </Text>
-            <Text variant="h6">Small visual heading</Text>
-          </div>
-        );
-        await expect(component.locator('span')).toHaveCSS('font-family', 'Georgia, serif');
-        await expect(component.locator('p')).toHaveCSS('font-family', 'Georgia, serif');
-        await expect(component.getByRole('heading')).toHaveCount(0);
-      });
-
-      test('should choose fonts independently of semantic headings and size variants', async ({ mount }) => {
-        const component = await mount(
-          <div
-            style={
-              {
-                '--lufa-core-typography-body-font-family': 'Arial, sans-serif',
                 '--lufa-core-typography-heading-font-family': 'Georgia, serif',
+                '--lufa-core-typography-code-font-family': 'monospace',
               } as CSSProperties
             }
           >
-            <Text as="h2" variant="h6" fontFamily="body">
-              Section heading
+            <Text as="span" fontFamily={fontFamily}>
+              Theme font
             </Text>
-            <Text fontFamily="heading">Estimated address</Text>
           </div>
         );
-        await expect(component.getByRole('heading', { name: 'Section heading', level: 2 })).toHaveCSS(
-          'font-family',
-          'Arial, sans-serif'
-        );
-        await expect(component.locator('p')).toHaveCSS('font-family', 'Georgia, serif');
-        await expect(component.locator('p')).not.toHaveAttribute('role');
-        await component.evaluate((element) =>
-          (element as HTMLElement).style.setProperty('--lufa-core-typography-heading-font-family', 'monospace')
-        );
-        await expect(component.locator('p')).toHaveCSS('font-family', 'monospace');
+        const text = component.locator('span');
+        await expect(text).toHaveCSS('font-family', expected);
+        await expect(text).not.toHaveAttribute('font-family');
+        await expect(text).not.toHaveAttribute('fontfamily');
       });
-    });
+    }
 
-    test.describe('Variant Prop', () => {
-      const variantValues = [
-        'h1',
-        'h2',
-        'h3',
-        'h4',
-        'h5',
-        'h6',
-        'body-large',
-        'body',
-        'body-small',
-        'caption',
-        'label',
-      ] as const;
-
-      variantValues.forEach((value) => {
-        test(`should apply variant="${value}" class`, async ({ mount }) => {
-          const component = await mount(<Text variant={value}>Content</Text>);
-          await expect(component).toContainText('Content');
-          await expect(component).toHaveClass(new RegExp(`variant-${value}`));
-        });
-      });
-
-      test('should default to variant="body"', async ({ mount }) => {
-        const component = await mount(<Text>Content</Text>);
-        await expect(component).toHaveClass(/variant-body/);
-      });
-    });
-
-    test.describe('Color Variants', () => {
-      const colorValues = [
-        'primary',
-        'secondary',
-        'tertiary',
-        'success',
-        'error',
-        'warning',
-        'info',
-        'inverse',
-      ] as const;
-
-      colorValues.forEach((value) => {
-        test(`should apply color="${value}" class`, async ({ mount }) => {
-          const component = await mount(<Text color={value}>Content</Text>);
-          await expect(component).toContainText('Content');
-          await expect(component).toHaveClass(new RegExp(`color-${value}`));
-        });
-      });
-
-      test('should default to color="primary"', async ({ mount }) => {
-        const component = await mount(<Text>Content</Text>);
-        await expect(component).toHaveClass(/color-primary/);
-      });
-    });
-
-    test.describe('Weight Variants', () => {
-      const weightValues = ['normal', 'medium', 'semibold', 'bold'] as const;
-
-      weightValues.forEach((value) => {
-        test(`should apply weight="${value}" class`, async ({ mount }) => {
-          const component = await mount(<Text weight={value}>Content</Text>);
-          await expect(component).toContainText('Content');
-          await expect(component).toHaveClass(new RegExp(`weight-${value}`));
-        });
-      });
-
-      test('should default to weight="normal"', async ({ mount }) => {
-        const component = await mount(<Text>Content</Text>);
-        await expect(component).toHaveClass(/weight-normal/);
-      });
-    });
-
-    test.describe('Align Variants', () => {
-      const alignValues = ['left', 'center', 'right', 'justify'] as const;
-
-      alignValues.forEach((value) => {
-        test(`should apply align="${value}" class`, async ({ mount }) => {
-          const component = await mount(<Text align={value}>Content</Text>);
-          await expect(component).toContainText('Content');
-          await expect(component).toHaveClass(new RegExp(`align-${value}`));
-        });
-      });
-
-      test('should default to align="left"', async ({ mount }) => {
-        const component = await mount(<Text>Content</Text>);
-        await expect(component).toHaveClass(/align-left/);
-      });
-    });
-
-    test.describe('Transform Variants', () => {
-      const transformValues = ['none', 'uppercase', 'lowercase', 'capitalize'] as const;
-
-      transformValues.forEach((value) => {
-        test(`should apply transform="${value}" class`, async ({ mount }) => {
-          const component = await mount(<Text transform={value}>Content</Text>);
-          await expect(component).toContainText('Content');
-          await expect(component).toHaveClass(new RegExp(`transform-${value}`));
-        });
-      });
-
-      test('should default to transform="none"', async ({ mount }) => {
-        const component = await mount(<Text>Content</Text>);
-        await expect(component).toHaveClass(/transform-none/);
-      });
-    });
-
-    test.describe('Polymorphic Variants (as prop)', () => {
-      test('should render as span element', async ({ mount }) => {
-        const component = await mount(<Text as="span">Span content</Text>);
-        await expect(component).toContainText('Span content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('span');
-      });
-
-      test('should render as div element', async ({ mount }) => {
-        const component = await mount(<Text as="div">Div content</Text>);
-        await expect(component).toContainText('Div content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('div');
-      });
-
-      test('should render as h1 element', async ({ mount }) => {
-        const component = await mount(<Text as="h1">H1 content</Text>);
-        await expect(component).toContainText('H1 content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('h1');
-      });
-
-      test('should render as h2 element', async ({ mount }) => {
-        const component = await mount(<Text as="h2">H2 content</Text>);
-        await expect(component).toContainText('H2 content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('h2');
-      });
-
-      test('should render as h3 element', async ({ mount }) => {
-        const component = await mount(<Text as="h3">H3 content</Text>);
-        await expect(component).toContainText('H3 content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('h3');
-      });
-
-      test('should render as h4 element', async ({ mount }) => {
-        const component = await mount(<Text as="h4">H4 content</Text>);
-        await expect(component).toContainText('H4 content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('h4');
-      });
-
-      test('should render as h5 element', async ({ mount }) => {
-        const component = await mount(<Text as="h5">H5 content</Text>);
-        await expect(component).toContainText('H5 content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('h5');
-      });
-
-      test('should render as h6 element', async ({ mount }) => {
-        const component = await mount(<Text as="h6">H6 content</Text>);
-        await expect(component).toContainText('H6 content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('h6');
-      });
-
-      test('should render as label element', async ({ mount }) => {
-        const component = await mount(<Text as="label">Label content</Text>);
-        await expect(component).toContainText('Label content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('label');
-      });
-
-      test('should render as legend element', async ({ mount }) => {
-        const component = await mount(<Text as="legend">Legend content</Text>);
-        await expect(component).toContainText('Legend content');
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('legend');
-      });
-
-      test('should preserve props when polymorphic', async ({ mount }) => {
-        const component = await mount(
-          <Text as="h1" variant="h1" color="primary" weight="bold" align="center">
-            Heading with props
-          </Text>
-        );
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('h1');
-
-        await expect(component).toHaveClass(/variant-h1/);
-        await expect(component).toHaveClass(/color-primary/);
-        await expect(component).toHaveClass(/weight-bold/);
-        await expect(component).toHaveClass(/align-center/);
-      });
-
-      test('should support HTML attributes when polymorphic', async ({ mount }) => {
-        const component = await mount(
-          <Text as="label" id="test-label" data-testid="text-label" htmlFor="input-field">
-            Label with attributes
-          </Text>
-        );
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('label');
-
-        await expect(component).toHaveAttribute('id', 'test-label');
-        await expect(component).toHaveAttribute('data-testid', 'text-label');
-        await expect(component).toHaveAttribute('for', 'input-field');
-      });
-    });
-
-    test.describe('Combined Variants', () => {
-      test('should combine variant and color', async ({ mount }) => {
-        const component = await mount(
-          <Text variant="h1" color="success">
-            Heading
-          </Text>
-        );
-        await expect(component).toHaveClass(/variant-h1/);
-        await expect(component).toHaveClass(/color-success/);
-      });
-
-      test('should combine variant, color, and weight', async ({ mount }) => {
-        const component = await mount(
-          <Text variant="h2" color="primary" weight="bold">
-            Bold Heading
-          </Text>
-        );
-        await expect(component).toHaveClass(/variant-h2/);
-        await expect(component).toHaveClass(/color-primary/);
-        await expect(component).toHaveClass(/weight-bold/);
-      });
-
-      test('should combine variant, color, weight, and align', async ({ mount }) => {
-        const component = await mount(
-          <Text variant="body" color="secondary" weight="medium" align="center">
-            Centered text
-          </Text>
-        );
-        await expect(component).toHaveClass(/variant-body/);
-        await expect(component).toHaveClass(/color-secondary/);
-        await expect(component).toHaveClass(/weight-medium/);
-        await expect(component).toHaveClass(/align-center/);
-      });
-
-      test('should combine all typography props', async ({ mount }) => {
-        const component = await mount(
-          <Text variant="label" color="info" weight="semibold" align="right" transform="uppercase">
-            Label Text
-          </Text>
-        );
-        await expect(component).toHaveClass(/variant-label/);
-        await expect(component).toHaveClass(/color-info/);
-        await expect(component).toHaveClass(/weight-semibold/);
-        await expect(component).toHaveClass(/align-right/);
-        await expect(component).toHaveClass(/transform-uppercase/);
-      });
-
-      test('should handle all props together including polymorphic', async ({ mount }) => {
-        const component = await mount(
-          <Text
-            as="h1"
-            variant="h1"
-            color="primary"
-            weight="bold"
-            align="center"
-            transform="capitalize"
-            className="complex-text"
-          >
-            Complex text
-          </Text>
-        );
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('h1');
-
-        await expect(component).toHaveClass(/variant-h1/);
-        await expect(component).toHaveClass(/color-primary/);
-        await expect(component).toHaveClass(/weight-bold/);
-        await expect(component).toHaveClass(/align-center/);
-        await expect(component).toHaveClass(/transform-capitalize/);
-        await expect(component).toHaveClass(/complex-text/);
-      });
-
-      // Test different variants with different colors
-      ['h1', 'h2', 'body', 'caption'].forEach((variant) => {
-        ['primary', 'secondary', 'success', 'error'].forEach((color) => {
-          test(`should combine variant="${variant}" with color="${color}"`, async ({ mount }) => {
-            const component = await mount(
-              <Text variant={variant as any} color={color as any}>
-                Text
-              </Text>
-            );
-            await expect(component).toHaveClass(new RegExp(`variant-${variant}`));
-            await expect(component).toHaveClass(new RegExp(`color-${color}`));
-          });
-        });
-      });
-
-      // Test different weights with different variants
-      ['normal', 'medium', 'semibold', 'bold'].forEach((weight) => {
-        ['h1', 'body', 'caption'].forEach((variant) => {
-          test(`should combine weight="${weight}" with variant="${variant}"`, async ({ mount }) => {
-            const component = await mount(
-              <Text weight={weight as any} variant={variant as any}>
-                Text
-              </Text>
-            );
-            await expect(component).toHaveClass(new RegExp(`weight-${weight}`));
-            await expect(component).toHaveClass(new RegExp(`variant-${variant}`));
-          });
-        });
-      });
-
-      // Test different alignments with different variants
-      ['left', 'center', 'right', 'justify'].forEach((align) => {
-        test(`should combine align="${align}" with variant="body"`, async ({ mount }) => {
-          const component = await mount(
-            <Text align={align as any} variant="body">
-              Aligned text
-            </Text>
-          );
-          await expect(component).toHaveClass(/variant-body/);
-          await expect(component).toHaveClass(new RegExp(`align-${align}`));
-        });
-      });
-
-      // Test different transforms with different variants
-      ['none', 'uppercase', 'lowercase', 'capitalize'].forEach((transform) => {
-        test(`should combine transform="${transform}" with variant="label"`, async ({ mount }) => {
-          const component = await mount(
-            <Text transform={transform as any} variant="label">
-              Transformed text
-            </Text>
-          );
-          await expect(component).toHaveClass(/variant-label/);
-          await expect(component).toHaveClass(new RegExp(`transform-${transform}`));
-        });
-      });
-    });
-  });
-
-  // ============================================
-  // TEST SUITE: User Interactions
-  // ============================================
-
-  test.describe('User Interactions', () => {
-    test('should handle click events', async ({ mount }) => {
-      let clicked = false;
+    test('should use the body token by default instead of the surrounding font', async ({ mount }) => {
       const component = await mount(
-        <Text
-          onClick={() => {
-            clicked = true;
-          }}
+        <div
+          style={
+            {
+              fontFamily: 'Verdana, sans-serif',
+              '--lufa-core-typography-body-font-family': 'Arial, sans-serif',
+            } as CSSProperties
+          }
         >
-          Clickable text
-        </Text>
-      );
-
-      await component.click();
-      expect(clicked).toBe(true);
-    });
-
-    test('should be focusable with tabIndex', async ({ mount }) => {
-      const component = await mount(<Text tabIndex={0}>Focusable text</Text>);
-
-      await component.focus();
-      await expect(component).toBeFocused();
-    });
-
-    test('should handle keyboard events', async ({ mount }) => {
-      let keyPressed = false;
-      const component = await mount(
-        <Text
-          tabIndex={0}
-          onKeyDown={() => {
-            keyPressed = true;
-          }}
-        >
-          Keyboard text
-        </Text>
-      );
-
-      await component.focus();
-      await component.press('Enter');
-      expect(keyPressed).toBe(true);
-    });
-
-    test('should handle mouse events', async ({ mount }) => {
-      let hovered = false;
-      const component = await mount(
-        <Text
-          onMouseEnter={() => {
-            hovered = true;
-          }}
-        >
-          Hover text
-        </Text>
-      );
-
-      await component.hover();
-      expect(hovered).toBe(true);
-    });
-  });
-
-  // ============================================
-  // TEST SUITE: Accessibility
-  // ============================================
-
-  test.describe('Accessibility', () => {
-    test('should pass a11y checks', async ({ mount, page }) => {
-      await mount(<Text>Accessible text</Text>);
-      const accessibilityScanResults = await new AxeBuilder({ page })
-        .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-        .analyze();
-      expect(accessibilityScanResults.violations).toEqual([]);
-    });
-
-    test('should use semantic heading elements for better accessibility', async ({ mount }) => {
-      const component = await mount(
-        <div>
-          <Text as="h1">Main Title</Text>
-          <Text as="h2">Section Title</Text>
-          <Text as="h3">Subsection Title</Text>
-        </div>
-      );
-
-      await expect(component).toContainText('Main Title');
-      await expect(component).toContainText('Section Title');
-      await expect(component).toContainText('Subsection Title');
-    });
-
-    test('should support ARIA attributes', async ({ mount }) => {
-      const component = await mount(
-        <Text role="heading" aria-level={2} aria-label="Test heading">
-          Heading with ARIA
-        </Text>
-      );
-
-      await expect(component).toHaveAttribute('role', 'heading');
-      await expect(component).toHaveAttribute('aria-level', '2');
-      await expect(component).toHaveAttribute('aria-label', 'Test heading');
-    });
-
-    test('should support tabIndex for keyboard navigation', async ({ mount }) => {
-      const component = await mount(<Text tabIndex={0}>Focusable text</Text>);
-
-      await component.focus();
-      await expect(component).toBeFocused();
-    });
-
-    test('should combine semantic elements with ARIA attributes', async ({ mount }) => {
-      const component = await mount(
-        <Text as="label" htmlFor="input-field" aria-describedby="help-text">
-          Form Label
-        </Text>
-      );
-
-      const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('label');
-
-      await expect(component).toHaveAttribute('for', 'input-field');
-      await expect(component).toHaveAttribute('aria-describedby', 'help-text');
-    });
-
-    test('should have accessible structure for headings', async ({ mount }) => {
-      const component = await mount(
-        <div>
-          <Text as="h1" role="heading" aria-level={1}>
-            Page Title
+          <Text>Default body font</Text>
+          <Text as="h2" variant="body">
+            Semantic heading with body appearance
           </Text>
         </div>
       );
+      await expect(component.locator('p')).toHaveCSS('font-family', 'Arial, sans-serif');
+      await expect(component.getByRole('heading', { level: 2 })).toHaveCSS('font-family', 'Arial, sans-serif');
+    });
 
-      await expect(component).toMatchAriaSnapshot(`
-        - heading "Page Title" [level=1]
-      `);
+    test('should use the heading token for heading variants without changing HTML semantics', async ({ mount }) => {
+      const component = await mount(
+        <div style={{ '--lufa-core-typography-heading-font-family': 'Georgia, serif' } as CSSProperties}>
+          <Text as="span" variant="h2">
+            Visual heading
+          </Text>
+          <Text variant="h6">Small visual heading</Text>
+        </div>
+      );
+      await expect(component.locator('span')).toHaveCSS('font-family', 'Georgia, serif');
+      await expect(component.locator('p')).toHaveCSS('font-family', 'Georgia, serif');
+      await expect(component.getByRole('heading')).toHaveCount(0);
+    });
+
+    test('should choose fonts independently of semantic headings and size variants', async ({ mount }) => {
+      const component = await mount(
+        <div
+          style={
+            {
+              '--lufa-core-typography-body-font-family': 'Arial, sans-serif',
+              '--lufa-core-typography-heading-font-family': 'Georgia, serif',
+            } as CSSProperties
+          }
+        >
+          <Text as="h2" variant="h6" fontFamily="body">
+            Section heading
+          </Text>
+          <Text fontFamily="heading">Estimated address</Text>
+        </div>
+      );
+      await expect(component.getByRole('heading', { name: 'Section heading', level: 2 })).toHaveCSS(
+        'font-family',
+        'Arial, sans-serif'
+      );
+      await expect(component.locator('p')).toHaveCSS('font-family', 'Georgia, serif');
+      await expect(component.locator('p')).not.toHaveAttribute('role');
+      await component.evaluate((element) =>
+        (element as HTMLElement).style.setProperty('--lufa-core-typography-heading-font-family', 'monospace')
+      );
+      await expect(component.locator('p')).toHaveCSS('font-family', 'monospace');
     });
   });
 
-  // ============================================
-  // TEST SUITE: Visual Regression
-  // ============================================
+  test('should pass axe in every mode of the default theme with every color', async ({ mount, page }) => {
+    const colors = ['primary', 'secondary', 'tertiary', 'success', 'error', 'warning', 'info'] as const;
+    await mount(
+      <div>
+        {colors.map((color) => (
+          <Text key={color} color={color}>
+            {color} text
+          </Text>
+        ))}
+        <div style={{ backgroundColor: 'var(--lufa-semantic-interactive-action-primary-default)' }}>
+          <Text color="inverse">inverse text</Text>
+        </div>
+      </div>
+    );
+    await expectAccessibleInEveryMode(page);
+  });
 
   test.describe('Visual Regression', () => {
     test('should match snapshot for all variants', async ({ mount }) => {
