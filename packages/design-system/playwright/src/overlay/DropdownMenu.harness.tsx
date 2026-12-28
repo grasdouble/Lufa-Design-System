@@ -3,8 +3,7 @@
  * Defined here (not in the spec file) so Playwright CT can bundle them.
  */
 
-import type { ComponentPropsWithoutRef } from 'react';
-import { forwardRef, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { DropdownMenuProps } from '@grasdouble/lufa_design-system';
 import {
@@ -17,6 +16,7 @@ import {
 } from '@grasdouble/lufa_design-system';
 
 import { MaybeStrict } from '../support/overlay.harness';
+import { RouterLink } from '../support/RouterLink';
 import { useLog } from '../support/useLog';
 
 /** A menu of commands, between two buttons. `onSelect` reports what has the focus at that time. */
@@ -91,24 +91,6 @@ export function MenuToModalHarness() {
     </div>
   );
 }
-
-/** Mimics a client-side router link: navigates itself, except for a modified click. */
-const RouterLink = forwardRef<HTMLAnchorElement, ComponentPropsWithoutRef<'a'> & { to: string }>(
-  ({ to, onClick, ...props }, ref) => (
-    <a
-      ref={ref}
-      {...props}
-      href={to}
-      onClick={(event) => {
-        onClick?.(event);
-        if (event.defaultPrevented || event.metaKey || event.ctrlKey) return;
-        event.preventDefault();
-        window.location.hash = `routed-${to.slice(1)}`;
-      }}
-    />
-  )
-);
-RouterLink.displayName = 'RouterLink';
 
 export function LinkMenuHarness() {
   const log = useLog();

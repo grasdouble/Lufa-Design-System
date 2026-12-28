@@ -42,6 +42,7 @@ const CONTENT_DIR = path.join(__dirname, '../src/content');
 const FEEDBACK_DIR = path.join(__dirname, '../src/feedback');
 const INTERACTION_DIR = path.join(__dirname, '../src/interaction');
 const OVERLAY_DIR = path.join(__dirname, '../src/overlay');
+const NAVIGATION_DIR = path.join(__dirname, '../src/navigation');
 
 const COMPONENT_CONFIGS = {
   // Foundation components
@@ -62,6 +63,7 @@ const COMPONENT_CONFIGS = {
   Icon: path.join(CONTENT_DIR, 'Icon/icon.utilities.config.cjs'),
   Badge: path.join(CONTENT_DIR, 'Badge/badge.utilities.config.cjs'),
   Link: path.join(CONTENT_DIR, 'Link/link.utilities.config.cjs'),
+  Table: path.join(CONTENT_DIR, 'Table/table.utilities.config.cjs'),
 
   // Feedback components
   Spinner: path.join(FEEDBACK_DIR, 'Spinner/spinner.utilities.config.cjs'),
@@ -82,6 +84,11 @@ const COMPONENT_CONFIGS = {
   Tooltip: path.join(OVERLAY_DIR, 'Tooltip/tooltip.utilities.config.cjs'),
   Popover: path.join(OVERLAY_DIR, 'Popover/popover.utilities.config.cjs'),
   DropdownMenu: path.join(OVERLAY_DIR, 'DropdownMenu/dropdown-menu.utilities.config.cjs'),
+
+  // Navigation components
+  Breadcrumb: path.join(NAVIGATION_DIR, 'Breadcrumb/breadcrumb.utilities.config.cjs'),
+  Pagination: path.join(NAVIGATION_DIR, 'Pagination/pagination.utilities.config.cjs'),
+  Tabs: path.join(NAVIGATION_DIR, 'Tabs/tabs.utilities.config.cjs'),
 };
 
 // ==========================================

@@ -51,7 +51,8 @@ export async function expectAccessibleInEveryMode(page: Page): Promise<void> {
   }
 }
 
-type PaintedProperty = 'color' | 'background-color' | 'border-top-color' | 'outline-color' | 'box-shadow';
+type PaintedProperty =
+  'color' | 'background-color' | 'border-top-color' | 'border-bottom-color' | 'outline-color' | 'box-shadow';
 
 /**
  * Contrast of a computed colour against what is painted behind the element (`own`)

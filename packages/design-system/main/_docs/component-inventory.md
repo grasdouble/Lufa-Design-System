@@ -354,6 +354,21 @@ Documentation: `docusaurus/docs/interaction/{Textarea,Select,Checkbox,Switch,Rad
 
 **Docs**: `docusaurus/docs/interaction/IconButton.mdx`
 
+### 11. Navigation, Table - Breadcrumb, Pagination, Tabs, Table
+
+**Files**: `navigation/Breadcrumb/Breadcrumb.tsx`, `navigation/Pagination/Pagination.tsx`, `navigation/Tabs/Tabs.tsx`, `content/Table/Table.tsx`, `content/Table/TableSortHeader.tsx`
+**Type**: Navigation and content components
+**Purpose**: Path to the current page, pages of a list, views of one page, and tables with sortable headers
+
+**Features**:
+
+- Breadcrumb: `nav` landmark of `BreadcrumbItem`; `current` sets `aria-current="page"`; `as` takes a router link
+- Pagination: pages are buttons with `onPageChange`, or links with `getLinkProps` and `linkAs`; `getPageLabel` must contain the visible text; focus kept on a step that becomes unavailable when the router ref is passed
+- Tabs: `Tabs`, `TabList`, `Tab`, `TabPanel`; `activation` `automatic` or `manual`; panels stay mounted; throws outside Tabs
+- Table: required `caption`, `hideCaption`; the scrolling region is a tab stop only while the table overflows; `TableSortHeader` with `sort` and `onSortChange`; the consumer sorts the rows
+
+**Docs**: `docusaurus/docs/navigation/Breadcrumb.mdx`, `docusaurus/docs/navigation/Pagination.mdx`, `docusaurus/docs/navigation/Tabs.mdx`, `docusaurus/docs/content/Table.mdx`
+
 ## Component Organization
 
 ### Directory Structure

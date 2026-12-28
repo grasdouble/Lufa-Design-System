@@ -1,8 +1,15 @@
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/experimental-ct-react';
 
-/** Components whose behaviour depends on the browser: native dialog, popover, anchor positioning. */
-const OVERLAY_SPECS = ['**/src/overlay/**/*.spec.tsx', '**/src/feedback/Toast.spec.tsx'];
+/** Components whose behaviour depends on the browser: native dialog, popover, anchor positioning, focus, `:dir()`. */
+const CROSS_BROWSER_SPECS = [
+  '**/src/overlay/**/*.spec.tsx',
+  '**/src/feedback/Toast.spec.tsx',
+  '**/src/navigation/Breadcrumb.spec.tsx',
+  '**/src/navigation/Pagination.spec.tsx',
+  '**/src/navigation/Tabs.spec.tsx',
+  '**/src/content/Table.spec.tsx',
+];
 
 /**
  * The Firefox build of Playwright 1.62 hangs at launch on macOS 27, so a local run leaves Firefox out.
@@ -75,13 +82,13 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
       grep: /Visual Regression/,
     },
-    // The other browsers only run the overlay specs, without screenshots. They start more slowly.
+    // The other browsers only run these specs, without screenshots. They start more slowly.
     ...(RUNS_FIREFOX
       ? [
           {
             name: 'firefox',
             use: { ...devices['Desktop Firefox'] },
-            testMatch: OVERLAY_SPECS,
+            testMatch: CROSS_BROWSER_SPECS,
             grepInvert: /Visual Regression/,
             timeout: 30 * 1000,
           },
@@ -90,7 +97,7 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
-      testMatch: OVERLAY_SPECS,
+      testMatch: CROSS_BROWSER_SPECS,
       grepInvert: /Visual Regression/,
       timeout: 30 * 1000,
     },

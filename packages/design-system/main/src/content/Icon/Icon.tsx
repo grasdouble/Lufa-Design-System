@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronsUpDown,
   ChevronUp,
   Download,
   Edit,
@@ -101,6 +102,7 @@ const ICON_MAP = {
   'chevron-up': ChevronUp,
   'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
+  'chevrons-up-down': ChevronsUpDown,
 
   // Arrows
   'arrow-left': ArrowLeft,

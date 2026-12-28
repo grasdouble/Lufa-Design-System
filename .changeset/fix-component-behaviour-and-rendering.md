@@ -4,7 +4,7 @@
 '@grasdouble/lufa_design-system-tokens': minor
 ---
 
-feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `Radio`), overlays (`Modal`, `Tooltip`, `Popover`, `DropdownMenu`), feedback (`Spinner`, `Toaster`), `IconButton` and `useFormFieldControl`, and fix behaviour and rendering across components
+feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `Radio`), overlays (`Modal`, `Tooltip`, `Popover`, `DropdownMenu`), feedback (`Spinner`, `Toaster`), navigation (`Breadcrumb`, `Pagination`, `Tabs`), content (`Table`), `IconButton` and `useFormFieldControl`, and fix behaviour and rendering across components
 
 **Added**
 
@@ -23,6 +23,11 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - `Popover`: non-modal content opened by a `trigger`, with a required `aria-label` or `aria-labelledby`, `placement`, `align`, and controlled or uncontrolled opening
 - `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuGroup`, and `DropdownMenuSeparator`: a menu of actions named by its trigger, with keyboard navigation, `tone="danger"`, `disabled`, `onSelect`, and `as="a"` links
 - `IconButton`: a `tooltip` prop shows the `label` as visible text, off by default
+- `Breadcrumb` and `BreadcrumbItem`: the path to the current page, as links, with `as` for a router link. An item with `current` is a text, unless it has an `href` or an `as`
+- `Pagination`: controlled with `page` and `pageCount`. The pages are buttons with `onPageChange`, or links with `getLinkProps` and `linkAs`. Every label can be translated
+- `Tabs`, `TabList`, `Tab`, and `TabPanel`: panels shown one at a time, controlled or uncontrolled, with an `automatic` or `manual` `activation`. The hidden panels stay mounted and keep their state
+- `Table` and `TableSortHeader`: a native table with a required `caption`. The parent writes the rows and sorts them. A table wider than its place scrolls, also with the keyboard
+- `Icon`: the `chevrons-up-down` name
 
 **Visual changes to check**
 
@@ -44,6 +49,7 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - Responsive visibility uses media query range syntax, which requires Chrome 104, Firefox 63, or Safari 16.4
 - `Modal` uses the native `dialog` element. `Toaster` uses the Popover API, from Safari 17, and a fixed position before that. Both work from Safari 16.4
 - `Tooltip`, `Popover` and `DropdownMenu` use the Popover API, from Safari 17. Below it, a transformed or clipping parent can move or cut them; they work from Safari 16.4
+- The chevrons of `Breadcrumb` and `Pagination` follow the text direction with `:dir()`, from Chrome 120, Firefox 49, and Safari 16.4. Below, they are not mirrored in right-to-left text
 
 **Fixed**
 

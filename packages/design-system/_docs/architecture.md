@@ -9,20 +9,19 @@
 
 ## Executive Summary
 
-The Lufa Design System is a **token-based React component library** implementing a **4-level semantic token architecture** (453 tokens) with comprehensive WCAG 2.1 AA compliance, runtime theme switching, and 9 complete themes. The system follows strict architectural principles documented in 11 Architecture Decision Records (ADRs), with the foundational principle being **Immutable Foundations** - where Level 1 tokens are constants that never change with themes or modes.
+The Lufa Design System is a **token-based React component library** implementing a **4-level semantic token architecture** (745 tokens) with comprehensive WCAG 2.1 AA compliance, runtime theme switching, and 11 themes (default plus 10 bundled). The system follows strict architectural principles documented in 14 Architecture Decision Records (ADRs), with the foundational principle being **Immutable Foundations** - where Level 1 tokens are constants that never change with themes or modes.
 
 ### Key Metrics
 
-| Metric                 | Value             | Status      |
-| ---------------------- | ----------------- | ----------- |
-| **Design Tokens**      | 453 (4 levels)    | ✅ Complete |
-| **React Interactions** | 7                 | ✅ Complete |
-| **Themes**             | 9 (light + dark)  | ✅ Complete |
-| **Test Coverage**      | 599 tests (99.8%) | ✅ Complete |
-| **Accessibility**      | 100/100 (WCAG AA) | ✅ Complete |
-| **Performance**        | 8ms CSS cascade   | ✅ < 16ms   |
-| **Bundle Size**        | 43KB (gzipped)    | ✅ < 50KB   |
-| **ADRs Implemented**   | 11/11             | ✅ Complete |
+| Metric               | Value                        | Status      |
+| -------------------- | ---------------------------- | ----------- |
+| **Design Tokens**    | 745 (4 levels)               | ✅ Complete |
+| **React Components** | 49 exported (40 top-level)   | ✅ Complete |
+| **Themes**           | 11 (default plus 10 bundled) | ✅ Complete |
+| **Test Coverage**    | 2506 Playwright tests listed | ✅ Complete |
+| **Accessibility**    | WCAG 2.1 AA target           | ✅ Complete |
+| **Bundle Size**      | 45.78 KB (minified, gzipped) | ✅ < 50KB   |
+| **ADRs Implemented** | 11/11                        | ✅ Complete |
 
 ---
 
@@ -256,7 +255,7 @@ function Button({ variant, icon, children, ...props }) {
 **Testing:**
 
 - Playwright accessibility tests (every component)
-- CLI validation (57 color pair checks)
+- CLI validation (WCAG contrast checks per mode)
 - Keyboard navigation tests
 
 ---
@@ -270,17 +269,17 @@ function Button({ variant, icon, children, ...props }) {
 The token system implements a **strict 4-level hierarchy**:
 
 ```
-Level 4: Interaction Tokens (181 tokens)
+Level 4: Interaction Tokens (275 tokens)
    ↓ References via {semantic.*}
-Level 3: Semantic Tokens (103 tokens)
+Level 3: Semantic Tokens (175 tokens)
    ↓ References via {core.*}
-Level 2: Core Tokens (58 tokens)
+Level 2: Core Tokens (111 tokens)
    ↓ References via {primitive.*}
-Level 1: Foundation Tokens (111 tokens)
+Level 1: Foundation Tokens (184 tokens)
    = Raw values (16px, #3B82F6, etc.)
 ```
 
-**Total:** 453 tokens
+**Total:** 745 tokens
 
 **Rules:**
 
@@ -290,7 +289,7 @@ Level 1: Foundation Tokens (111 tokens)
 
 ---
 
-### 2.2 Level 1: Foundation Tokens (111 tokens)
+### 2.2 Level 1: Foundation Tokens (184 tokens)
 
 **Purpose:** Immutable constants representing raw design values.
 
@@ -338,7 +337,7 @@ Level 1: Foundation Tokens (111 tokens)
 
 ---
 
-### 2.3 Level 2: Core Tokens (58 tokens)
+### 2.3 Level 2: Core Tokens (111 tokens)
 
 **Purpose:** Foundation semantic tokens referencing primitives.
 
@@ -361,7 +360,7 @@ Level 1: Foundation Tokens (111 tokens)
 
 **Multi-Mode Support:**
 
-- **31 tokens** have mode-specific values
+- Some tokens have mode-specific values
 - Modes: `light`, `dark`, `high-contrast`
 
 **Example:**
@@ -391,7 +390,7 @@ Level 1: Foundation Tokens (111 tokens)
 
 ---
 
-### 2.4 Level 3: Semantic Tokens (103 tokens)
+### 2.4 Level 3: Semantic Tokens (175 tokens)
 
 **Purpose:** UI-context tokens for component styling.
 
@@ -437,7 +436,7 @@ Level 1: Foundation Tokens (111 tokens)
 
 ---
 
-### 2.5 Level 4: Interaction Tokens (181 tokens)
+### 2.5 Level 4: Interaction Tokens (275 tokens)
 
 **Purpose:** Interaction-specific token overrides.
 
@@ -558,13 +557,13 @@ Level 1: Foundation Tokens (111 tokens)
 2. **Dark Mode**
    - Inverted colors for low-light environments
    - System preference: `prefers-color-scheme: dark`
-   - 31 tokens with dark-specific values
+   - Tokens with dark-specific values
 
 3. **High-Contrast Mode** ([ADR-003](./adrs/ADR-003-IMPLEMENTED-high-contrast-token-strategy.md))
    - Maximum contrast for visual impairments
    - WCAG AAA compliance (7:1+ ratios)
    - System preference: `prefers-contrast: more`
-   - 31 tokens with high-contrast values
+   - Tokens with high-contrast values
 
 **Implementation:**
 
@@ -636,7 +635,7 @@ Level 1: Foundation Tokens (111 tokens)
 **Efficient Cascade:**
 
 - Override 6 core brand tokens
-- 27+ semantic/component tokens update automatically
+- Semantic and component tokens update automatically
 - Mode-specific values preserved
 
 ---
@@ -697,7 +696,7 @@ Level 1: Foundation Tokens (111 tokens)
 
    ```bash
    lufa-ds-cli theme-validate my-theme.css
-   # ✓ All 453 required tokens defined
+   # ✓ All required tokens defined
    # ✗ 3 contrast violations found
    ```
 
@@ -710,8 +709,8 @@ Level 1: Foundation Tokens (111 tokens)
 
 **CLI Validation Features:**
 
-- **Completeness:** All 453 tokens must be defined
-- **WCAG Contrast:** 57 color pair checks (AA compliance)
+- **Completeness:** every themeable token at the chosen level (`starter` by default, or `extended` or `advanced`) must be declared in the light, dark and high-contrast modes
+- **WCAG Contrast:** color pair checks (AA compliance)
 - **Format:** Hex colors, dimensions validated
 - **CSS var() Resolution:** Follows reference chains
 
@@ -719,21 +718,20 @@ Level 1: Foundation Tokens (111 tokens)
 
 ## 4. Interaction Architecture
 
-### 4.1 Seven Production Interactions
+### 4.1 Exported Components
 
-**Status:** 7/7 complete (100%)
+**Count:** 49 exported components from the `index.ts` of each folder in `main/src`, 40 of them top-level.
 
-| Interaction | Layer       | Description                         | Tests |
-| ----------- | ----------- | ----------------------------------- | ----- |
-| **Box**     | Foundation  | Layout foundation (119 utilities)   | 120+  |
-| **Stack**   | Foundation  | Flexbox layouts (22 utilities)      | 86+   |
-| **Text**    | Foundation  | Typography (31 utilities)           | 107+  |
-| **Icon**    | Foundation  | SVG icons (30+ icons, 13 utilities) | 106+  |
-| **Button**  | Interaction | Interactive button (21 utilities)   | 61+   |
-| **Badge**   | Interaction | Status indicator (8 utilities)      | 45+   |
-| **Divider** | Foundation  | Visual separator (12 utilities)     | 50+   |
-
-**Total:** 599 Playwright tests (99.8% pass rate)
+| Folder      | Components                                                                                                    | Count |
+| ----------- | ------------------------------------------------------------------------------------------------------------- | ----- |
+| foundation  | Box, Stack, Cluster, Flex, Grid, Container, Center, Bleed, Divider, AspectRatio                               | 10    |
+| content     | Text, Icon, Badge, Link, Table, TableSortHeader                                                               | 6     |
+| feedback    | Alert, Spinner, Toaster                                                                                       | 3     |
+| interaction | Button, IconButton, Input, FormField, Textarea, Select, Checkbox, RadioGroup, Radio, Switch, Label, Accordion | 12    |
+| overlay     | Modal, Tooltip, Popover, DropdownMenu, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator             | 7     |
+| composition | Card                                                                                                          | 1     |
+| navigation  | Breadcrumb, BreadcrumbItem, DotNav, Pagination, Tabs, Tab, TabList, TabPanel                                  | 8     |
+| utility     | Portal, VisuallyHidden                                                                                        | 2     |
 
 ---
 
@@ -1061,24 +1059,20 @@ module.exports = {
 ```
 Step 1: Tokens (Style Dictionary)
 ├── Input:  JSON tokens (DTCG format)
-├── Output: CSS vars, JSON metadata
-└── Time:   ~2s
+└── Output: CSS vars, JSON metadata
 
-Step 2: Interactions (Vite Library Mode)
+Step 2: Components (Vite Library Mode)
 ├── Input:  TSX components
-├── Output: ESM bundle, .d.ts types
-└── Time:   ~15s
+└── Output: ESM bundle, .d.ts types
 
 Step 3: Documentation (Optional)
-├── Storybook: 54+ interactive stories (~30s)
-└── Docusaurus: API documentation (~45s)
+├── Storybook: 203 stories in 47 files
+└── Docusaurus: API documentation
 
 Step 4: Testing (Playwright CT)
-├── 599 tests across 5 browsers
-└── Time:   ~95s
+├── 2506 tests listed across 4 projects
+└── Run with `pnpm test`
 ```
-
-**Total Build Time:** ~3 minutes (full clean build)
 
 ---
 
@@ -1156,18 +1150,15 @@ test.describe('InteractionName', () => {
 
 ### 7.2 Test Coverage
 
-| Interaction | Tests   | Pass Rate |
-| ----------- | ------- | --------- |
-| Box         | 120+    | 100%      |
-| Stack       | 86+     | 100%      |
-| Text        | 107+    | 100%      |
-| Icon        | 106+    | 100%      |
-| Button      | 61+     | 100%      |
-| Badge       | 45+     | 100%      |
-| Divider     | 50+     | 100%      |
-| **Total**   | **599** | **99.8%** |
+| Project        | Tests    |
+| -------------- | -------- |
+| chromium-light | 1245     |
+| chromium-dark  | 35       |
+| firefox        | 613      |
+| webkit         | 613      |
+| **Total**      | **2506** |
 
-**Technology:** Playwright Interaction Testing 1.57.0
+**Technology:** Playwright Interaction Testing
 
 - Real browser rendering (Chromium, Firefox, WebKit)
 - Visual regression built-in
@@ -1177,7 +1168,7 @@ test.describe('InteractionName', () => {
 
 ## 8. Accessibility Architecture
 
-### 8.1 WCAG 2.1 AA Compliance (100/100)
+### 8.1 WCAG 2.1 AA Compliance
 
 **Requirements:**
 
@@ -1190,7 +1181,7 @@ test.describe('InteractionName', () => {
 
 **Testing:**
 
-- 599 Playwright tests include accessibility checks
+- Playwright tests include accessibility checks
 - `axe-core` integration for automated testing
 - Manual keyboard navigation testing
 
@@ -1241,26 +1232,19 @@ test.describe('InteractionName', () => {
 
 ## 9. Performance Architecture
 
-### 9.1 Performance Metrics (All Targets Exceeded)
+### 9.1 Performance Metrics
 
-| Metric                    | Target | Actual | Status        |
-| ------------------------- | ------ | ------ | ------------- |
-| **Bundle Size (gzipped)** | <50KB  | 43KB   | ✅ 14% under  |
-| **CSS Cascade Time**      | <16ms  | 8ms    | ✅ 50% faster |
-| **Build Time**            | <30s   | 18s    | ✅ 40% faster |
-| **Test Time (599 tests)** | <120s  | 95s    | ✅ 21% faster |
+| Metric                              | Target | Actual   | Status   |
+| ----------------------------------- | ------ | -------- | -------- |
+| **Bundle Size (minified, gzipped)** | <50KB  | 45.78 KB | ✅ Under |
+
+Measured by `node .github/actions/design-system-performance-budgets/measure-bundle-size.mjs`.
 
 ---
 
 ### 9.2 4-Level CSS Cascade Validation
 
-**Test:** 1000 DOM elements using 4-level token cascade
-
-**Result:**
-
-- **Cascade Time:** 8.00ms << 16ms (50% under threshold)
-- **Overhead:** +0.10ms vs baseline (+1.3% negligible)
-- **Decision:** ✅ Proceed with full 4-level architecture
+**Decision:** ✅ Proceed with full 4-level architecture
 
 **CSS Variable Resolution:**
 
@@ -1270,8 +1254,6 @@ test.describe('InteractionName', () => {
 --lufa-core-color-brand-primary: var(--lufa-primitive-color-blue-600); /* Level 2 */
 --lufa-semantic-ui-action-primary: var(--lufa-core-color-brand-primary); /* Level 3 */
 --lufa-component-button-bg-primary: var(--lufa-semantic-ui-action-primary); /* Level 4 */
-
-/* Resolution: 8ms for 1000 elements */
 ```
 
 ---
@@ -1280,17 +1262,14 @@ test.describe('InteractionName', () => {
 
 **Optimization Strategies:**
 
-1. **No Minification:** Consumers minify (~30% faster build)
+1. **No Minification:** Consumers minify
 2. **ESM-Only:** Tree-shaking support
 3. **Pre-Build Utilities:** Generated once, not at runtime
 4. **CSS Modules:** Scoped styles, no runtime injection
 
 **Build Times:**
 
-- Tokens: ~2s
-- Interactions: ~15s
-- Storybook: ~30s (optional)
-- Tests: ~95s
+- Tokens, components, Storybook (optional) and Playwright tests, in that order; timings are not recorded in the repo.
 
 ---
 
@@ -1302,8 +1281,8 @@ test.describe('InteractionName', () => {
 
 **Features:**
 
-1. **Token Completeness:** All 453 tokens must be defined
-2. **WCAG Contrast:** 57 color pair checks (AA compliance)
+1. **Token Completeness:** every themeable token at the chosen level (`starter` by default, or `extended` or `advanced`) must be declared in the light, dark and high-contrast modes
+2. **WCAG Contrast:** color pair checks (AA compliance)
 3. **Format Validation:** Hex colors, dimensions, durations
 4. **CSS var() Resolution:** Follows reference chains, detects circular refs
 
@@ -1318,24 +1297,25 @@ lufa-ds-cli theme-validate my-theme.css
 
 ### 10.2 CI/CD Quality Gates (3 Workflows)
 
-**1. Interaction Validation (3-5 min)**
+**1. Component Validation**
 
 - Quality gates (no hard-coded values, props documented)
-- 599 tests (99.8% pass rate)
+- 2506 Playwright tests listed
 - Linting (ESLint, Prettier)
 - Type checking (TypeScript)
 
-**2. Visual Regression (5-7 min)**
+**2. Visual Regression**
 
-- 657 screenshot comparisons
+- Screenshot comparisons in the Playwright suite
 - Light + dark mode
-- 5 browsers (Chromium, Firefox, WebKit, Mobile)
+- 4 projects (Chromium light and dark, Firefox, WebKit)
 
-**3. Performance Budgets (4-6 min)**
+**3. Performance Budgets**
 
-- Bundle size monitoring (<50KB gzipped)
-- Build time monitoring (<30s)
-- Cascade performance (<16ms)
+- Build time: under 30 s (fails the build)
+- CSS cascade validation: under 1000 ms (warning only)
+- Minified bundle (JS + CSS): 300 KB maximum (fails)
+- Gzipped bundle: 50 KB maximum (fails)
 
 ---
 
@@ -1494,21 +1474,10 @@ pnpm ds:storybook:dev
 
 ### 13.3 Key Deliverables
 
-- ✅ 453 design tokens (4-level architecture)
-- ✅ 7 production components (599 tests, 99.8% pass rate)
+- ✅ 745 design tokens (4-level architecture)
+- ✅ 49 exported components (2506 Playwright tests listed)
 - ✅ 11 themes (default plus 10 bundled), in light, dark and high-contrast modes
-- ✅ 100/100 accessibility score (WCAG AA)
-- ✅ 43KB gzipped bundle (<50KB target)
-- ✅ 8ms CSS cascade (<16ms target)
-
-### 13.4 Quality Metrics
-
-| Metric         | Target  | Actual  | Status |
-| -------------- | ------- | ------- | ------ |
-| Accessibility  | 100/100 | 100/100 | ✅     |
-| Best Practices | 100/100 | 100/100 | ✅     |
-| Performance    | A+      | A+      | ✅     |
-| Test Coverage  | >95%    | 99.8%   | ✅     |
+- ✅ 45.78 KB gzipped bundle (budget: 50 KB)
 
 ---
 
@@ -1519,5 +1488,3 @@ pnpm ds:storybook:dev
 **For questions or clarifications, refer to:**
 
 - **ADRs:** [./adrs/](./adrs/) - All architectural decisions documented
-- **Release notes:** [./releases/v0.11.0.md](./releases/v0.11.0.md) - Complete v0.11.0 details
-- **Audit report:** `_bmad-output/audits/performance-accessibility-audit-report.md` - Performance & accessibility metrics

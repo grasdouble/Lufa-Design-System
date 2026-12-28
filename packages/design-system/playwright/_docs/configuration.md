@@ -4,12 +4,12 @@ The suite is configured by `playwright-ct.config.ts`.
 
 ## Projects
 
-| Project          | Device profile  | Selection                                                         |
-| ---------------- | --------------- | ----------------------------------------------------------------- |
-| `chromium-light` | Desktop Chrome  | Complete test suite                                               |
-| `chromium-dark`  | Desktop Chrome  | Tests matching `/Visual Regression/`                              |
-| `firefox`        | Desktop Firefox | Overlay specs only; runs only with `CI` or `PLAYWRIGHT_FIREFOX=1` |
-| `webkit`         | Desktop WebKit  | Overlay specs, without Visual Regression tests                    |
+| Project          | Device profile  | Selection                                                                                                   |
+| ---------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `chromium-light` | Desktop Chrome  | Complete test suite                                                                                         |
+| `chromium-dark`  | Desktop Chrome  | Tests matching `/Visual Regression/`                                                                        |
+| `firefox`        | Desktop Firefox | Overlay, toast, Breadcrumb, Pagination, Tabs and Table specs; runs only with `CI` or `PLAYWRIGHT_FIREFOX=1` |
+| `webkit`         | Desktop WebKit  | Overlay, toast, Breadcrumb, Pagination, Tabs and Table specs, without Visual Regression tests               |
 
 Mobile projects are commented out in the config.
 

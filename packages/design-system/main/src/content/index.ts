@@ -10,3 +10,6 @@ export type { BadgeProps } from './Badge';
 
 export { Link } from './Link';
 export type { LinkProps } from './Link';
+
+export { Table, TableSortHeader } from './Table';
+export type { TableProps, TableSortHeaderProps } from './Table';

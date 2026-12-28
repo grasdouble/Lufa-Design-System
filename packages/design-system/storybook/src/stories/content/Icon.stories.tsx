@@ -52,6 +52,7 @@ const meta = {
         'chevron-up',
         'chevron-left',
         'chevron-right',
+        'chevrons-up-down',
         'arrow-left',
         'arrow-right',
         'alert-circle',
@@ -183,7 +184,7 @@ export const PropName: Story = {
       },
       {
         category: 'Chevrons',
-        icons: ['chevron-down', 'chevron-up', 'chevron-left', 'chevron-right'] as IconName[],
+        icons: ['chevron-down', 'chevron-up', 'chevron-left', 'chevron-right', 'chevrons-up-down'] as IconName[],
       },
       {
         category: 'Arrows',

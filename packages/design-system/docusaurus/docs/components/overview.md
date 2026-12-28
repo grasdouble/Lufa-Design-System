@@ -35,6 +35,7 @@ Display components for text, icons, badges, and visual elements.
 - **[Icon](/docs/content/icon)** - SVG icon wrapper with semantic sizing and colors (Lucide React integration)
 - **[Badge](/docs/content/badge)** - Status and labeling component
 - **[Link](/docs/content/link)** - Inline anchor with token-based states and safe external-link defaults
+- **[Table](/docs/content/table)** - Native table with a caption, sortable column headers, and a scrolling region for wide tables
 
 ### Interaction
 
@@ -84,7 +85,10 @@ Technical helpers and accessibility utilities.
 
 ### Navigation
 
+- **[Breadcrumb](/docs/navigation/breadcrumb)** - Path from the top of the site to the current page
 - **[DotNav](/docs/navigation/dot-nav)** - Controlled vertical navigation for long, section-based pages
+- **[Pagination](/docs/navigation/pagination)** - Moves through the pages of a list, with buttons or links
+- **[Tabs](/docs/navigation/tabs)** - Switches between views of one page, with one panel shown at a time
 
 ### Hooks
 
@@ -176,16 +180,32 @@ function UserCard({ name, email, role }) {
 | Icon           | ✅ Stable | Content     | ✅         | ✅   | ✅         |
 | Badge          | ✅ Stable | Content     | ✅         | ✅   | ✅         |
 | Link           | ✅ Stable | Content     | ✅         | ✅   | ✅         |
+| Table          | ✅ Stable | Content     | ✅         | ✅   | ✅         |
 | Button         | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
 | Input          | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
+| Textarea       | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
+| Select         | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
+| Checkbox       | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
+| Switch         | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
+| RadioGroup     | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
+| IconButton     | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
 | Label          | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
 | Accordion      | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
 | FormField      | ✅ Stable | Interaction | ✅         | ✅   | ✅         |
 | Card           | ✅ Stable | Composition | ✅         | ✅   | ✅         |
 | Alert          | ✅ Stable | Feedback    | ✅         | ✅   | ✅         |
+| Spinner        | ✅ Stable | Feedback    | ✅         | ✅   | ✅         |
+| Toaster        | ✅ Stable | Feedback    | ✅         | ✅   | ✅         |
+| Modal          | ✅ Stable | Overlay     | ✅         | ✅   | ✅         |
+| Tooltip        | ✅ Stable | Overlay     | ✅         | ✅   | ✅         |
+| Popover        | ✅ Stable | Overlay     | ✅         | ✅   | ✅         |
+| DropdownMenu   | ✅ Stable | Overlay     | ✅         | ✅   | ✅         |
 | Portal         | ✅ Stable | Utility     | ✅         | ✅   | ✅         |
 | VisuallyHidden | ✅ Stable | Utility     | ✅         | ✅   | ✅         |
+| Breadcrumb     | ✅ Stable | Navigation  | ✅         | ✅   | ✅         |
 | DotNav         | ✅ Stable | Navigation  | ✅         | ✅   | ✅         |
+| Pagination     | ✅ Stable | Navigation  | ✅         | ✅   | ✅         |
+| Tabs           | ✅ Stable | Navigation  | ✅         | ✅   | ✅         |
 | useScrollSpy   | ✅ Stable | Hook        | ✅         | ✅   | Via DotNav |
 
 ## Next Steps

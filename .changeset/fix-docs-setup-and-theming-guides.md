@@ -3,7 +3,7 @@
 '@grasdouble/lufa_design-system-storybook': patch
 ---
 
-docs: correct installation, theming, Divider, typography and token-name references to match source; add Accordion, Alert and FormField pages with live demos; list getting-started, token and accessibility pages in the sidebar; add a FormField story covering label, description, error, required and a custom select control
+docs: correct installation, theming, Divider, typography and token-name references to match source; add Accordion, Alert and FormField pages with live demos; add Breadcrumb, Pagination, Tabs and Table pages with live demos; list getting-started, token and accessibility pages in the sidebar; add a FormField story covering label, description, error, required and a custom select control
 
 - Link: documents the underline default, when `plain` is allowed (navigation only), and `inverse` on primary fills; stories and examples match
 - Theming and colour pages: high-contrast examples use the black page, white text and light-blue accent values of the bundled theme; the testing guide wraps plain links in `<nav>`
@@ -13,4 +13,5 @@ docs: correct installation, theming, Divider, typography and token-name referenc
 - Form controls: new pages with live demos and new stories for Textarea, Select, Checkbox, Switch, and RadioGroup (with Radio); the FormField and Input pages link to them
 - Spinner, IconButton, Modal and Toaster: new pages with live demos, stories under Feedback, Interaction and Overlay, and entries in the sidebar and the component overview
 - Tooltip, Popover and DropdownMenu: new pages with live demos, stories under Overlay, and entries in the sidebar and the component overview; the IconButton page documents its `tooltip` prop
+- Navigation and Table: new pages with live demos and stories under Navigation and Content, and entries in the sidebar and the component overview; the component status table lists every component
 - The documentation of the published components is in the `.d.ts` types; the JavaScript no longer contains JSDoc comments

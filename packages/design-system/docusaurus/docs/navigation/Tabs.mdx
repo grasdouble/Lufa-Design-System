@@ -1,0 +1,153 @@
+---
+id: tabs
+title: Tabs
+sidebar_label: Tabs
+description: Switches between views of one page, with one panel shown at a time.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { ControlledDemo, LiveDemo, ManualDemo } from '../../src/dsExamples/navigation/tabs';
+
+# Tabs
+
+<DarkModeCompatible />
+
+## Overview
+
+**Tabs** switches between views of one page. A `TabList` holds the `Tab` buttons, and each `TabPanel` holds the content of one tab. One panel is shown at a time.
+
+<LiveDemoSection
+  tabs={[
+    {
+      id: 'automatic',
+      label: 'Automatic',
+      content: <LiveDemo />,
+    },
+    {
+      id: 'manual',
+      label: 'Manual',
+      content: <ManualDemo />,
+    },
+    {
+      id: 'controlled',
+      label: 'Controlled',
+      content: <ControlledDemo />,
+    },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { Tab, TabList, TabPanel, Tabs, Text } from '@grasdouble/lufa_design-system';
+
+export function AccountTabs() {
+  return (
+    <Tabs defaultValue="profile">
+      <TabList aria-label="Account">
+        <Tab value="profile">Profile</Tab>
+        <Tab value="billing">Billing</Tab>
+      </TabList>
+      <TabPanel value="profile">
+        <Text>Ada Lovelace, ada@example.com</Text>
+      </TabPanel>
+      <TabPanel value="billing">
+        <Text>Your next invoice is on May 1.</Text>
+      </TabPanel>
+    </Tabs>
+  );
+}
+```
+
+## Activation
+
+`activation` decides how the arrow keys act:
+
+- `'automatic'` (the default): the arrow keys move focus and select the tab. Use it when a panel is quick to show.
+- `'manual'`: the arrow keys only move focus. Enter or Space selects the tab. Use it when showing a panel is slow, or when a selection has a cost.
+
+## Panels stay mounted
+
+Every panel stays mounted. The panels that are not selected are hidden, so the content of a panel keeps its state, such as the value of an input, when the user goes to another tab. The content of every panel mounts at once. For a heavy panel, render its content only while it is selected. With a controlled `value`, use `value === 'billing' && …`, as in the Controlled example above.
+
+Set `tabIndex={-1}` on a panel that starts with a control, so the focus goes to the control and not to the panel.
+
+## Links instead of Tabs
+
+Use links in a `nav`, not Tabs, when each view has its own address. Tabs do not change the URL.
+
+## Props
+
+### Tabs
+
+Exactly one of `value` and `defaultValue` is required. Other props go to the `div` element.
+
+| Prop            | Type                      | Default       | Description                                                                  |
+| --------------- | ------------------------- | ------------- | ---------------------------------------------------------------------------- |
+| `children`      | `TabList` and `TabPanel`  | required      | One `TabList`, and one `TabPanel` for each of its tabs                       |
+| `value`         | `string`                  | none          | Selected tab, for a controlled Tabs. Required unless `defaultValue` is set   |
+| `defaultValue`  | `string`                  | none          | Selected tab at the start, for an uncontrolled Tabs. Required unless `value` |
+| `onValueChange` | `(value: string) => void` | none          | Called with the value of the tab the user selects                            |
+| `activation`    | `'automatic' \| 'manual'` | `'automatic'` | How the arrow keys act. See Activation                                       |
+| `size`          | `'sm' \| 'md' \| 'lg'`    | `'md'`        | Size of the tabs                                                             |
+
+Selecting the tab that is already selected does not call `onValueChange`.
+
+### TabList
+
+| Prop              | Type        | Default                            | Description                           |
+| ----------------- | ----------- | ---------------------------------- | ------------------------------------- |
+| `children`        | `ReactNode` | required                           | The `Tab` elements                    |
+| `aria-label`      | `string`    | required, unless `aria-labelledby` | Name of the list                      |
+| `aria-labelledby` | `string`    | required, unless `aria-label`      | Id of the element that names the list |
+
+### Tab
+
+| Prop       | Type                                             | Default  | Description                                                                              |
+| ---------- | ------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------- |
+| `value`    | `string`                                         | required | Value of the tab, unique in its `Tabs`. The `TabPanel` with the same value belongs to it |
+| `children` | `VisibleLabel`                                   | required | Visible text of the tab                                                                  |
+| `disabled` | `boolean`                                        | `false`  | Cannot be selected. The tab can still receive the focus                                  |
+| `onClick`  | `(event: MouseEvent<HTMLButtonElement>) => void` | none     | Runs before the tab is selected. `preventDefault()` keeps the current tab selected       |
+
+### TabPanel
+
+| Prop       | Type        | Default  | Description                                                                  |
+| ---------- | ----------- | -------- | ---------------------------------------------------------------------------- |
+| `value`    | `string`    | required | Value of the tab this panel belongs to                                       |
+| `tabIndex` | `0 \| -1`   | `0`      | `-1` on a panel that starts with a control, so the focus goes to the control |
+| `children` | `ReactNode` | none     | Content of the panel                                                         |
+
+Tab, TabList and TabPanel must be inside Tabs. Outside it, they throw an error.
+
+## Keyboard
+
+| Key                       | On a tab                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `Tab`                     | Moves the focus to the selected tab, then to the panel                                                  |
+| `ArrowRight`, `ArrowLeft` | Moves to the next or previous tab. Selects it with automatic activation. Mirrored in right-to-left text |
+| `Home`, `End`             | Moves to the first or last tab                                                                          |
+| `Enter`, `Space`          | Selects the focused tab with manual activation                                                          |
+
+## Accessibility
+
+- The list has the `tablist` role, named by `aria-label` or `aria-labelledby`.
+- Each tab has the `tab` role, `aria-selected`, and `aria-controls` the id of its panel.
+- Each panel has the `tabpanel` role and is named by its tab.
+- Inactive panels are hidden.
+- A disabled tab can receive the focus, but cannot be selected.
+
+:::tip Do
+Use Tabs for views of the same page, with a short label on each tab.
+:::
+
+:::warning Don't
+Don't use Tabs for pages with their own address.
+:::
+
+## Related Components
+
+- [Breadcrumb](/docs/navigation/breadcrumb) for the path to the current page.
+- [DotNav](/docs/navigation/dot-nav) for the sections of one long page.
+- [Pagination](/docs/navigation/pagination) for the pages of a list.

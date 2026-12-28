@@ -1,0 +1,117 @@
+---
+id: breadcrumb
+title: Breadcrumb
+sidebar_label: Breadcrumb
+description: Path from the top of the site to the current page, as a navigation landmark of links.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { LiveDemo } from '../../src/dsExamples/navigation/breadcrumb';
+
+# Breadcrumb
+
+<DarkModeCompatible />
+
+## Overview
+
+**Breadcrumb** shows the path from the top of the site to the current page. It is a `nav` landmark that holds an ordered list of `BreadcrumbItem` elements. The last item is the current page.
+
+<LiveDemoSection
+  tabs={[
+    {
+      id: 'default',
+      label: 'Default',
+      content: <LiveDemo />,
+    },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { Breadcrumb, BreadcrumbItem } from '@grasdouble/lufa_design-system';
+
+export function InvoiceBreadcrumb() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbItem href="/">Home</BreadcrumbItem>
+      <BreadcrumbItem href="/invoices">Invoices</BreadcrumbItem>
+      <BreadcrumbItem current>Invoice 42</BreadcrumbItem>
+    </Breadcrumb>
+  );
+}
+```
+
+## Routers
+
+With a router, pass its link component to `as`, and its props to the item:
+
+```tsx
+import { Link as RouterLink } from 'react-router-dom';
+
+import { BreadcrumbItem } from '@grasdouble/lufa_design-system';
+
+<BreadcrumbItem as={RouterLink} to="/invoices">
+  Invoices
+</BreadcrumbItem>;
+```
+
+The item passes its other props to the link. A custom component must render a link and pass its ref and props to it.
+
+## Current page
+
+`current` marks the item of the page the user is on, and gets `aria-current="page"`. It has one of two forms:
+
+```tsx
+<BreadcrumbItem current>Invoice 42</BreadcrumbItem>
+<BreadcrumbItem current href="/invoices/42">Invoice 42</BreadcrumbItem>
+```
+
+Without `href` or `as`, a current item is text, not a link, and it is out of the tab order. With `href` or `as`, it is a link, with `aria-current`. Set `current` on the last item only.
+
+## Props
+
+### Breadcrumb
+
+| Prop         | Type             | Default        | Description                                                                                          |
+| ------------ | ---------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
+| `children`   | `BreadcrumbItem` | required       | The items, from the top of the site to the current page                                              |
+| `aria-label` | `string`         | `'Breadcrumb'` | Name of the navigation landmark. Translate it, and give a second breadcrumb on the page another name |
+
+Other props of a `nav` element are passed to it.
+
+### BreadcrumbItem
+
+| Prop        | Type                 | Default  | Description                                               |
+| ----------- | -------------------- | -------- | --------------------------------------------------------- |
+| `children`  | `VisibleLabel`       | required | Visible text of the item                                  |
+| `current`   | `boolean`            | `false`  | Marks the page the user is on, with `aria-current="page"` |
+| `as`        | element or component | `'a'`    | Element or component of the link, such as a router link   |
+| `className` | `string`             | none     | Class of the item, the `li` element                       |
+| `style`     | `CSSProperties`      | none     | Style of the item, the `li` element                       |
+| `hidden`    | `boolean`            | none     | Hides the item, the `li` element                          |
+
+Other props go to the link, or to the text when there is no link.
+
+## Accessibility
+
+- The `nav` landmark is named by `aria-label`, which defaults to `Breadcrumb`. Translate it.
+- The items are an ordered list. The separators are hidden from assistive technology.
+- The current item has `aria-current="page"`.
+- Tab moves through the links. Nothing else is added to the tab order.
+- The items wrap onto a new line when there is no room.
+
+:::tip Do
+Use it for the path from the top of the site to the current page, with a link on each step before it.
+:::
+
+:::warning Don't
+Don't use a Breadcrumb as the main navigation.
+:::
+
+## Related Components
+
+- [DotNav](/docs/navigation/dot-nav) for the sections of one long page.
+- [Pagination](/docs/navigation/pagination) for the pages of a list.
+- [Tabs](/docs/navigation/tabs) for the views of one page.

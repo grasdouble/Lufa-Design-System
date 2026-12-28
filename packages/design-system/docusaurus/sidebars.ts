@@ -63,7 +63,7 @@ const sidebars: SidebarsConfig = {
           type: 'category',
           label: 'Content',
           collapsed: false,
-          items: ['content/badge', 'content/icon', 'content/link', 'content/text'],
+          items: ['content/badge', 'content/icon', 'content/link', 'content/table', 'content/text'],
         },
         {
           type: 'category',
@@ -105,7 +105,7 @@ const sidebars: SidebarsConfig = {
           type: 'category',
           label: 'Navigation',
           collapsed: false,
-          items: ['navigation/dot-nav'],
+          items: ['navigation/breadcrumb', 'navigation/dot-nav', 'navigation/pagination', 'navigation/tabs'],
         },
         {
           type: 'category',

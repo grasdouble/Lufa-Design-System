@@ -8,6 +8,8 @@ import {
   Badge,
   Bleed,
   Box,
+  Breadcrumb,
+  BreadcrumbItem,
   Button,
   Card,
   Center,
@@ -29,6 +31,7 @@ import {
   Label,
   Link,
   Modal,
+  Pagination,
   Popover,
   Radio,
   RadioGroup,
@@ -36,6 +39,12 @@ import {
   Spinner,
   Stack,
   Switch,
+  Tab,
+  Table,
+  TableSortHeader,
+  TabList,
+  TabPanel,
+  Tabs,
   Text,
   Textarea,
   VisuallyHidden,
@@ -130,6 +139,18 @@ const HIDDEN_SUBJECTS = {
       Content
     </Box>
   ),
+  Breadcrumb: (props: HiddenProps) => (
+    <Breadcrumb {...props}>
+      <BreadcrumbItem current>Content</BreadcrumbItem>
+    </Breadcrumb>
+  ),
+  BreadcrumbItem: (props: HiddenProps) => (
+    <Breadcrumb>
+      <BreadcrumbItem current {...props}>
+        Content
+      </BreadcrumbItem>
+    </Breadcrumb>
+  ),
   Button: (props: HiddenProps) => <Button {...props}>Content</Button>,
   Card: (props: HiddenProps) => <Card {...props}>Content</Card>,
   Center: (props: HiddenProps) => <Center {...props}>Content</Center>,
@@ -179,6 +200,7 @@ const HIDDEN_SUBJECTS = {
       Content
     </Modal>
   ),
+  Pagination: (props: HiddenProps) => <Pagination page={1} pageCount={3} onPageChange={() => undefined} {...props} />,
   /** One popover or menu closes the others, so these are open inside one another. */
   Popover: (props: HiddenProps) => (
     <Popover defaultOpen aria-label="Content" trigger={<Button>Open</Button>} {...props}>
@@ -211,6 +233,50 @@ const HIDDEN_SUBJECTS = {
   Spinner: (props: HiddenProps) => <Spinner label="Content" {...props} />,
   Stack: (props: HiddenProps) => <Stack {...props}>Content</Stack>,
   Switch: (props: HiddenProps) => <Switch label="Content" {...props} />,
+  Tab: (props: HiddenProps) => (
+    <Tabs defaultValue="a">
+      <TabList aria-label="Content">
+        <Tab value="a" {...props}>
+          Content
+        </Tab>
+      </TabList>
+    </Tabs>
+  ),
+  TabList: (props: HiddenProps) => (
+    <Tabs defaultValue="a">
+      <TabList aria-label="Content" {...props}>
+        <Tab value="a">Content</Tab>
+      </TabList>
+    </Tabs>
+  ),
+  TabPanel: (props: HiddenProps) => (
+    <Tabs defaultValue="a">
+      <TabPanel value="a" {...props}>
+        Content
+      </TabPanel>
+    </Tabs>
+  ),
+  Table: (props: HiddenProps) => (
+    <Table caption="Content" {...props}>
+      <tbody />
+    </Table>
+  ),
+  TableSortHeader: (props: HiddenProps) => (
+    <Table caption="Content">
+      <thead>
+        <tr>
+          <TableSortHeader onSortChange={() => undefined} {...props}>
+            Content
+          </TableSortHeader>
+        </tr>
+      </thead>
+    </Table>
+  ),
+  Tabs: (props: HiddenProps) => (
+    <Tabs defaultValue="a" {...props}>
+      Content
+    </Tabs>
+  ),
   Text: (props: HiddenProps) => <Text {...props}>Content</Text>,
   Textarea: (props: HiddenProps) => <Textarea aria-label="Content" {...props} />,
   VisuallyHidden: (props: HiddenProps) => <VisuallyHidden {...props}>Content</VisuallyHidden>,

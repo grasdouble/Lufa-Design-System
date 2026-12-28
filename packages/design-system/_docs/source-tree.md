@@ -48,12 +48,12 @@ The Lufa Design System is organized as **7 interconnected packages** within the 
 ```
 packages/design-system/
 ├── 📦 primitives/          [DEPRECATED] Raw values (archived approach)
-├── 🎨 tokens/              [FOUNDATION] 438 semantic tokens (4 levels)
-├── 🧩 main/                [CORE] 5 React components + utilities
+├── 🎨 tokens/              [FOUNDATION] 745 tokens (4 levels)
+├── 🧩 main/                [CORE] 49 exported React components + utilities
 ├── 🌈 themes/              [THEMING] Ocean/Forest theme variants
-├── 📚 storybook/           [DOCS] Interactive component explorer (46+ stories)
+├── 📚 storybook/           [DOCS] Interactive component explorer (203 stories)
 ├── 📖 docusaurus/          [DOCS] API documentation site
-└── 🧪 playwright/          [TESTING] Component tests (~500 test cases)
+└── 🧪 playwright/          [TESTING] Component tests (2506 test cases listed)
 ```
 
 **Build Flow:**
@@ -83,7 +83,7 @@ tokens/
 ├── ⚙️ style-dictionary.config.js     [CONFIG] Token transformation pipeline
 ├── 📄 tsconfig.json                  [CONFIG] TypeScript config
 ├── 📁 src/                           [SOURCE] Token definitions (DTCG format)
-│   ├── 📁 primitives/                [LEVEL 1] Raw values (111 tokens)
+│   ├── 📁 primitives/                [LEVEL 1] Raw values (184 tokens)
 │   │   ├── color.json                → Blue/Red/Green/Yellow scales
 │   │   ├── spacing.json              → 0px, 4px, 8px, 16px, 24px, 32px, 40px, 48px, 64px, 80px
 │   │   ├── typography-*.json         → Font families, sizes, weights, line-heights
@@ -95,16 +95,16 @@ tokens/
 │   │   ├── height.json               → Height scale tokens
 │   │   ├── icon-size.json            → Icon size scale
 │   │   └── opacity.json              → Opacity scale
-│   ├── 📁 core/                      [LEVEL 2] Core semantic mappings (58 tokens)
+│   ├── 📁 core/                      [LEVEL 2] Core semantic mappings (111 tokens)
 │   │   ├── color/colors-brand.json    → Primary/secondary brand colors
 │   │   ├── color/colors-neutral.json  → Gray scale mappings
 │   │   ├── color/colors-semantic.json → Success/warning/error/info
 │   │   ├── layout/spacing.json       → Layout spacing semantics
 │   │   ├── component/spacing.json    → Component spacing presets
 │   │   └── typography/aliases.json   → Font aliases (body, heading, code)
-│   ├── 📁 semantic/                  [LEVEL 3] UI-level semantics (103 tokens)
+│   ├── 📁 semantic/                  [LEVEL 3] UI-level semantics (175 tokens)
 │   │   └── ui/spacing.json           → Compact, default, comfortable, spacious
-│   └── 📁 component/                 [LEVEL 4] Component-specific tokens (166 tokens)
+│   └── 📁 component/                 [LEVEL 4] Component-specific tokens (275 tokens)
 │       ├── button.json               → Button-specific colors, spacing
 │       ├── input.json                → Input field tokens
 │       ├── card.json                 → Card component tokens
@@ -192,8 +192,8 @@ main/
 ├── 📁 scripts/                       [SCRIPTS] Build automation
 │   └── generate-utilities.cjs        ⭐ Generates utility CSS from config files
 ├── 📁 dist/                          [OUTPUT] Built library (ESM + CSS + types)
-│   ├── lufa-ui.mjs                   → Main ESM bundle (~150KB)
-│   ├── style.css                     → Compiled CSS (~80KB)
+│   ├── lufa-ui.mjs                   → Main ESM bundle (145 KB)
+│   ├── style.css                     → Compiled CSS (166 KB)
 │   ├── index.d.ts                    → TypeScript types entry
 │   └── *.d.ts                        → Component type definitions
 └── 📁 docs/                          [DOCS] Component development notes
@@ -301,11 +301,11 @@ storybook/
 ├── 📁 src/                           [SOURCE] Stories and helpers
 │   ├── 📁 stories/                   [STORIES] Component stories
 │   │   ├── 📁 foundation/            → Box, Stack, Flex, Grid, Container, Center stories
-│   │   │   ├── Box.stories.tsx       → 9 stories (Playground, Padding, Margin, etc.)
-│   │   │   ├── Stack.stories.tsx     → 8 stories (Playground, Direction, Spacing, etc.)
-│   │   │   ├── Text.stories.tsx      → 10 stories (Playground, Size, Weight, etc.)
-│   │   │   └── Icon.stories.tsx      → 7 stories (Playground, Size, Color, etc.)
-│   │   ├── Button.stories.tsx        ⭐ 12 stories (Playground, Variants, Sizes, States, etc.)
+│   │   │   ├── Box.stories.tsx       → Playground, Padding, Margin, etc.
+│   │   │   ├── Stack.stories.tsx     → Playground, Direction, Spacing, etc.
+│   │   │   ├── Text.stories.tsx      → Playground, Size, Weight, etc.
+│   │   │   └── Icon.stories.tsx      → Playground, Size, Color, etc.
+│   │   ├── Button.stories.tsx        ⭐ Playground, Variants, Sizes, States, etc.
 │   │   ├── 📁 tokens/                → Token documentation stories
 │   │   │   └── Colors.stories.tsx    → Color palette showcase
 │   │   └── 📁 assets/                → Story assets (images, etc.)
@@ -478,11 +478,11 @@ playwright/
 ├── 📁 src/                           [SOURCE] Test files
 │   └── 📁 components/                [TESTS] Component tests
 │       └── 📁 primitives/
-│           ├── Box.spec.tsx          ⭐ 50+ tests (rendering, props, a11y, visual)
-│           ├── Stack.spec.tsx        ⭐ 40+ tests
-│           ├── Text.spec.tsx         ⭐ 45+ tests
-│           ├── Icon.spec.tsx         ⭐ 35+ tests
-│           └── Button.spec.tsx       ⭐ 60+ tests (most complex)
+│           ├── Box.spec.tsx          ⭐ (rendering, props, a11y, visual)
+│           ├── Stack.spec.tsx        ⭐
+│           ├── Text.spec.tsx         ⭐
+│           ├── Icon.spec.tsx         ⭐
+│           └── Button.spec.tsx       ⭐ (most complex)
 ├── 📁 __snapshots__/                 [SNAPSHOTS] Visual regression baselines
 │   ├── Box.spec.tsx-snapshots/
 │   ├── Stack.spec.tsx-snapshots/
@@ -611,8 +611,8 @@ primitives/
 | -------------- | ---------------------------------------- | ---------------------------------------- |
 | **tokens**     | `src/primitives/color.json`              | Blue/Red/Green/Yellow scales             |
 | **main**       | `src/index.ts`                           | Box, Stack, Text, Icon, Button, useTheme |
-| **storybook**  | `src/stories/primitives/Box.stories.tsx` | 9 Box stories                            |
-| **playwright** | `src/foundation/Box.spec.tsx`            | 50+ Box tests                            |
+| **storybook**  | `src/stories/primitives/Box.stories.tsx` | Box stories                              |
+| **playwright** | `src/foundation/Box.spec.tsx`            | Box tests                                |
 
 ---
 
@@ -786,10 +786,10 @@ All packages use shared configs:
 1. **Build Order is Critical**: Tokens → Main → Storybook/Docusaurus/Playwright
 2. **7 Packages, 3 Published**: Only tokens, main, themes are published to NPM
 3. **Single Entry Point**: `main/src/index.ts` exports all public components
-4. **5 Components**: Box, Stack, Text, Icon, Button (71% complete, 2 pending: Badge, Divider)
-5. **438 Tokens**: 4-level architecture (primitives → core → semantic → component)
-6. **500+ Tests**: Playwright CT with 5-part structure
-7. **46+ Stories**: Storybook CSF3 with interactive examples
+4. **49 Components**: exported from `main/src` (40 top-level)
+5. **745 Tokens**: 4-level architecture (primitives → core → semantic → component)
+6. **2506 Tests listed**: Playwright CT across 4 projects
+7. **203 Stories**: Storybook CSF3 with interactive examples
 
 ### Most Critical Files
 

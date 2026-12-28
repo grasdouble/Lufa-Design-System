@@ -76,6 +76,7 @@ const NAMES = Object.keys({
   'chevron-up': true,
   'chevron-left': true,
   'chevron-right': true,
+  'chevrons-up-down': true,
   'arrow-left': true,
   'arrow-right': true,
   'alert-circle': true,

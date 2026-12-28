@@ -8,7 +8,7 @@ Component, accessibility, responsive, and visual regression tests for the Lufa D
 - Accessibility: `@axe-core/playwright`
 - Tests: `src/**/*.spec.tsx`
 - Snapshots: `__snapshots__/src/<category>/<file>.spec.tsx-snapshots/`
-- Projects: `chromium-light` (full suite), `chromium-dark` (`Visual Regression` tests), and `webkit` and `firefox` (overlay and toast specs, without screenshots)
+- Projects: `chromium-light` (full suite), `chromium-dark` (`Visual Regression` tests), and `webkit` and `firefox` (overlay, toast, Breadcrumb, Pagination, Tabs and Table specs, without screenshots)
 
 See [Configuration](./_docs/configuration.md), [Test Structure](./_docs/test-structure.md), and [Writing Tests](./_docs/writing-tests.md).
 
