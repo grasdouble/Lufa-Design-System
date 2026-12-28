@@ -6,9 +6,18 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
-import { Checkbox, FormField, Radio, RadioGroup, Select, Switch, Textarea } from '@grasdouble/lufa_design-system';
+import {
+  Checkbox,
+  FormField,
+  Input,
+  Radio,
+  RadioGroup,
+  Select,
+  Switch,
+  Textarea,
+} from '@grasdouble/lufa_design-system';
 
-export type ControlName = 'Textarea' | 'Select' | 'Checkbox' | 'Switch' | 'Radio' | 'RadioGroup';
+export type ControlName = 'Input' | 'Textarea' | 'Select' | 'Checkbox' | 'Switch' | 'Radio' | 'RadioGroup';
 
 type ContractProps = Pick<ComponentPropsWithoutRef<'div'>, 'id' | 'className' | 'style' | 'dir' | 'hidden'> & {
   'data-testid': string;
@@ -26,6 +35,14 @@ export function ControlContractHarness({ name }: { name: ControlName }) {
 
   const render = (props: ContractProps, observed = false) => {
     switch (name) {
+      case 'Input':
+        return (
+          <Input
+            aria-label="Control"
+            {...props}
+            {...(observed && { ref: input, onChange: (event) => report(input.current)(event) })}
+          />
+        );
       case 'Textarea':
         return (
           <Textarea
@@ -133,7 +150,7 @@ export function ControlledHarness({
   control,
   locked = false,
 }: {
-  control: Exclude<ControlName, 'Radio'>;
+  control: Exclude<ControlName, 'Input' | 'Radio'>;
   locked?: boolean;
 }) {
   const [text, setText] = useState('a');

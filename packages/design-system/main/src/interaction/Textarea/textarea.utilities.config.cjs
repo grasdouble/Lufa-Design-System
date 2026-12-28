@@ -11,7 +11,12 @@ module.exports = {
   component: 'Textarea',
   outputFile: 'Textarea.module.css',
 
-  base: { ...field.base, display: 'block' },
+  base: {
+    ...field.base,
+    display: 'block',
+    // Pill-shaped themes would curve a tall box over its own text.
+    'border-radius': 'min(var(--lufa-component-input-border-radius), var(--lufa-component-input-padding-md-inline))',
+  },
 
   utilities: {
     ...field.utilities,
@@ -25,15 +30,9 @@ module.exports = {
   },
 
   selectors: [
-    ...field.stateSelectors('.textarea', { disabledTextColor: 'var(--lufa-semantic-ui-text-tertiary)' }),
+    ...field.stateSelectors('.textarea'),
     ...field.extendedStateSelectors('.textarea'),
-    {
-      comment: 'Read-only — a line style, not a color',
-      selector: '.textarea:read-only:not(:disabled)',
-      properties: {
-        'border-style': 'dashed',
-      },
-    },
+    ...field.readOnlySelectors('.textarea'),
     {
       comment: 'Grows with its content',
       selector: '.autoGrow',

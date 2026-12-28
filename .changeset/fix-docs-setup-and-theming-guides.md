@@ -9,5 +9,5 @@ docs: correct installation, theming, Divider, typography and token-name referenc
 - Theming and colour pages: high-contrast examples use the black page, white text and light-blue accent values of the bundled theme; the testing guide wraps plain links in `<nav>`
 - Typography: primitive font weights are marked as not for components; the semantic weight tokens (`normal`, `medium`, `semibold`) are documented as the ones to use, with the rule for components and themes
 - Architecture notes: the mode selectors use `[data-theme][data-mode='…']`, matching the bundled themes
-- Theming guide: the tertiary text example is `#6b7280` (4.83:1 on white; was `#9ca3af`, 2.54:1); the opacity token is `--lufa-semantic-interactive-opacity-disabled`
+- Theming guide: the tertiary text example is `#6b7280` (4.83:1 on white; was `#9ca3af`, 2.54:1); the opacity token is `--lufa-semantic-interactive-opacity-disabled`; the Input page documents read-only and disabled text
 - Form controls: new pages with live demos and new stories for Textarea, Select, Checkbox, Switch, and RadioGroup (with Radio); the FormField and Input pages link to them

@@ -7,8 +7,6 @@
 
 const field = require('../field-control.config.cjs');
 
-const disabled = field.disabledStyles();
-
 module.exports = {
   component: 'Input',
   outputFile: 'Input.module.css',
@@ -17,12 +15,6 @@ module.exports = {
 
   utilities: {
     ...field.utilities,
-    disabled: {
-      property: Object.keys(disabled),
-      values: {
-        true: Object.values(disabled),
-      },
-    },
     fullWidth: {
       property: ['width', 'display'],
       values: {
@@ -31,5 +23,9 @@ module.exports = {
     },
   },
 
-  selectors: field.stateSelectors('.input'),
+  selectors: [
+    ...field.stateSelectors('.input'),
+    ...field.extendedStateSelectors('.input'),
+    ...field.readOnlySelectors('.input'),
+  ],
 };

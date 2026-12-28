@@ -15,11 +15,12 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - `Switch`: a native checkbox with the `switch` role, for an on/off setting, with its own `label`, `description`, and `errorMessage`
 - `RadioGroup` and `Radio`: a native radio group with its own `label`, `description`, and `errorMessage`, and its options. A `Radio` outside a `RadioGroup` throws an error
 - Naming: the types require exactly one of `label`, `aria-label`, or `aria-labelledby` on `Checkbox`, `Switch`, and `Radio`, and a `label` on `RadioGroup`. `Textarea` and `Select` need a name from `FormField`, `Label`, or `aria-label`
-- `Input` keeps its look, props, and tokens
 
 **Visual changes to check**
 
 - Themes: with `data-mode="light"`, a theme's radius, shadow, motion and font overrides used to be ignored; they now apply. Check your custom themes in light mode. Load the tokens before the theme
+- Input: matches Textarea and Select. The border changes colour on hover, is dashed when read-only, and has a second inner line when invalid, so colour is not the only sign. Sizes and props do not change
+- Disabled text in Input is readable: `--lufa-component-input-text-disabled` now points to the tertiary text colour, and also controls Textarea and Select
 - Icon: the glyph now fills its size. `lg` draws at 32px and `xl` at 40px; both used to draw at 24px. Inline icons sit on the text baseline at every size, as `md` already did
 - Container: padding is part of the width. A container no longer overflows its parent, and each `size` is narrower by its inline padding (32px by default)
 - Divider: `spacing` applies above and below a horizontal line, or at the inline start and end of a vertical one, instead of on all four sides. Lines now align with their parent and no longer overflow it
@@ -43,7 +44,7 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 - Link: an explicit `target` and `rel` reach custom components, which no longer receive a default `target="_self"`
 - Portal: no hydration error after server rendering
 - FormField: the label follows a control that sets its own `id`
-- Input: focus stays visible in forced colors. `--lufa-component-input-focus-outline` is now a transparent outline instead of `none`
+- Input: focus stays visible in forced colors. `--lufa-component-input-focus-outline` is now a transparent outline instead of `none`. With reduced motion, its transition stops
 - DotNav, Divider, and the Badge dot stay visible in forced colors
 - Accordion: the indicator follows the text direction, and the summary shows the shared focus ring
 - Badge: the tighter padding of `dot` follows the text direction
@@ -93,4 +94,5 @@ Custom themes
 - In high contrast, the default on-background labels are black. If a theme sets a dark brand or feedback `default` colour without setting the matching on-background variable, the label is black on a dark fill. Set `--lufa-core-color-brand-primary-on-background`, `--lufa-core-color-brand-secondary-on-background` or `--lufa-core-color-feedback-{success,error,warning,info}-on-background`
 - Themes that override `--lufa-core-color-neutral-border-default` or `-strong` should also set `--lufa-core-color-neutral-border-control-default` and `-hover`. In dark mode the control tokens have their own fixed values, so the neutral override does not reach them
 - `--lufa-semantic-interactive-background-active` follows the neutral pressed surface (`--lufa-core-color-neutral-surface-active`) instead of the primary pressed colour. A theme that sets its own value keeps it
+- `--lufa-semantic-ui-border-radius-small` and `--lufa-component-input-border-radius` need a single length: Checkbox and Textarea cap it, and several values give square corners
 - Run `theme-validate --a11y` to find both cases

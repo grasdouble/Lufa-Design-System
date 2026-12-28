@@ -95,7 +95,7 @@
 /* Disabled through a native ancestor, e.g. <fieldset disabled> */
 .select:disabled {
   background-color: var(--lufa-component-input-background-disabled);
-  color: var(--lufa-semantic-ui-text-tertiary);
+  color: var(--lufa-component-input-text-disabled);
   border-color: var(--lufa-component-input-border-disabled);
   cursor: var(--lufa-component-input-state-disabled-cursor);
 }
@@ -170,7 +170,7 @@
 }
 
 .select :is(option, optgroup):disabled {
-  color: var(--lufa-semantic-ui-text-tertiary);
+  color: var(--lufa-component-input-text-disabled);
 }
 
 /* Wrapper — places the chevron over the select and gives it its color */
@@ -189,7 +189,7 @@
 }
 
 .select:disabled + .chevron {
-  color: var(--lufa-semantic-ui-text-tertiary);
+  color: var(--lufa-component-input-text-disabled);
 }
 
 @media (forced-colors: active) {

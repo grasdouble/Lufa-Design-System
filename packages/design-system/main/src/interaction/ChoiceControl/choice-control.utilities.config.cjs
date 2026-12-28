@@ -108,11 +108,12 @@ module.exports = {
 
     // Kinds
     {
-      comment: 'Checkbox — square box; the mark that matches the state is shown',
+      comment: 'Checkbox — square box; the corners are capped, so that no theme makes it look like a radio',
       selector: '.checkbox > .box',
-      properties: { 'border-radius': 'var(--lufa-semantic-ui-border-radius-small)' },
+      properties: { 'border-radius': `min(var(--lufa-semantic-ui-border-radius-small), calc(${BOX_SIZE} / 4))` },
     },
     {
+      comment: 'The mark that matches the state is shown',
       selector: '.box > .mark',
       properties: { display: 'none', width: '100%', height: '100%' },
     },

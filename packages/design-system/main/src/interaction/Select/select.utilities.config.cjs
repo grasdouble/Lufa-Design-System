@@ -7,7 +7,7 @@
 
 const field = require('../field-control.config.cjs');
 
-const DISABLED_TEXT = 'var(--lufa-semantic-ui-text-tertiary)';
+const DISABLED_TEXT = 'var(--lufa-component-input-text-disabled)';
 
 /** Same pairs as `CONTROL_ICON_SIZE`. */
 const ICON_SIZE = { sm: 'xs', md: 'sm', lg: 'md' };
@@ -36,7 +36,7 @@ module.exports = {
   },
 
   selectors: [
-    ...field.stateSelectors('.select', { disabledTextColor: DISABLED_TEXT }),
+    ...field.stateSelectors('.select'),
     ...field.extendedStateSelectors('.select'),
     {
       comment: 'Browsers fade a disabled select, which would undo the contrast of its text',

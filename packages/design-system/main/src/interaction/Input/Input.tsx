@@ -55,6 +55,8 @@ export type InputProps = {
  * Inside `FormField`, label, description, error, required, and invalid state are
  * connected automatically, and the label follows an `id` set on the input.
  * An input disabled by an ancestor `fieldset` looks the same as one disabled directly.
+ * A read-only input stays focusable and has a dashed border; an invalid one has a second
+ * inner line, so color is never the only cue.
  * Keyboard input and Tab navigation follow native input behavior. Themes must
  * retain a visible keyboard focus outline or shadow in both valid and invalid states.
  */
@@ -65,7 +67,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       error = false,
       size = 'md',
       fullWidth,
-      disabled,
       id,
       required,
       'aria-describedby': ariaDescribedBy,
@@ -86,13 +87,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         {...controlProps}
-        disabled={disabled}
         className={clsx(
           styles.input,
           styles[`size-${size}`],
           invalid && styles.error,
           fullWidth && styles.fullWidth,
-          disabled && styles.disabled,
           className
         )}
         {...props}

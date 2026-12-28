@@ -1,15 +1,35 @@
 /**
- * What Textarea, Select, Checkbox, Switch, Radio and RadioGroup have in common: where the props of
- * the consumer go, controlled values, native form participation, and the link with FormField.
- * Their own specs cover the rest.
+ * What the form controls have in common: where the props of the consumer go, controlled values,
+ * native form participation, the link with FormField, and the states of the three text-like fields
+ * (Input, Textarea and Select), which share one stylesheet config. Their own specs cover the rest.
  */
 
 import type { MountResult } from '@playwright/experimental-ct-react';
 import { expect, test } from '@playwright/experimental-ct-react';
 
-import { Checkbox, FormField, Radio, RadioGroup, Select, Switch, Textarea } from '@grasdouble/lufa_design-system';
+import {
+  Checkbox,
+  FormField,
+  Input,
+  Radio,
+  RadioGroup,
+  Select,
+  Switch,
+  Textarea,
+} from '@grasdouble/lufa_design-system';
 
+import type { StyleCase } from '../support/styles';
 import type { ControlName } from './FormControls.harness';
+import { SIZES } from '../support/choice';
+import {
+  expectAccessibleInEveryMode,
+  paintedContrast,
+  setThemeMode,
+  textContrast,
+  THEME_MODES,
+  UI_CONTRAST,
+} from '../support/contrast';
+import { expectStyle, expectStyles, token } from '../support/styles';
 import { ControlContractHarness, ControlledHarness, FormHarness } from './FormControls.harness';
 
 type Locator = ReturnType<MountResult['locator']>;
@@ -26,6 +46,7 @@ const RADIOS = [<Radio key="a" value="a" label="A" />, <Radio key="b" value="b" 
 
 test.describe('Form control contract', () => {
   const change: Record<ControlName, (control: Locator) => Promise<unknown>> = {
+    Input: (control) => control.fill('text'),
     Textarea: (control) => control.fill('text'),
     Select: (control) => control.selectOption('b'),
     Checkbox: (control) => control.click(),
@@ -34,6 +55,7 @@ test.describe('Form control contract', () => {
     RadioGroup: (control) => control.getByRole('radio').click(),
   };
   const subjects = [
+    ['Input', 'INPUT', 'text'],
     ['Textarea', 'TEXTAREA', 'textarea'],
     ['Select', 'SELECT', 'select-one'],
     ['Checkbox', 'INPUT', 'checkbox'],
@@ -67,7 +89,7 @@ test.describe('Form control contract', () => {
       await expect(component.getByTestId('plain')).toBeVisible();
       await expect(component.getByTestId('hidden')).toBeHidden();
       const parts = component.getByTestId('hidden').locator('xpath=following-sibling::*');
-      if (name !== 'Textarea' && name !== 'RadioGroup') {
+      if (!['Input', 'Textarea', 'RadioGroup'].includes(name)) {
         for (const part of await parts.all()) await expect(part).toBeHidden();
       }
     });
@@ -243,5 +265,236 @@ test.describe('Form controls in a FormField', () => {
       await component.getByText('Field', { exact: false }).first().click();
       await expect(subject).toBeFocused();
     });
+  }
+});
+
+type FieldState = { error?: boolean; disabled?: boolean; readOnly?: boolean };
+type FieldProps = FieldState & { size?: 'sm' | 'md' | 'lg'; 'aria-label'?: string; 'data-testid'?: string };
+
+test.describe('Text-like field states', () => {
+  const border = (color: string, line = 'solid') =>
+    `${token('component-input-border-width')} ${line} ${token(`component-input-border-${color}`)}`;
+
+  const DEFAULT = {
+    'background-color': token('component-input-background-default'),
+    color: token('component-input-text-default'),
+    border: border('default'),
+    'border-radius': token('component-input-border-radius'),
+    'outline-style': 'none',
+  };
+  /** The second line inside the border is the cue that is not a color. */
+  const ERROR = {
+    'background-color': token('component-input-background-error'),
+    color: token('component-input-text-default'),
+    border: border('error'),
+    outline: border('error'),
+    'outline-offset': '-2px',
+  };
+  const DISABLED = {
+    'background-color': token('component-input-background-disabled'),
+    color: token('semantic-ui-text-tertiary'),
+    border: border('disabled'),
+    cursor: token('component-input-state-disabled-cursor'),
+    'outline-style': 'none',
+    // Browsers fade a disabled select, which would undo the contrast of its text.
+    opacity: '1',
+  };
+  /** Each state, and the border it has under the pointer. */
+  const STATES: (StyleCase & { props: FieldState; hover: string })[] = [
+    { id: 'default', props: {}, styles: DEFAULT, hover: border('hover') },
+    { id: 'error', props: { error: true }, styles: ERROR, hover: border('error') },
+    {
+      id: 'read-only',
+      props: { readOnly: true },
+      styles: { ...DEFAULT, border: border('default', 'dashed') },
+      // Its text can still be selected, so the field still reacts.
+      hover: border('hover', 'dashed'),
+    },
+    {
+      id: 'read-only with an error',
+      props: { readOnly: true, error: true },
+      styles: { ...ERROR, border: border('error', 'dashed') },
+      hover: border('error', 'dashed'),
+    },
+    ...[{}, { error: true }, { readOnly: true }, { readOnly: true, error: true }].map((props) => ({
+      id: `disabled ${Object.keys(props).join(' ')}`.trim(),
+      props: { ...props, disabled: true },
+      styles: DISABLED,
+      hover: border('disabled'),
+    })),
+  ];
+  const ENABLED = STATES.filter(({ props }) => !props.disabled);
+
+  const fields = [
+    {
+      name: 'Input',
+      states: STATES,
+      render: (props: FieldProps) => <Input key={props['data-testid']} defaultValue="Text" {...props} />,
+    },
+    {
+      name: 'Textarea',
+      states: STATES,
+      render: (props: FieldProps) => <Textarea key={props['data-testid']} defaultValue="Text" {...props} />,
+    },
+    {
+      // HTML has no read-only select.
+      name: 'Select',
+      states: STATES.filter(({ props }) => !props.readOnly),
+      render: ({ readOnly: _, ...props }: FieldProps) => (
+        <Select key={props['data-testid']} {...props}>
+          {OPTIONS}
+        </Select>
+      ),
+    },
+  ];
+
+  for (const { name, states, render } of fields) {
+    const all = (props: FieldProps = {}) =>
+      states.map((state) => render({ ...props, ...state.props, 'aria-label': state.id, 'data-testid': state.id }));
+    const enabled = states.filter((state) => ENABLED.includes(state));
+
+    test(`${name} has the styles of every state, and disabled ones over the others`, async ({ mount }) => {
+      await expectStyles(await mount(<div>{all()}</div>), states);
+    });
+
+    test(`${name} looks disabled inside a disabled fieldset`, async ({ mount }) => {
+      const component = await mount(
+        <fieldset disabled>
+          {enabled.map(({ id, props }) => render({ ...props, 'aria-label': id, 'data-testid': id }))}
+        </fieldset>
+      );
+      await expect(component.getByTestId('default')).toBeDisabled();
+      await expectStyles(
+        component,
+        enabled.map(({ id }) => ({ id, styles: DISABLED }))
+      );
+    });
+
+    test(`${name} changes its border on hover, unless invalid or disabled`, async ({ mount }) => {
+      const component = await mount(<div>{all()}</div>);
+      for (const { id, hover } of states) {
+        await component.getByTestId(id).hover({ force: true });
+        await test.step(id, () => expectStyle(component.getByTestId(id), { border: hover }));
+      }
+    });
+
+    test(`${name} shows its focus over the hover, read-only and error states`, async ({ mount, page }) => {
+      const component = await mount(<div>{all()}</div>);
+      for (const { id, props } of enabled) {
+        const field = component.getByTestId(id);
+        await page.keyboard.press('Tab');
+        await expect(field).toBeFocused();
+        await field.hover();
+        const color = props.error ? 'component-input-focus-error-border' : 'component-input-border-focus';
+        await test.step(id, () =>
+          expectStyle(field, {
+            border: `${token('component-input-border-width')} ${props.readOnly ? 'dashed' : 'solid'} ${token(color)}`,
+            outline: token('component-input-focus-outline'),
+            'box-shadow': token(`component-input-focus-${props.error ? 'error-shadow' : 'shadow'}`),
+          })
+        );
+      }
+    });
+
+    for (const size of SIZES) {
+      test(`${name} has the ${size} size tokens, and the same box in every state`, async ({ mount }) => {
+        const component = await mount(<div>{all({ size })}</div>);
+        await expectStyle(component.getByTestId('default'), {
+          'min-height': token(`component-input-height-${size}`),
+          'padding-block': token(`component-input-padding-${size}-block`),
+          'padding-left': token(`component-input-padding-${size}-inline`),
+          'font-size': token(`component-input-font-size-${size}`),
+        });
+        const boxes = await Promise.all(
+          states.map(({ id }) =>
+            component.getByTestId(id).evaluate((element) => {
+              const { width, height } = element.getBoundingClientRect();
+              const { padding } = getComputedStyle(element);
+              return { width, height, padding, top: element.clientTop, left: element.clientLeft };
+            })
+          )
+        );
+        for (const [index, { id }] of states.entries()) expect.soft(boxes[index], id).toEqual(boxes[0]);
+      });
+    }
+
+    test(`${name} animates its border unless reduced motion is requested`, async ({ mount, page }) => {
+      const component = await mount(<div>{render({ 'aria-label': 'Field', 'data-testid': 'field' })}</div>);
+      await expect(component.getByTestId('field')).toHaveCSS('transition-property', 'border-color, box-shadow');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expectStyle(component.getByTestId('field'), { transition: 'none' });
+    });
+
+    test(`${name} tells its states and its focus apart in forced colors`, async ({ mount, page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      const component = await mount(<div>{all()}</div>);
+      const readLines = (id: string) =>
+        component.getByTestId(id).evaluate((element) => {
+          const { borderTopStyle, outlineStyle, outlineWidth, outlineOffset, outlineColor, backgroundColor } =
+            getComputedStyle(element);
+          const outline = outlineStyle === 'none' ? 'none' : `${outlineStyle} ${outlineWidth} ${outlineOffset}`;
+          return {
+            line: borderTopStyle,
+            outline,
+            visible: !/^rgba\(.*, 0\)$/.test(outlineColor) && outlineColor !== backgroundColor,
+          };
+        });
+      for (const { id, props } of states) {
+        const { line, outline } = await readLines(id);
+        expect.soft({ line, outline }, id).toEqual({
+          line: props.readOnly && !props.disabled ? 'dashed' : 'solid',
+          outline: props.error && !props.disabled ? 'solid 1px -2px' : 'none',
+        });
+      }
+      // The ring is outside the border and twice as thick, so an invalid field still shows its focus.
+      for (const { id } of enabled) {
+        await page.keyboard.press('Tab');
+        await expect(component.getByTestId(id)).toBeFocused();
+        expect.soft(await readLines(id), `${id}, focused`).toMatchObject({ outline: 'solid 2px 0px', visible: true });
+      }
+    });
+
+    test(`${name} passes axe in every mode`, async ({ mount, page }) => {
+      await mount(
+        <div>
+          <FormField label="Default" description="Help.">
+            {render({})}
+          </FormField>
+          {enabled.map(({ id, props: { error, ...props } }) => (
+            <FormField key={id} label={id} errorMessage={error && 'Fix this field.'} required>
+              {render(props)}
+            </FormField>
+          ))}
+        </div>
+      );
+      await expectAccessibleInEveryMode(page);
+    });
+
+    for (const mode of THEME_MODES) {
+      test(`${name} shows its borders, focus ring and disabled text in ${mode} mode`, async ({ mount, page }) => {
+        await setThemeMode(page, mode);
+        const component = await mount(<div>{all()}</div>);
+        const disabled = await paintedContrast(component.getByTestId('disabled'), 'color', 'own');
+        expect.soft(disabled, 'disabled text').toBeGreaterThanOrEqual(textContrast(mode));
+
+        for (const { id, hover } of enabled) {
+          const field = component.getByTestId(id);
+          const expectBorder = async (state: string) => {
+            for (const backdrop of ['own', 'surrounding'] as const) {
+              const contrast = await paintedContrast(field, 'border-top-color', backdrop);
+              expect.soft(contrast, `${id} ${state}, ${backdrop} backdrop`).toBeGreaterThanOrEqual(UI_CONTRAST);
+            }
+          };
+          await expectBorder('at rest');
+          await field.hover();
+          await expectStyle(field, { border: hover });
+          await expectBorder('hovered');
+          await page.keyboard.press('Tab');
+          await expect(field).toBeFocused();
+          const ring = await paintedContrast(field, 'box-shadow', 'surrounding');
+          expect.soft(ring, `${id} focus ring`).toBeGreaterThanOrEqual(UI_CONTRAST);
+        }
+      });
+    }
   }
 });

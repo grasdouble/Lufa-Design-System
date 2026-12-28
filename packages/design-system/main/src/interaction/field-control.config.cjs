@@ -7,13 +7,6 @@
 
 const SIZES = ['sm', 'md', 'lg'];
 
-const disabledStyles = (textColor = 'var(--lufa-component-input-text-disabled)') => ({
-  'background-color': 'var(--lufa-component-input-background-disabled)',
-  color: textColor,
-  'border-color': 'var(--lufa-component-input-border-disabled)',
-  cursor: 'var(--lufa-component-input-state-disabled-cursor)',
-});
-
 const base = {
   display: 'inline-block',
   'box-sizing': 'border-box',
@@ -56,12 +49,17 @@ const utilities = {
   },
 };
 
-/** States every control has. `disabledTextColor` replaces the disabled text token of Input. */
-const stateSelectors = (control, { disabledTextColor } = {}) => [
+/** Disabled, placeholder and focus. */
+const stateSelectors = (control) => [
   {
     comment: 'Disabled through a native ancestor, e.g. <fieldset disabled>',
     selector: `${control}:disabled`,
-    properties: disabledStyles(disabledTextColor),
+    properties: {
+      'background-color': 'var(--lufa-component-input-background-disabled)',
+      color: 'var(--lufa-component-input-text-disabled)',
+      'border-color': 'var(--lufa-component-input-border-disabled)',
+      cursor: 'var(--lufa-component-input-state-disabled-cursor)',
+    },
   },
   {
     comment: 'Placeholder text color',
@@ -89,7 +87,7 @@ const stateSelectors = (control, { disabledTextColor } = {}) => [
   },
 ];
 
-/** States Input does not have: hover, an invalid cue other than color, and reduced motion. */
+/** Hover, an invalid cue other than color, and reduced motion. */
 const extendedStateSelectors = (control) => [
   {
     comment: 'Hover',
@@ -116,4 +114,18 @@ const extendedStateSelectors = (control) => [
   },
 ];
 
-module.exports = { SIZES, base, disabledStyles, extendedStateSelectors, stateSelectors, utilities };
+/**
+ * Read-only, for a control with a `readonly` attribute. Not `:read-only`, which also matches the
+ * input types that have no read-only state, such as `color` or `range`.
+ */
+const readOnlySelectors = (control) => [
+  {
+    comment: 'Read-only — a line style, not a color',
+    selector: `${control}[readonly]:not(:disabled)`,
+    properties: {
+      'border-style': 'dashed',
+    },
+  },
+];
+
+module.exports = { SIZES, base, extendedStateSelectors, readOnlySelectors, stateSelectors, utilities };

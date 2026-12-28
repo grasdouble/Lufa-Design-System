@@ -108,11 +108,12 @@
   --choice-border-width: var(--lufa-semantic-ui-border-width-medium);
 }
 
-/* Checkbox — square box; the mark that matches the state is shown */
+/* Checkbox — square box; the corners are capped, so that no theme makes it look like a radio */
 .checkbox > .box {
-  border-radius: var(--lufa-semantic-ui-border-radius-small);
+  border-radius: min(var(--lufa-semantic-ui-border-radius-small), calc(var(--choice-box-size) / 4));
 }
 
+/* The mark that matches the state is shown */
 .box > .mark {
   display: none;
   width: 100%;

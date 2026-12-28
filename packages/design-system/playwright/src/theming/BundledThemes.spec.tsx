@@ -10,11 +10,12 @@ import { resolve } from 'node:path';
 import type { MountResult } from '@playwright/experimental-ct-react';
 import { expect, test } from '@playwright/experimental-ct-react';
 
-import { Button, Card, Input, Text } from '@grasdouble/lufa_design-system';
+import { Button, Card, Checkbox, Input, Text, Textarea } from '@grasdouble/lufa_design-system';
 
 import type { ThemeMode } from '../support/contrast';
 import { parseThemeCSSContent } from '../../../cli/src/utils/parse-css';
 import { legibleDisabledContrast } from '../../../cli/src/utils/wcag';
+import { drawn, SIZES } from '../support/choice';
 import { paintedContrast, THEME_MODES } from '../support/contrast';
 import { expectStyle, token } from '../support/styles';
 
@@ -118,4 +119,53 @@ test.describe('Bundled themes', () => {
       }
     });
   }
+
+  test('a checkbox keeps straight sides, so it never looks like a radio', async ({ mount, page }) => {
+    const component = await mount(
+      <div>
+        {SIZES.map((size) => (
+          <Checkbox key={size} size={size} aria-label={size} />
+        ))}
+      </div>
+    );
+    for (const { name } of THEMES) {
+      for (const mode of THEME_MODES) {
+        await setTheme(page, name, mode);
+        for (const size of SIZES) {
+          const straight = await drawn(component.getByRole('checkbox', { name: size })).evaluate((box) => {
+            const side = box.getBoundingClientRect().width;
+            return (side - 2 * parseFloat(getComputedStyle(box).borderTopLeftRadius)) / side;
+          });
+          expect.soft(straight, `${name} ${mode} ${size}`).toBeGreaterThanOrEqual(0.5);
+        }
+      }
+    }
+  });
+
+  test('a tall Textarea keeps its text inside its rounded corners', async ({ mount, page }) => {
+    const component = await mount(
+      <div>
+        {SIZES.map((size) => (
+          <Textarea key={size} size={size} aria-label={size} rows={12} />
+        ))}
+      </div>
+    );
+    for (const { name } of THEMES) {
+      for (const mode of THEME_MODES) {
+        await setTheme(page, name, mode);
+        for (const size of SIZES) {
+          // How far the corner of the text area sits outside the curve of the border.
+          const overlap = await component.getByRole('textbox', { name: size }).evaluate((element) => {
+            const style = getComputedStyle(element);
+            const { width, height } = element.getBoundingClientRect();
+            const radius = Math.min(parseFloat(style.borderTopLeftRadius), width / 2, height / 2);
+            const x = radius - parseFloat(style.borderLeftWidth) - parseFloat(style.paddingLeft);
+            const y = radius - parseFloat(style.borderTopWidth) - parseFloat(style.paddingTop);
+            return x > 0 && y > 0 ? Math.hypot(x, y) - radius : 0;
+          });
+          expect.soft(overlap, `${name} ${mode} ${size}`).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
 });

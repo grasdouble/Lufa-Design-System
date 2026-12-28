@@ -354,13 +354,13 @@
           }
         },
         "disabled": {
-          "$value": "{semantic.interactive.text.disabled}",
+          "$value": "{semantic.ui.text.tertiary}",
           "$type": "color",
           "$description": "Input text color (disabled state)",
           "$extensions": {
             "lufa": {
               "category": "input",
-              "useCase": "Dimmed text for disabled input field",
+              "useCase": "Text of a disabled input field, dimmed but still readable",
               "themeable": true,
               "themeLevel": "advanced"
             }

@@ -153,6 +153,7 @@ test.describe('FormField', () => {
     );
     const input = component.getByRole('textbox', { name: 'Email' });
     await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(input).toHaveCSS('outline-style', 'solid');
 
     await component.update(
       <FormField label="Email">
@@ -160,6 +161,7 @@ test.describe('FormField', () => {
       </FormField>
     );
     await expect(input).not.toHaveAttribute('aria-invalid');
+    await expect(input).toHaveCSS('outline-style', 'none');
     await expect(input).toHaveAccessibleDescription('');
   });
 

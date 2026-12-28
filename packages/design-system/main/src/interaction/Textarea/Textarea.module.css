@@ -27,7 +27,7 @@
   color: var(--lufa-component-input-text-default);
   background-color: var(--lufa-component-input-background-default);
   border: var(--lufa-component-input-border-width) solid var(--lufa-component-input-border-default);
-  border-radius: var(--lufa-component-input-border-radius);
+  border-radius: min(var(--lufa-component-input-border-radius), var(--lufa-component-input-padding-md-inline));
   transition:
     border-color var(--lufa-semantic-ui-transition-duration-fast),
     box-shadow var(--lufa-semantic-ui-transition-duration-fast);
@@ -87,7 +87,7 @@
 /* Disabled through a native ancestor, e.g. <fieldset disabled> */
 .textarea:disabled {
   background-color: var(--lufa-component-input-background-disabled);
-  color: var(--lufa-semantic-ui-text-tertiary);
+  color: var(--lufa-component-input-text-disabled);
   border-color: var(--lufa-component-input-border-disabled);
   cursor: var(--lufa-component-input-state-disabled-cursor);
 }
@@ -129,7 +129,7 @@
 }
 
 /* Read-only — a line style, not a color */
-.textarea:read-only:not(:disabled) {
+.textarea[readonly]:not(:disabled) {
   border-style: dashed;
 }
 
