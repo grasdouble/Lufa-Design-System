@@ -1,7 +1,7 @@
 ---
-"@grasdouble/lufa_design-system": minor
-"@grasdouble/lufa_design-system-playwright": patch
-"@grasdouble/lufa_design-system-tokens": minor
+'@grasdouble/lufa_design-system': minor
+'@grasdouble/lufa_design-system-playwright': patch
+'@grasdouble/lufa_design-system-tokens': minor
 ---
 
 feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `Radio`) and `useFormFieldControl`, and fix behaviour and rendering across components
@@ -19,6 +19,7 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 
 **Visual changes to check**
 
+- Themes: with `data-mode="light"`, a theme's radius, shadow, motion and font overrides used to be ignored; they now apply. Check your custom themes in light mode. Load the tokens before the theme
 - Icon: the glyph now fills its size. `lg` draws at 32px and `xl` at 40px; both used to draw at 24px. Inline icons sit on the text baseline at every size, as `md` already did
 - Container: padding is part of the width. A container no longer overflows its parent, and each `size` is narrower by its inline padding (32px by default)
 - Divider: `spacing` applies above and below a horizontal line, or at the inline start and end of a vertical one, instead of on all four sides. Lines now align with their parent and no longer overflow it
@@ -26,7 +27,6 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 **Removed**
 
 - The generated CSS classes `lufa-show-*`, `lufa-hide-from-*`, and `lufa-*-override`. Use the `show`, `hide`, `showFrom`, and `hideFrom` props; the only visibility classes are now `lufa-hide` and `lufa-hide-at-<range>`
-
 - The unused `@headlessui/react` and `@heroicons/react` dependencies. The public API does not change and the install is smaller
 
 **Browser support**
@@ -56,12 +56,15 @@ feat: add form controls (`Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup
 **Contrast and visibility**
 
 Light
+
 - Secondary text is darker: gray.700 (was gray.600)
 - Tertiary text is darker: gray.600 (was gray.500)
 - Warning colour is darker: yellow.750 (was yellow.700)
 - Link: underlined at rest (was a transparent border), thicker on hover and keyboard focus
+- Disabled text token `--lufa-core-color-neutral-text-disabled` is gray.500 (was gray.400)
 
 Dark
+
 - Secondary text is lighter: gray.300 (was gray.400)
 - Tertiary text is lighter: gray.400 (was gray.500)
 - Primary and secondary pressed colours are lighter: blue.200 and purple.200 (were blue.600 and purple.500)
@@ -69,12 +72,16 @@ Dark
 - Info hover and pressed are lighter: blue.200 and blue.100 (were blue.300 and blue.200)
 - Control borders are lighter: gray.500 default and gray.400 hover (were gray.700 and gray.600). They apply to inputs, neutral outline buttons and DotNav dots
 - Invalid input border is lighter: red.300 (was red.700)
+- Disabled text token `--lufa-core-color-neutral-text-disabled` is gray.500 (was gray.600)
 
 High contrast
+
 - Accents are light tints instead of saturated colours: primary blue.300 and primary hover blue.200 (were blue), secondary purple.300 (was purple.600), visited links purple.300 (was purple), error red.300 (was red)
 - Labels on filled buttons are black (were white): primary, secondary, success, error, warning and info
+- Disabled text token `--lufa-core-color-neutral-text-disabled` is gray.400 (was gray.600)
 
 New tokens
+
 - `--lufa-core-color-neutral-border-control-default` and `-hover`
 - `--lufa-semantic-interactive-border-error`, used for invalid input borders
 - `--lufa-semantic-typography-font-weight-normal`, `-medium` and `-semibold`
@@ -82,6 +89,7 @@ New tokens
 - Primitives: `--lufa-primitive-color-yellow-750` and `--lufa-primitive-motion-duration-long`
 
 Custom themes
+
 - In high contrast, the default on-background labels are black. If a theme sets a dark brand or feedback `default` colour without setting the matching on-background variable, the label is black on a dark fill. Set `--lufa-core-color-brand-primary-on-background`, `--lufa-core-color-brand-secondary-on-background` or `--lufa-core-color-feedback-{success,error,warning,info}-on-background`
 - Themes that override `--lufa-core-color-neutral-border-default` or `-strong` should also set `--lufa-core-color-neutral-border-control-default` and `-hover`. In dark mode the control tokens have their own fixed values, so the neutral override does not reach them
 - `--lufa-semantic-interactive-background-active` follows the neutral pressed surface (`--lufa-core-color-neutral-surface-active`) instead of the primary pressed colour. A theme that sets its own value keeps it

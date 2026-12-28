@@ -135,7 +135,7 @@ export const Overview: Story = {
               color: 'var(--lufa-semantic-ui-text-primary)',
             }}
           >
-            Disabled opacity (semantic.interactive.disabled-opacity)
+            Disabled opacity (semantic.interactive.opacity-disabled)
           </div>
           <div
             style={{

@@ -96,14 +96,15 @@ jobs:
       - name: 🧪 Test design tokens
         run: pnpm --filter @grasdouble/lufa_design-system-tokens run test
 
-      - name: 🎨 Test themes
-        run: pnpm --filter @grasdouble/lufa_design-system-themes run test
-
       - name: 🏗️ Build design system
         uses: ./.github/actions/design-system-build
         with:
           build-storybook: 'false'
           build-docusaurus: 'false'
+
+      # Compares each theme with the built base tokens
+      - name: 🎨 Test themes
+        run: pnpm --filter @grasdouble/lufa_design-system-themes run test
 
       - name: ♿ Check default theme contrast
         run: pnpm --filter @grasdouble/lufa_design-system-cli run validate:default-theme

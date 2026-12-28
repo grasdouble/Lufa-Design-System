@@ -69,7 +69,7 @@ Themes override adaptive tokens across several levels. Unlike single-color theme
 - **Neutral Tokens** — Backgrounds, surfaces, borders, text
 - **Semantic Tokens** — Success, Error, Warning, Info states
 - **Component Tokens** — Interactive state contrast where a theme needs a targeted override
-- **Structural Tokens** — Shape, motion, shadows, and background patterns
+- **Structural Tokens** — Shape, motion, shadows, and background patterns. Set them once under `[data-theme='name']`: they apply in every mode
 
 Some themes also customize glow effects. High-contrast modes disable glow where it could reduce legibility.
 

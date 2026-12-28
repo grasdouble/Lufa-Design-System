@@ -112,10 +112,17 @@ You can customize the design system by overriding **semantic** and **component**
 
 ### Override Semantic Tokens
 
+Put structural tokens (radius, shadow, motion, font) in the bare `[data-theme]` block: they apply in every mode. Put colours in one block per mode, light included. In the bare block, a colour would either have no effect, because the base sets it per mode, or show in every mode, high contrast included.
+
 ```css title="src/custom-theme.css"
-/* Load after the Lufa stylesheet. Generated tokens match [data-theme] and [data-theme][data-mode='…'] */
+/* Load after the Lufa stylesheet. */
 [data-theme] {
-  /* ✅ CORRECT: Override semantic tokens for light mode */
+  /* Structural tokens apply in every mode */
+  --lufa-semantic-ui-border-radius-small: 0.75rem;
+}
+
+[data-theme][data-mode='light'] {
+  /* ✅ CORRECT: Override colours for light mode. Applies when data-mode is set (useTheme always sets it) */
   --lufa-semantic-ui-background-page: #f0f9ff;
   --lufa-semantic-ui-text-primary: #0c4a6e;
   --lufa-component-button-type-solid-variant-primary-background-default: #0284c7;
@@ -279,7 +286,6 @@ Always use **semantic tokens** (e.g., `--lufa-semantic-ui-text-primary`) instead
 Create a complete theme by overriding semantic and component tokens:
 
 ```css title="src/themes/brand-theme.css"
-[data-theme],
 [data-theme][data-mode='light'] {
   /* Brand Colors - Light Mode */
   --lufa-component-button-type-solid-variant-primary-background-default: #6366f1;
@@ -293,16 +299,18 @@ Create a complete theme by overriding semantic and component tokens:
   /* Text Colors - Light Mode */
   --lufa-semantic-ui-text-primary: #111827;
   --lufa-semantic-ui-text-secondary: #6b7280;
-  --lufa-semantic-ui-text-tertiary: #9ca3af;
+  --lufa-semantic-ui-text-tertiary: #6b7280;
 
   /* Border Colors - Light Mode */
   --lufa-semantic-ui-border-default: #e5e7eb;
+}
 
-  /* Spacing & Layout (mode-independent) */
+[data-theme] {
+  /* Spacing & Layout (structural: apply in every mode) */
   --lufa-semantic-ui-spacing-default: 16px;
   --lufa-semantic-ui-spacing-comfortable: 24px;
 
-  /* Border Radius (mode-independent) */
+  /* Border Radius (structural: apply in every mode) */
   --lufa-semantic-ui-border-radius-default: 12px;
   --lufa-semantic-ui-border-radius-large: 16px;
 }

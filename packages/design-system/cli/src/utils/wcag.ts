@@ -193,6 +193,14 @@ export function requiredContrast(type: ContrastType, mode: ThemeMode): number {
   return type === 'text' && mode === 'high-contrast' ? WCAG_LEVELS.AAA_NORMAL_TEXT : WCAG_LEVELS.AA_NORMAL_TEXT;
 }
 
+/**
+ * Floor for disabled text. WCAG exempts it, so this is a legibility floor, not a conformance level:
+ * the large-text minimum, and AA in high-contrast mode, which people choose to read more easily.
+ */
+export function legibleDisabledContrast(mode: ThemeMode): number {
+  return mode === 'high-contrast' ? WCAG_LEVELS.AA_NORMAL_TEXT : WCAG_LEVELS.AA_LARGE_TEXT;
+}
+
 export function meetsWCAG_AA_Text(contrastRatio: number): boolean {
   return contrastRatio >= WCAG_LEVELS.AA_NORMAL_TEXT;
 }

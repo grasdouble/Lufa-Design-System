@@ -102,7 +102,7 @@ const primary = tokens.core.color.brand.primary; // "#2563eb"
   background-color: var(--lufa-semantic-ui-overlay-backdrop);
 }
 .button:disabled {
-  opacity: var(--lufa-semantic-interactive-disabled-opacity);
+  opacity: var(--lufa-semantic-interactive-opacity-disabled);
 }
 
 /* ✅ ACCEPTABLE — primitive alpha for exact values */

@@ -149,6 +149,7 @@ describe('Default theme contrast', () => {
     expect(result?.violations).toEqual([]);
     expect(result?.skippedChecks.map(({ foreground }) => foreground)).toEqual(unresolvable);
     expect(result?.totalChecks).toBeGreaterThan(0);
+    expect(result?.faintDisabledText).toEqual([]);
   });
 
   it.each(shippedDefects)(

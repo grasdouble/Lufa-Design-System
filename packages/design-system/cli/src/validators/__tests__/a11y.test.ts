@@ -305,4 +305,24 @@ describe('A11y Validator', () => {
       ['high-contrast', 1],
     ]);
   });
+
+  it('warns about disabled text under the legibility floor, without failing', () => {
+    const disabledTokens = (text: string) => `
+      --lufa-semantic-interactive-text-disabled: ${text};
+      --lufa-semantic-interactive-background-disabled: #fff;`;
+    const content = `
+      [data-theme='test'] { ${disabledTokens('#ddd')} }
+      [data-theme='test'][data-mode='dark'] { ${disabledTokens('#949494')} }
+      [data-theme='test'][data-mode='high-contrast'] { ${disabledTokens('#949494')} }
+    `;
+
+    const result = validateA11yContent(content, new Map(), []);
+
+    expect(result.valid).toBe(true);
+    expect(result.modes.map(({ mode, faintDisabledText }) => [mode, faintDisabledText])).toEqual([
+      ['light', [expect.objectContaining({ ratio: 1.36, recommended: 3 })]],
+      ['dark', []],
+      ['high-contrast', [expect.objectContaining({ ratio: 3.03, recommended: 4.5 })]],
+    ]);
+  });
 });

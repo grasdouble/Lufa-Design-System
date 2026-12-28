@@ -50,14 +50,14 @@ Alpha overlays: `--lufa-primitive-color-alpha-black-{8|12|20}` / `white-{8|12|20
 Colors adapt automatically via CSS data attributes:
 
 ```css
-:root {
-  --lufa-core-color-brand-primary: #2563eb;
+[data-theme][data-mode='light'] {
+  --lufa-core-color-brand-primary-default: #2563eb;
 }
-[data-theme='dark'] {
-  --lufa-core-color-brand-primary: #3b82f6;
+[data-theme][data-mode='dark'] {
+  --lufa-core-color-brand-primary-default: #3b82f6;
 }
-[data-theme='high-contrast'] {
-  --lufa-core-color-brand-primary: #93c5fd;
+[data-theme][data-mode='high-contrast'] {
+  --lufa-core-color-brand-primary-default: #93c5fd;
 }
 ```
 

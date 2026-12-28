@@ -75,3 +75,19 @@ Every skipped pair includes its reason, such as a missing token, an unresolved
 `var()` chain, or an unsupported/translucent background whose final rendered
 color depends on page context. Skips are reported as warnings and do not change
 the validation exit code; actual WCAG violations still exit with code `1`.
+
+## Warnings
+
+Warnings are printed but do not change the exit code.
+
+- **Override with no effect**: printed by the completeness check (full run and `--completeness`). A theme declaration in `light`, `dark`, or `high-contrast` that the default theme sets for the same mode is reported with its line:
+
+  ```text
+  ⚠ [dark] --lufa-semantic-ui-text-primary (line 14) has no effect: the default theme sets it for this mode
+  ```
+
+- **Faint disabled text**: printed by the A11y check. Disabled text pairs (`--lufa-semantic-interactive-text-disabled` on its background, and `--lufa-component-input-text-disabled` on `--lufa-component-input-background-disabled`) are reported when they fall below 3:1 in `light` and `dark`, or 4.5:1 in `high-contrast`:
+
+  ```text
+  ⚠ --lufa-component-input-text-disabled on --lufa-component-input-background-disabled — 2.4:1 (disabled text is hard to read under 3:1)
+  ```

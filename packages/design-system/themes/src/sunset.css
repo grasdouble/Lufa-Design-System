@@ -53,7 +53,7 @@
   --lufa-core-color-neutral-text-primary: #431407;
   --lufa-core-color-neutral-text-secondary: #7c2d12;
   --lufa-core-color-neutral-text-tertiary: #9a3412;
-  --lufa-core-color-neutral-text-disabled: #fed7aa;
+  --lufa-core-color-neutral-text-disabled: #bd7556;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #047857;
@@ -123,7 +123,7 @@
   --lufa-core-color-neutral-text-primary: #fff7ed;
   --lufa-core-color-neutral-text-secondary: #fdba74;
   --lufa-core-color-neutral-text-tertiary: #fb923c;
-  --lufa-core-color-neutral-text-disabled: #2d1610;
+  --lufa-core-color-neutral-text-disabled: #9c5928;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #34d399;
@@ -191,7 +191,7 @@
   --lufa-core-color-neutral-text-primary: #ffffff;
   --lufa-core-color-neutral-text-secondary: #ffffff;
   --lufa-core-color-neutral-text-tertiary: #ff8000;
-  --lufa-core-color-neutral-text-disabled: #442200;
+  --lufa-core-color-neutral-text-disabled: #b95d00;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #32cd32;

@@ -1,5 +1,6 @@
 import StyleDictionary from 'style-dictionary';
 
+import { cssVariablesWithModes, getModes } from './build/formats/css-variables-with-modes.js';
 import wcagPreprocessor from './build/preprocessors/add-wcag-metadata.js';
 import { shadowCssShorthandCustom } from './build/transforms/shadow-css-shorthand-custom.js';
 import { sizeRemFluid } from './build/transforms/size-rem-fluid.js';
@@ -83,14 +84,6 @@ StyleDictionary.registerFormat({
     return JSON.stringify(output, null, 2);
   },
 });
-
-/**
- * Mode values as written in the token source.
- *
- * Style Dictionary also resolves references inside $extensions, always to the light value, so the
- * transformed copy is wrong for a mode value that references a token which itself changes by mode.
- */
-const getModes = (token) => token.original?.$extensions?.lufa?.modes;
 
 /**
  * Custom format: CSS themeable token template
@@ -204,135 +197,8 @@ StyleDictionary.registerFormat({
   },
 });
 
-/**
- * Custom format: CSS with multi-mode support (Simplified)
- *
- * Generates CSS with [data-mode] selectors for light, dark, and high-contrast modes.
- *
- * Infers mode-awareness from presence of 'modes' object (no modeAware flag needed).
- * Light mode is implicit ($value), only dark and high-contrast need to be in modes.
- *
- * @see ADR-013: Token Metadata Simplification
- */
-StyleDictionary.registerFormat({
-  name: 'css/variables-with-modes',
-  format: ({ dictionary, options }) => {
-    const prefix = options.prefix || 'lufa';
-    const { outputReferences } = options;
-
-    // Helper: Resolve token value or reference (handles multiple {ref} in one value)
-    const formatValue = (token) => {
-      if (
-        outputReferences &&
-        token.original.$value &&
-        typeof token.original.$value === 'string' &&
-        token.original.$value.includes('{')
-      ) {
-        // Handle single or multiple {ref} in one value
-        return token.original.$value.replace(/\{([^}]+)\}/g, (_, refContent) => {
-          const refPath = refContent.split('.');
-          return `var(--${prefix}-${refPath.join('-')})`;
-        });
-      }
-      // Return the transformed value (SD v5: lives in token.$value after transforms, token.value is undefined)
-      // Fallback chain: transformed $value → legacy value → original $value (raw)
-      return token.$value ?? token.value ?? token.original?.$value;
-    };
-
-    // Helper: Check if token has modes (mode-aware is inferred)
-    const hasModes = (token) => {
-      const modes = getModes(token);
-      return modes && typeof modes === 'object' && Object.keys(modes).length > 0;
-    };
-
-    // Separate tokens with and without modes
-    const tokensWithModes = [];
-    const tokensWithoutModes = [];
-
-    dictionary.allTokens.forEach((token) => {
-      if (hasModes(token)) {
-        const modes = getModes(token);
-        tokensWithModes.push({ token, modes });
-      } else {
-        tokensWithoutModes.push(token);
-      }
-    });
-
-    let output = '/**\n * Do not edit directly, this file was auto-generated.\n */\n\n';
-
-    // 1. Light mode ([data-mode='light'] only - no :root)
-    // Light mode uses $value (implicit)
-    output += "[data-theme],\n[data-theme][data-mode='light'] {\n";
-
-    // Tokens without modes (immutable - always same value)
-    tokensWithoutModes.forEach((token) => {
-      const cssVarName = `--${prefix}-${token.path.join('-')}`;
-      const value = formatValue(token);
-      const comment = token.$description ? ` /** ${token.$description} */` : '';
-      output += `  ${cssVarName}: ${value};${comment}\n`;
-    });
-
-    // Tokens with modes (light mode = $value)
-    tokensWithModes.forEach(({ token }) => {
-      const cssVarName = `--${prefix}-${token.path.join('-')}`;
-      const value = formatValue(token); // Light = $value (implicit)
-      const comment = token.$description ? ` /** ${token.$description} */` : '';
-      output += `  ${cssVarName}: ${value};${comment}\n`;
-    });
-
-    output += '}\n\n';
-
-    // 2. Dark mode
-    if (tokensWithModes.length > 0) {
-      output += "[data-theme][data-mode='dark'] {\n";
-      tokensWithModes.forEach(({ token, modes }) => {
-        const cssVarName = `--${prefix}-${token.path.join('-')}`;
-        let darkValue = modes.dark;
-
-        if (!darkValue) {
-          console.warn(`⚠️  Token ${token.path.join('.')} has modes but missing 'dark' - using $value`);
-          darkValue = formatValue(token);
-        }
-
-        // Resolve reference if needed (handles multiple {ref} in one value)
-        if (typeof darkValue === 'string' && darkValue.includes('{')) {
-          darkValue = darkValue.replace(/\{([^}]+)\}/g, (_, refContent) => {
-            const refPath = refContent.split('.');
-            return `var(--${prefix}-${refPath.join('-')})`;
-          });
-        }
-
-        output += `  ${cssVarName}: ${darkValue};\n`;
-      });
-      output += '}\n\n';
-
-      // 3. High contrast mode (optional - fallback to dark if missing)
-      output += "[data-theme][data-mode='high-contrast'] {\n";
-      tokensWithModes.forEach(({ token, modes }) => {
-        const cssVarName = `--${prefix}-${token.path.join('-')}`;
-        let highContrastValue = modes['high-contrast'];
-
-        // If no high-contrast, fallback to dark mode
-        if (!highContrastValue) {
-          highContrastValue = modes.dark;
-        }
-
-        // Resolve reference if needed
-        if (typeof highContrastValue === 'string' && highContrastValue.includes('{')) {
-          highContrastValue = highContrastValue.replace(/\{([^}]+)\}/g, (_, refContent) => {
-            const refPath = refContent.split('.');
-            return `var(--${prefix}-${refPath.join('-')})`;
-          });
-        }
-
-        output += `  ${cssVarName}: ${highContrastValue};\n`;
-      });
-      output += '}\n';
-    }
-
-    return output;
-  },
-});
+// Register multi-mode CSS format (tokens.css)
+StyleDictionary.registerFormat(cssVariablesWithModes);
 
 export default {
   log: {

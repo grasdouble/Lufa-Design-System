@@ -128,7 +128,7 @@ These 5 principles are **mandatory** for all design system work. Violations shou
 
 **Orthogonal Relationship:**
 
-- Modes and themes combine independently: 3 modes × 9 themes = **27 configurations**
+- Modes and themes combine independently: 3 modes × 11 themes (default plus 10 bundled) = **33 configurations**
 - Example: Ocean theme + Dark mode ✅
 - Example: Forest theme + High-contrast mode ✅
 
@@ -592,7 +592,7 @@ Level 1: Foundation Tokens (111 tokens)
 **Purpose:** Brand customization, visual identity  
 **Implementation:** CSS variable overrides
 
-**Available Themes (9 total):**
+**Available Themes (11 total, default plus 10 bundled):**
 
 1. **Default** - Blue (#2563eb) and purple (#9333ea)
 2. **Ocean** 🌊 - Cyan (#0891b2) and teal (#0d9488)
@@ -604,16 +604,32 @@ Level 1: Foundation Tokens (111 tokens)
 8. **Volcano** 🌋 - Red (#ef4444) and orange (#f97316)
 9. **Coffee** ☕ - Brown (#92400e) and amber (#d97706)
 10. **Volt** ⚡ - Lime (#84cc16) and yellow (#eab308)
+11. **Steampunk** ⚙️ - Brown (#8b4513) and green (#1f5a37)
 
 **Implementation:**
 
 ```css
 /* themes/ocean.css */
+/* Structural tokens have no mode: one bare block applies in every mode */
 [data-theme='ocean'] {
-  /* Override only brand tokens */
-  --lufa-core-color-brand-primary: var(--lufa-primitive-color-cyan-600);
-  --lufa-core-color-brand-primary-hover: var(--lufa-primitive-color-cyan-700);
-  /* Only 6 overrides cascade to 27+ derived tokens */
+  --lufa-semantic-ui-border-radius-small: var(--lufa-primitive-radius-scale-lg);
+}
+
+/* Colours differ by mode: one block for light, one for dark, one for high contrast */
+[data-theme='ocean'],
+[data-theme='ocean'][data-mode='light'] {
+  --lufa-core-color-brand-primary-default: #0e7490;
+  --lufa-core-color-brand-primary-hover: #0c2236;
+}
+
+[data-theme='ocean'][data-mode='dark'] {
+  --lufa-core-color-brand-primary-default: #22d3ee;
+  --lufa-core-color-brand-primary-hover: #67e8f9;
+}
+
+[data-theme='ocean'][data-mode='high-contrast'] {
+  --lufa-core-color-brand-primary-default: #00ffff;
+  --lufa-core-color-brand-primary-hover: #33ffff;
 }
 ```
 
@@ -627,7 +643,7 @@ Level 1: Foundation Tokens (111 tokens)
 
 ### 3.4 Theme Combination Matrix
 
-**Total Configurations:** 3 modes × 9 themes = **27 configurations**
+**Total Configurations:** 3 modes × 11 themes = **33 configurations**
 
 | Mode / Theme      | Default | Ocean | Forest | Matrix | ... | Volt |
 | ----------------- | ------- | ----- | ------ | ------ | --- | ---- |
@@ -670,10 +686,10 @@ Level 1: Foundation Tokens (111 tokens)
 2. **Customize Tokens:**
 
    ```css
-   [data-theme='my-brand'] {
-     --lufa-core-color-brand-primary: #ff6b6b;
+   [data-theme='my-brand'][data-mode='light'] {
+     --lufa-core-color-brand-primary-default: #ff6b6b;
      --lufa-core-color-brand-primary-hover: #ff5252;
-     /* ...customize tokens */
+     /* ...customize tokens; repeat the colour block for [data-mode='dark'] and [data-mode='high-contrast'] */
    }
    ```
 
@@ -1480,7 +1496,7 @@ pnpm ds:storybook:dev
 
 - ✅ 453 design tokens (4-level architecture)
 - ✅ 7 production components (599 tests, 99.8% pass rate)
-- ✅ 9 themes (light + dark mode)
+- ✅ 11 themes (default plus 10 bundled), in light, dark and high-contrast modes
 - ✅ 100/100 accessibility score (WCAG AA)
 - ✅ 43KB gzipped bundle (<50KB target)
 - ✅ 8ms CSS cascade (<16ms target)

@@ -13,6 +13,7 @@ import { WCAG_LEVELS } from './utils/wcag.js';
 import { validateA11y } from './validators/a11y.js';
 import { validateCompleteness } from './validators/completeness.js';
 import { validateFormat } from './validators/format.js';
+import { findLostOverridesInFile } from './validators/overrides.js';
 
 type TemplateLevel = ThemeLevel;
 
@@ -116,6 +117,14 @@ function printA11yResult(result: A11yResult): void {
     for (const { foreground, background, reason } of modeResult.skippedChecks) {
       console.log(chalk.yellow(`      ${foreground} on ${background} — skipped: ${reason}`));
     }
+
+    for (const { foreground, background, ratio, recommended } of modeResult.faintDisabledText) {
+      console.log(
+        chalk.yellow(
+          `      ⚠ ${foreground} on ${background} — ${ratio}:1 (disabled text is hard to read under ${recommended}:1)`
+        )
+      );
+    }
   }
 }
 
@@ -134,6 +143,14 @@ function printCompletenessResult(result: CompletenessResult): void {
   }
 }
 
+function printLostOverrides(file: string): void {
+  for (const { mode, token, line } of findLostOverridesInFile(file)) {
+    console.log(
+      chalk.yellow(`  ⚠ [${mode}] ${token} (line ${line}) has no effect: the default theme sets it for this mode`)
+    );
+  }
+}
+
 async function runCheckAll(file: string, level: ThemeLevel): Promise<boolean> {
   const [properties, completenessResult, a11yResult] = await Promise.all([
     parseCSSFile(file),
@@ -143,6 +160,7 @@ async function runCheckAll(file: string, level: ThemeLevel): Promise<boolean> {
   const formatResult = validateFormat(properties);
 
   printCompletenessResult(completenessResult);
+  printLostOverrides(file);
 
   if (!formatResult.valid) {
     for (const { token, line, expectedFormat } of formatResult.errors) {
@@ -168,6 +186,7 @@ async function runCheckA11y(file: string): Promise<boolean> {
 async function runCheckCompleteness(file: string, level: ThemeLevel): Promise<boolean> {
   const result = await validateCompleteness(file, level);
   printCompletenessResult(result);
+  printLostOverrides(file);
   return result.valid;
 }
 

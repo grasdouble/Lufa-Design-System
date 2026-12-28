@@ -269,11 +269,19 @@ document.documentElement.setAttribute('data-theme', 'ocean');
 
 ```css
 /* ocean.css */
+/* Structural tokens have no mode: one bare block applies in every mode */
 [data-theme='ocean'] {
-  /* Override core tokens */
-  --lufa-core-color-primary: var(--lufa-primitive-color-blue-600);
-  --lufa-core-color-secondary: var(--lufa-primitive-color-teal-600);
-  /* ... */
+  --lufa-semantic-ui-border-radius-small: var(--lufa-primitive-radius-scale-lg);
+}
+
+/* Colours differ by mode: one block per mode */
+[data-theme='ocean'],
+[data-theme='ocean'][data-mode='light'] {
+  --lufa-core-color-brand-primary-default: #0e7490;
+}
+
+[data-theme='ocean'][data-mode='dark'] {
+  --lufa-core-color-brand-primary-default: #22d3ee;
 }
 ```
 

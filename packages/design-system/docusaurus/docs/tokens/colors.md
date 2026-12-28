@@ -94,7 +94,7 @@ Use semantic opacity tokens for UI states, and primitive alpha tokens only when 
 | Pressed overlay     | `--lufa-semantic-ui-overlay-pressed`              | Semantic |
 | Selected overlay    | `--lufa-semantic-ui-overlay-selected`             | Semantic |
 | Scrim               | `--lufa-semantic-ui-scrim`                        | Semantic |
-| Disabled opacity    | `--lufa-semantic-interactive-disabled-opacity`    | Semantic |
+| Disabled opacity    | `--lufa-semantic-interactive-opacity-disabled`    | Semantic |
 | Loading opacity     | `--lufa-semantic-interactive-loading-opacity`     | Semantic |
 | Placeholder opacity | `--lufa-semantic-interactive-placeholder-opacity` | Semantic |
 

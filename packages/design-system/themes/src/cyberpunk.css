@@ -53,7 +53,7 @@
   --lufa-core-color-neutral-text-primary: #330033;
   --lufa-core-color-neutral-text-secondary: #660066;
   --lufa-core-color-neutral-text-tertiary: #990099;
-  --lufa-core-color-neutral-text-disabled: #ffccff;
+  --lufa-core-color-neutral-text-disabled: #c35fc3;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #007b4f;
@@ -131,6 +131,7 @@
   --lufa-core-color-neutral-surface-default: #1a0033;
   --lufa-core-color-neutral-surface-hover: #26004d;
   --lufa-core-color-neutral-surface-raised: var(--lufa-core-color-neutral-surface-hover);
+  --lufa-core-color-neutral-surface-active: #1a0033;
   --lufa-core-color-neutral-border-default: #cc00ff;
   --lufa-core-color-neutral-border-strong: #ff00ff;
   --lufa-core-color-neutral-border-control-default: var(--lufa-core-color-neutral-border-default);
@@ -138,7 +139,7 @@
   --lufa-core-color-neutral-text-primary: #00ffff;
   --lufa-core-color-neutral-text-secondary: #ffabff;
   --lufa-core-color-neutral-text-tertiary: #b366ff;
-  --lufa-core-color-neutral-text-disabled: #1a0033;
+  --lufa-core-color-neutral-text-disabled: #7e43b9;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #00ff9f;
@@ -193,7 +194,7 @@
   --lufa-component-button-type-outline-variant-destructive-border-active: #000000;
   --lufa-component-button-type-outline-variant-warning-border-active: #000000;
   --lufa-component-button-type-outline-variant-info-border-active: #000000;
-  --lufa-component-button-type-outline-variant-neutral-border-active: #00ffff; /* neutral-text-primary on #4b5563 = 6.03:1 */
+  --lufa-component-button-type-outline-variant-neutral-border-active: #00ffff; /* neutral-text-primary on #1a0033 = 15.34:1 */
   --lufa-component-button-type-outline-variant-neutral-background-active: #1a0033; /* override HC gray-300 fallback; #00ffff on #1a0033 = 15.34:1 */
   /* Interactive: fix text-active (#00ffff on #dd00dd = 3.77) — use dark bg + white text (both pairs pass) */
   --lufa-semantic-interactive-background-active: #660066;
@@ -225,23 +226,26 @@
   --lufa-core-color-neutral-text-primary: #ffffff;
   --lufa-core-color-neutral-text-secondary: #00ffff;
   --lufa-core-color-neutral-text-tertiary: #ff4aff;
-  --lufa-core-color-neutral-text-disabled: #330066;
+  --lufa-core-color-neutral-text-disabled: #c138c1;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #00ff9f;
   --lufa-core-color-feedback-success-subtle: #000000;
   --lufa-core-color-feedback-success-border: #00ff9f;
   --lufa-core-color-feedback-success-hover: #7fffbf;
+  --lufa-core-color-feedback-success-active: #00ff9f;
   --lufa-core-color-feedback-success-on-background: #000000;
   --lufa-core-color-feedback-error-default: #ff66a8;
   --lufa-core-color-feedback-error-subtle: #000000;
   --lufa-core-color-feedback-error-border: #ff006e;
   --lufa-core-color-feedback-error-hover: #ff4499;
+  --lufa-core-color-feedback-error-active: #ff006e;
   --lufa-core-color-feedback-error-on-background: #000000;
   --lufa-core-color-feedback-warning-default: #ffd700;
   --lufa-core-color-feedback-warning-subtle: #000000;
   --lufa-core-color-feedback-warning-border: #ffd700;
   --lufa-core-color-feedback-warning-hover: #ffe44d;
+  --lufa-core-color-feedback-warning-active: #ffd700;
   --lufa-core-color-feedback-warning-on-background: #000000;
   --lufa-core-color-feedback-info-default: #00f5ff;
   --lufa-core-color-feedback-info-subtle: #000000;

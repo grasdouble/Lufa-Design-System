@@ -64,7 +64,7 @@
   --lufa-core-color-neutral-text-primary: #450a0a;
   --lufa-core-color-neutral-text-secondary: #7f1d1d;
   --lufa-core-color-neutral-text-tertiary: #991b1b;
-  --lufa-core-color-neutral-text-disabled: #fecaca;
+  --lufa-core-color-neutral-text-disabled: #c37575;
 
   /* Feedback — active states (dark so white text passes 4.5:1) */
   --lufa-core-color-feedback-success-default: #15803d;
@@ -136,7 +136,7 @@
   --lufa-core-color-neutral-text-primary: #fef2f2;
   --lufa-core-color-neutral-text-secondary: #fca5a5;
   --lufa-core-color-neutral-text-tertiary: #f87171;
-  --lufa-core-color-neutral-text-disabled: #1a0a0a;
+  --lufa-core-color-neutral-text-disabled: #9d4747;
 
   /* Feedback — active states (bright so they show on dark surface-active)
      on-background uses black because feedback BGs are bright in dark mode */
@@ -210,23 +210,26 @@
   --lufa-core-color-neutral-text-primary: #ffffff;
   --lufa-core-color-neutral-text-secondary: #ffffff;
   --lufa-core-color-neutral-text-tertiary: #ff704d;
-  --lufa-core-color-neutral-text-disabled: #441111;
+  --lufa-core-color-neutral-text-disabled: #c1553a;
 
   /* Feedback — on-background uses black because HC feedback BGs are bright */
   --lufa-core-color-feedback-success-default: #76ff03;
   --lufa-core-color-feedback-success-subtle: #000000;
   --lufa-core-color-feedback-success-border: #76ff03;
   --lufa-core-color-feedback-success-hover: #b2ff59;
+  --lufa-core-color-feedback-success-active: #76ff03;
   --lufa-core-color-feedback-success-on-background: #000000;
   --lufa-core-color-feedback-error-default: #ff6b88;
   --lufa-core-color-feedback-error-subtle: #000000;
   --lufa-core-color-feedback-error-border: #ff1744;
   --lufa-core-color-feedback-error-hover: #ff5252;
+  --lufa-core-color-feedback-error-active: #ff1744;
   --lufa-core-color-feedback-error-on-background: #000000;
   --lufa-core-color-feedback-warning-default: #ff9100;
   --lufa-core-color-feedback-warning-subtle: #000000;
   --lufa-core-color-feedback-warning-border: #ff9100;
   --lufa-core-color-feedback-warning-hover: #ffab40;
+  --lufa-core-color-feedback-warning-active: #ff9100;
   --lufa-core-color-feedback-warning-on-background: #000000;
   --lufa-core-color-feedback-info-default: #00b8d4;
   --lufa-core-color-feedback-info-subtle: #000000;

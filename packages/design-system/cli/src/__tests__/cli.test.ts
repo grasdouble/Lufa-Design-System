@@ -89,6 +89,34 @@ describe('CLI behavior', () => {
     expect(runCli(['theme-validate', invalidFile, '--format'], cwd).status).toBe(1);
   });
 
+  it.each(['starter', 'extended', 'advanced'])('gives no theme warning for a fresh %s template', (level) => {
+    const cwd = mkdtempSync(join(tmpdir(), 'lufa-cli-'));
+    runCli(['theme-template', level, '--output-name', 'theme'], cwd);
+
+    const result = runCli(['theme-validate', 'theme.css', '--level', level], cwd);
+
+    expect(result.status).toBe(0);
+    expect(result.stdout).not.toMatch(/has no effect|hard to read/);
+  });
+
+  it('warns about lost overrides and faint disabled text without changing the exit code', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'lufa-cli-'));
+    const file = join(cwd, 'theme.css');
+    runCli(['theme-template', '--output-name', 'theme'], cwd);
+    const token = '--lufa-core-color-neutral-text-disabled';
+    const [light, dark, ...rest] = readFileSync(file, 'utf-8').split(new RegExp(`${token}: [^;]+;`));
+    // Faint in light mode, and missing in dark mode, where the default theme then wins.
+    writeFileSync(file, `${light}${token}: #eeeeee;${dark}${rest.join(`${token}: #ffffff;`)}`, 'utf-8');
+
+    const result = runCli(['theme-validate', file], cwd);
+
+    expect(result.stdout).toContain(`[dark] ${token} (line`);
+    expect(result.stdout).toMatch(/text-disabled on .*background-disabled — 1\.\d+:1 .*under 3:1/);
+    expect(result.status).toBe(0);
+    expect(runCli(['theme-validate', file, '--a11y'], cwd).status).toBe(0);
+    expect(runCli(['theme-validate', file, '--completeness'], cwd).stdout).toContain(`[dark] ${token} (line`);
+  });
+
   it('validates directory files in deterministic name order', () => {
     const cwd = mkdtempSync(join(tmpdir(), 'lufa-cli-'));
     writeFileSync(join(cwd, 'z-last.css'), ':root {}', 'utf-8');

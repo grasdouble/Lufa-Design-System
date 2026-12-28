@@ -227,17 +227,17 @@
             }
           },
           "disabled": {
-            "$value": "{primitive.color.gray.400}",
+            "$value": "{primitive.color.gray.500}",
             "$type": "color",
-            "$description": "Disabled text color - lowest contrast for inactive elements",
+            "$description": "Disabled text color - weaker than tertiary, for inactive elements. Reaches at least 3:1 on the default surface, and 4.5:1 in high contrast, so that it stays readable.",
             "$extensions": {
               "lufa": {
                 "category": "neutral",
                 "role": "content",
                 "useCase": "Disabled input text, disabled labels, inactive menu items",
                 "modes": {
-                  "dark": "{primitive.color.gray.600}",
-                  "high-contrast": "{primitive.color.gray.600}"
+                  "dark": "{primitive.color.gray.500}",
+                  "high-contrast": "{primitive.color.gray.400}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
