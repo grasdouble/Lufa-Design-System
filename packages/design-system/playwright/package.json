@@ -13,7 +13,6 @@
   "main": "index.js",
   "scripts": {
     "compress-snapshots": "bash scripts/compress-snapshots-manual.sh",
-    "docker:update-snapshots-linux": "bash scripts/docker-update-snapshots-linux.sh",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "prettier:check": "prettier --check .",

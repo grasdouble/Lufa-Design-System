@@ -4,10 +4,10 @@ Two scripts compress the PNG snapshots with [oxipng](https://github.com/shssoich
 
 ## Scripts
 
-| Script                                    | When                                                                                                         | Files                   | Without `oxipng`          |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------- | ------------------------- |
-| `scripts/compress-snapshots-precommit.sh` | At each commit, through `lint-staged`                                                                        | The staged snapshots    | Prints a warning, exits 0 |
-| `scripts/compress-snapshots-manual.sh`    | `pnpm compress-snapshots`, and after `pnpm test-ct:update-snapshots` or `pnpm docker:update-snapshots-linux` | All of `__snapshots__/` | Stops with an error       |
+| Script                                    | When                                                                 | Files                   | Without `oxipng`          |
+| ----------------------------------------- | -------------------------------------------------------------------- | ----------------------- | ------------------------- |
+| `scripts/compress-snapshots-precommit.sh` | At each commit, through `lint-staged`                                | The staged snapshots    | Prints a warning, exits 0 |
+| `scripts/compress-snapshots-manual.sh`    | `pnpm compress-snapshots`, and after `pnpm test-ct:update-snapshots` | All of `__snapshots__/` | Stops with an error       |
 
 Both use the same options: level 3 (`-o 3`), `--strip safe` to remove the metadata that does not change the image, and `--preserve` to keep the attributes of the file.
 

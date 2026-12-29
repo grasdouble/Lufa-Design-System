@@ -69,7 +69,6 @@
     "ds:playwright:-------------------------------------------": "",
     "ds:playwright:ci": "pnpm --filter @grasdouble/lufa_design-system-playwright test-ct",
     "ds:playwright:compress-snapshots": "pnpm --filter @grasdouble/lufa_design-system-playwright compress-snapshots",
-    "ds:playwright:docker:update-snapshots-linux": "pnpm --filter @grasdouble/lufa_design-system-playwright docker:update-snapshots-linux",
     "ds:playwright:prettier:check": "pnpm --filter @grasdouble/lufa_design-system-playwright run prettier:check",
     "ds:playwright:prettier:write": "pnpm --filter @grasdouble/lufa_design-system-playwright run prettier:write",
     "ds:playwright:ui": "pnpm --filter @grasdouble/lufa_design-system-playwright test-ct:ui",

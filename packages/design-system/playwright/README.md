@@ -35,12 +35,10 @@ From the repository root:
 pnpm ds:playwright:ci
 pnpm ds:playwright:ui
 pnpm ds:playwright:update-snapshots
-pnpm ds:playwright:docker:update-snapshots-linux
 ```
 
 ## Snapshot guides
 
 - [Updating snapshots](./_docs/snapshot-update.md)
-- [Generating Linux snapshots with Docker](./_docs/docker-linux-snapshots.md)
 - [Snapshot compression](./_docs/snapshot-compression.md)
 - [Troubleshooting](./_docs/troubleshooting.md)
