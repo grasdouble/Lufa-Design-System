@@ -31,8 +31,16 @@ test('PR comments and the shared release do not depend on a read PAT', () => {
   assert.match(release, /uses: grasdouble\/Lufa-CICD\/actions\/changesets-release@changesets-release-v2/);
   assert.match(release, /token: \$\{\{ github\.token \}\}/);
   assert.match(release, /persist-credentials: false/);
-  assert.match(release, /github-token: \$\{\{ secrets\.LUFA_CI_SECRET_WRITE \}\}/);
+  assert.match(release, /github-token: \$\{\{ github\.token \}\}/);
   assert.match(release, /release-token: \$\{\{ secrets\.LUFA_CI_SECRET_WRITE \}\}/);
+  // The write PAT must reach the release step only, never the environment used to install and build.
+  const releaseStep = release.indexOf('uses: grasdouble/Lufa-CICD/actions/changesets-release@');
+  assert.doesNotMatch(release.slice(0, releaseStep), /LUFA_CI_SECRET_WRITE/);
+  // Publishing needs it for the registry too: some published packages do not grant this repository access.
+  assert.match(
+    release.slice(releaseStep),
+    /env:\n(?: +#.*\n)* +NODE_AUTH_TOKEN: \$\{\{ secrets\.LUFA_CI_SECRET_WRITE \}\}/
+  );
   assert.match(release, /run: pnpm install --frozen-lockfile/);
   assert.doesNotMatch(release, /registry-token:/);
   assert.doesNotMatch(release, /LUFA_CI_SECRET_READ/);

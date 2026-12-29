@@ -1,5 +1,15 @@
 # @grasdouble/lufa_design-system
 
+## 4.1.2
+
+### Patch Changes
+
+- 51830f8: Dependency updates
+- bd23f9f: Dependency updates
+- 6ad734c: Dependency updates
+- Updated dependencies [bd23f9f]
+  - @grasdouble/lufa_design-system-tokens@2.0.2
+
 ## 4.1.1
 
 ### Patch Changes
