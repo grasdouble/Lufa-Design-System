@@ -1,0 +1,32 @@
+name: 'Playwright Test Report'
+description: 'Turn the JSON report of the Playwright component tests into a pull request comment'
+
+inputs:
+  test-outcome:
+    description: 'Outcome of the test step: success, failure, cancelled or skipped'
+    required: true
+  run-url:
+    description: 'URL of the current workflow run for the PR comment link'
+    required: true
+
+outputs:
+  status:
+    description: 'success, failure, or not-run when the tests did not run to their end'
+    value: ${{ steps.report.outputs.status }}
+  visual-diffs:
+    description: 'Number of tests with a visual difference'
+    value: ${{ steps.report.outputs.visual_diffs }}
+  comment-body:
+    description: 'Markdown body of the report, ready to post as a PR comment'
+    value: ${{ steps.report.outputs.comment_body }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: 📊 Read the test results
+      id: report
+      shell: bash
+      env:
+        TEST_OUTCOME: ${{ inputs.test-outcome }}
+        RUN_URL: ${{ inputs.run-url }}
+      run: node "$GITHUB_ACTION_PATH/test-report.mjs"

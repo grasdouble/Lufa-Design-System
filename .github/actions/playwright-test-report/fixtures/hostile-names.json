@@ -1,0 +1,86 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium-light"
+      },
+      {
+        "name": "webkit"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "Hostile.spec.mjs",
+      "file": "Hostile.spec.mjs",
+      "specs": [
+        {
+          "title": "a | b `code` ``` <script>alert(1)</script>\n## heading\n- @grasdouble #1 [x](https://example.com) ${{ secrets.X }}",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "projectName": "chromium-light",
+              "results": [
+                {
+                  "status": "failed",
+                  "retry": 0,
+                  "errors": [
+                    {
+                      "message": "Error: bad | `tick` <img src=x onerror=1>"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "Hostile.spec.mjs",
+          "line": 2
+        },
+        {
+          "title": "a | b `code` ``` <script>alert(1)</script>\n## heading\n- @grasdouble #1 [x](https://example.com) ${{ secrets.X }}",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "projectName": "webkit",
+              "results": [
+                {
+                  "status": "failed",
+                  "retry": 0,
+                  "errors": [
+                    {
+                      "message": "Error: bad | `tick` <img src=x onerror=1>"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "Hostile.spec.mjs",
+          "line": 2
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "duration": 557.985,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

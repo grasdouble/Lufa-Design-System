@@ -127,7 +127,7 @@ The workflow will comment on your PR with the results:
 
 **Changes:**
 - Updated Linux snapshots in `packages/design-system/playwright/__snapshots__/`
-- Compressed snapshots using oxipng (level 6)
+- Compressed snapshots using oxipng (level 3)
 - Committed with message: "test: update Linux snapshots (automated)"
 - New commit SHA: `abc123...`
 
@@ -139,8 +139,6 @@ The workflow will comment on your PR with the results:
 
 _The `snapshot-update` label has been automatically removed._
 ```
-
-The text of the comment says level 6, but `compress-snapshots-manual.sh` uses level 3.
 
 #### No Changes Comment:
 

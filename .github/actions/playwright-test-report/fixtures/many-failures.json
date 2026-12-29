@@ -1,0 +1,1338 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium-light"
+      },
+      {
+        "name": "chromium-dark"
+      },
+      {
+        "name": "firefox"
+      },
+      {
+        "name": "webkit"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "src/composition/Card.spec.tsx",
+      "file": "src/composition/Card.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Card",
+          "file": "src/composition/Card.spec.tsx",
+          "specs": [],
+          "suites": [
+            {
+              "title": "Visual Regression",
+              "file": "src/composition/Card.spec.tsx",
+              "specs": [
+                {
+                  "title": "should match snapshot for all variants",
+                  "ok": false,
+                  "tests": [
+                    {
+                      "expectedStatus": "passed",
+                      "projectName": "chromium-light",
+                      "results": [
+                        {
+                          "status": "failed",
+                          "retry": 0,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 1,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            },
+                            {
+                              "name": "trace"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 2,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        }
+                      ],
+                      "status": "unexpected"
+                    },
+                    {
+                      "expectedStatus": "passed",
+                      "projectName": "chromium-dark",
+                      "results": [
+                        {
+                          "status": "failed",
+                          "retry": 0,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 1,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            },
+                            {
+                              "name": "trace"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 2,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        }
+                      ],
+                      "status": "unexpected"
+                    }
+                  ],
+                  "file": "src/composition/Card.spec.tsx",
+                  "line": 73
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/content/Icon.spec.tsx",
+      "file": "src/content/Icon.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Icon Component",
+          "file": "src/content/Icon.spec.tsx",
+          "specs": [],
+          "suites": [
+            {
+              "title": "Visual Regression",
+              "file": "src/content/Icon.spec.tsx",
+              "specs": [
+                {
+                  "title": "should match snapshot for all variants",
+                  "ok": false,
+                  "tests": [
+                    {
+                      "expectedStatus": "passed",
+                      "projectName": "chromium-light",
+                      "results": [
+                        {
+                          "status": "failed",
+                          "retry": 0,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "icon-all-variants-expected.png"
+                            },
+                            {
+                              "name": "icon-all-variants-actual.png"
+                            },
+                            {
+                              "name": "icon-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 1,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "icon-all-variants-expected.png"
+                            },
+                            {
+                              "name": "icon-all-variants-actual.png"
+                            },
+                            {
+                              "name": "icon-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            },
+                            {
+                              "name": "trace"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 2,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "icon-all-variants-expected.png"
+                            },
+                            {
+                              "name": "icon-all-variants-actual.png"
+                            },
+                            {
+                              "name": "icon-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        }
+                      ],
+                      "status": "unexpected"
+                    },
+                    {
+                      "expectedStatus": "passed",
+                      "projectName": "chromium-dark",
+                      "results": [
+                        {
+                          "status": "failed",
+                          "retry": 0,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "icon-all-variants-expected.png"
+                            },
+                            {
+                              "name": "icon-all-variants-actual.png"
+                            },
+                            {
+                              "name": "icon-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 1,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "icon-all-variants-expected.png"
+                            },
+                            {
+                              "name": "icon-all-variants-actual.png"
+                            },
+                            {
+                              "name": "icon-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            },
+                            {
+                              "name": "trace"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 2,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "icon-all-variants-expected.png"
+                            },
+                            {
+                              "name": "icon-all-variants-actual.png"
+                            },
+                            {
+                              "name": "icon-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        }
+                      ],
+                      "status": "unexpected"
+                    }
+                  ],
+                  "file": "src/content/Icon.spec.tsx",
+                  "line": 198
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/content/Link.spec.tsx",
+      "file": "src/content/Link.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Link Component",
+          "file": "src/content/Link.spec.tsx",
+          "specs": [],
+          "suites": [
+            {
+              "title": "Visual Regression",
+              "file": "src/content/Link.spec.tsx",
+              "specs": [
+                {
+                  "title": "should match all variants and colors",
+                  "ok": false,
+                  "tests": [
+                    {
+                      "expectedStatus": "passed",
+                      "projectName": "chromium-light",
+                      "results": [
+                        {
+                          "status": "failed",
+                          "retry": 0,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "link-all-variants-expected.png"
+                            },
+                            {
+                              "name": "link-all-variants-actual.png"
+                            },
+                            {
+                              "name": "link-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 1,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "link-all-variants-expected.png"
+                            },
+                            {
+                              "name": "link-all-variants-actual.png"
+                            },
+                            {
+                              "name": "link-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            },
+                            {
+                              "name": "trace"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 2,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "link-all-variants-expected.png"
+                            },
+                            {
+                              "name": "link-all-variants-actual.png"
+                            },
+                            {
+                              "name": "link-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        }
+                      ],
+                      "status": "unexpected"
+                    },
+                    {
+                      "expectedStatus": "passed",
+                      "projectName": "chromium-dark",
+                      "results": [
+                        {
+                          "status": "failed",
+                          "retry": 0,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "link-all-variants-expected.png"
+                            },
+                            {
+                              "name": "link-all-variants-actual.png"
+                            },
+                            {
+                              "name": "link-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 1,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "link-all-variants-expected.png"
+                            },
+                            {
+                              "name": "link-all-variants-actual.png"
+                            },
+                            {
+                              "name": "link-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            },
+                            {
+                              "name": "trace"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 2,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "link-all-variants-expected.png"
+                            },
+                            {
+                              "name": "link-all-variants-actual.png"
+                            },
+                            {
+                              "name": "link-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        }
+                      ],
+                      "status": "unexpected"
+                    }
+                  ],
+                  "file": "src/content/Link.spec.tsx",
+                  "line": 357
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/content/Table.spec.tsx",
+      "file": "src/content/Table.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/content/Table.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/content/Table.spec.tsx-snapshots/table-all-variants-chromium-light-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "table-all-variants-expected.png"
+                        },
+                        {
+                          "name": "table-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/content/Table.spec.tsx-snapshots/table-all-variants-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "table-all-variants-expected.png"
+                        },
+                        {
+                          "name": "table-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/content/Table.spec.tsx",
+              "line": 552
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/feedback/Spinner.spec.tsx",
+      "file": "src/feedback/Spinner.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/feedback/Spinner.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/feedback/Spinner.spec.tsx-snapshots/spinner-all-variants-chromium-light-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "spinner-all-variants-expected.png"
+                        },
+                        {
+                          "name": "spinner-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/feedback/Spinner.spec.tsx-snapshots/spinner-all-variants-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "spinner-all-variants-expected.png"
+                        },
+                        {
+                          "name": "spinner-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/feedback/Spinner.spec.tsx",
+              "line": 184
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/feedback/Toast.spec.tsx",
+      "file": "src/feedback/Toast.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/feedback/Toast.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/feedback/Toast.spec.tsx-snapshots/toast-all-variants-chromium-light-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "toast-all-variants-expected.png"
+                        },
+                        {
+                          "name": "toast-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/feedback/Toast.spec.tsx-snapshots/toast-all-variants-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "toast-all-variants-expected.png"
+                        },
+                        {
+                          "name": "toast-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/feedback/Toast.spec.tsx",
+              "line": 986
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/interaction/Checkbox.spec.tsx",
+      "file": "src/interaction/Checkbox.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/interaction/Checkbox.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/Checkbox.spec.tsx-snapshots/checkbox-all-variants-chromium-light-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "checkbox-all-variants-expected.png"
+                        },
+                        {
+                          "name": "checkbox-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/Checkbox.spec.tsx-snapshots/checkbox-all-variants-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "checkbox-all-variants-expected.png"
+                        },
+                        {
+                          "name": "checkbox-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/interaction/Checkbox.spec.tsx",
+              "line": 281
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/interaction/IconButton.spec.tsx",
+      "file": "src/interaction/IconButton.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/interaction/IconButton.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/IconButton.spec.tsx-snapshots/icon-button-all-variants-chromium-light-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "icon-button-all-variants-expected.png"
+                        },
+                        {
+                          "name": "icon-button-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/IconButton.spec.tsx-snapshots/icon-button-all-variants-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "icon-button-all-variants-expected.png"
+                        },
+                        {
+                          "name": "icon-button-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/interaction/IconButton.spec.tsx",
+              "line": 190
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/interaction/Input.spec.tsx",
+      "file": "src/interaction/Input.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/interaction/Input.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "input-all-variants-expected.png"
+                        },
+                        {
+                          "name": "input-all-variants-actual.png"
+                        },
+                        {
+                          "name": "input-all-variants-diff.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    },
+                    {
+                      "status": "failed",
+                      "retry": 1,
+                      "errors": [
+                        {
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "input-all-variants-expected.png"
+                        },
+                        {
+                          "name": "input-all-variants-actual.png"
+                        },
+                        {
+                          "name": "input-all-variants-diff.png"
+                        },
+                        {
+                          "name": "error-context"
+                        },
+                        {
+                          "name": "trace"
+                        }
+                      ]
+                    },
+                    {
+                      "status": "failed",
+                      "retry": 2,
+                      "errors": [
+                        {
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "input-all-variants-expected.png"
+                        },
+                        {
+                          "name": "input-all-variants-actual.png"
+                        },
+                        {
+                          "name": "input-all-variants-diff.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "input-all-variants-expected.png"
+                        },
+                        {
+                          "name": "input-all-variants-actual.png"
+                        },
+                        {
+                          "name": "input-all-variants-diff.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    },
+                    {
+                      "status": "failed",
+                      "retry": 1,
+                      "errors": [
+                        {
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "input-all-variants-expected.png"
+                        },
+                        {
+                          "name": "input-all-variants-actual.png"
+                        },
+                        {
+                          "name": "input-all-variants-diff.png"
+                        },
+                        {
+                          "name": "error-context"
+                        },
+                        {
+                          "name": "trace"
+                        }
+                      ]
+                    },
+                    {
+                      "status": "failed",
+                      "retry": 2,
+                      "errors": [
+                        {
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "input-all-variants-expected.png"
+                        },
+                        {
+                          "name": "input-all-variants-actual.png"
+                        },
+                        {
+                          "name": "input-all-variants-diff.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/interaction/Input.spec.tsx",
+              "line": 170
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/interaction/RadioGroup.spec.tsx",
+      "file": "src/interaction/RadioGroup.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/interaction/RadioGroup.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/RadioGroup.spec.tsx-snapshots/radio-group-all-variants-chromium-light-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "radio-group-all-variants-expected.png"
+                        },
+                        {
+                          "name": "radio-group-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/RadioGroup.spec.tsx-snapshots/radio-group-all-variants-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "radio-group-all-variants-expected.png"
+                        },
+                        {
+                          "name": "radio-group-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/interaction/RadioGroup.spec.tsx",
+              "line": 278
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/interaction/Select.spec.tsx",
+      "file": "src/interaction/Select.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/interaction/Select.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/Select.spec.tsx-snapshots/select-all-variants-chromium-light-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "select-all-variants-expected.png"
+                        },
+                        {
+                          "name": "select-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/Select.spec.tsx-snapshots/select-all-variants-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "select-all-variants-expected.png"
+                        },
+                        {
+                          "name": "select-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/interaction/Select.spec.tsx",
+              "line": 111
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/interaction/Switch.spec.tsx",
+      "file": "src/interaction/Switch.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/interaction/Switch.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": false,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/Switch.spec.tsx-snapshots/switch-all-variants-chromium-light-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "switch-all-variants-expected.png"
+                        },
+                        {
+                          "name": "switch-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/interaction/Switch.spec.tsx",
+              "line": 190
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "duration": 584661.5830000001,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 23,
+    "flaky": 0
+  }
+}

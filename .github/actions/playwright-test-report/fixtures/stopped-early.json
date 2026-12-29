@@ -1,0 +1,131 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium-light"
+      },
+      {
+        "name": "webkit"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "Stopped.spec.mjs",
+      "file": "Stopped.spec.mjs",
+      "specs": [
+        {
+          "title": "first",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "projectName": "chromium-light",
+              "results": [
+                {
+                  "status": "failed",
+                  "retry": 0,
+                  "errors": [
+                    {
+                      "message": "Error: stop"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "Stopped.spec.mjs",
+          "line": 2
+        },
+        {
+          "title": "second",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "projectName": "chromium-light",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "file": "Stopped.spec.mjs",
+          "line": 2
+        },
+        {
+          "title": "third",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "skipped",
+              "projectName": "chromium-light",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "file": "Stopped.spec.mjs",
+          "line": 2
+        },
+        {
+          "title": "first",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "projectName": "webkit",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "file": "Stopped.spec.mjs",
+          "line": 2
+        },
+        {
+          "title": "second",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "projectName": "webkit",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "file": "Stopped.spec.mjs",
+          "line": 2
+        },
+        {
+          "title": "third",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "skipped",
+              "projectName": "webkit",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "file": "Stopped.spec.mjs",
+          "line": 2
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mTesting stopped early after 1 maximum allowed failures.\u001b[39m"
+    }
+  ],
+  "stats": {
+    "duration": 315.525,
+    "expected": 0,
+    "skipped": 5,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium-light"
+      },
+      {
+        "name": "webkit"
+      }
+    ]
+  },
+  "suites": [],
+  "errors": [
+    {
+      "message": "Error: Cannot load <b>this</b> file"
+    },
+    {
+      "message": "Error: No tests found"
+    }
+  ],
+  "stats": {
+    "duration": 32.47999999999996,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
