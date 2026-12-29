@@ -56,7 +56,7 @@
     "ds:docusaurus:validate:token-usage:verbose": "pnpm --filter @grasdouble/lufa_design-system-docusaurus run validate:token-usage:verbose",
     "ds:main:-------------------------------------------": "",
     "ds:main:build": "pnpm --filter @grasdouble/lufa_design-system run build",
-    "ds:main:dev": "pnpm --filter @grasdouble/lufa_design-system run build -w",
+    "ds:main:dev": "pnpm --filter @grasdouble/lufa_design-system run dev",
     "ds:main:lint": "pnpm --filter @grasdouble/lufa_design-system run lint",
     "ds:main:prettier:check": "pnpm --filter @grasdouble/lufa_design-system run prettier:check",
     "ds:main:prettier:write": "pnpm --filter @grasdouble/lufa_design-system run prettier:write",

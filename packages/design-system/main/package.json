@@ -14,6 +14,7 @@
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
+      "cdn": "./dist/bundle.mjs",
       "import": "./dist/lufa-ui.mjs",
       "default": "./dist/lufa-ui.mjs"
     },
@@ -31,8 +32,8 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "pnpm generate:utilities --all && vite build",
-    "dev": "vite build --watch",
+    "build": "pnpm generate:utilities --all && vite build && node scripts/build-bundle.mjs",
+    "dev": "pnpm generate:utilities --all && vite build --watch",
     "generate:utilities": "node scripts/generate-utilities.cjs",
     "lint": "eslint .",
     "prettier:check": "prettier --check .",

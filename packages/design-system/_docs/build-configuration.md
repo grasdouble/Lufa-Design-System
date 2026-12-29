@@ -93,9 +93,12 @@ The Vite configuration supports **3 distinct modes**:
 }
 ```
 
+`scripts/build-bundle.mjs` then builds `dist/bundle.mjs` from `dist/lufa-ui.mjs`: the whole package in one minified file, for a browser without a bundler.
+
 **Key Design Decisions:**
 
-- **No minification**: Allows consumers to optimize with their own build tools
+- **No minification, except `bundle.mjs`**: Allows consumers to optimize with their own build tools. Nothing processes `bundle.mjs` after this build
+- **A separate `bundle.mjs`, behind the `cdn` condition**: a CDN that serves only the paths of `exports` cannot serve the modules that `lufa-ui.mjs` imports. If it reads the `cdn` condition, it serves `bundle.mjs` at the package URL. The condition comes before `import` and `default`, because the first one that the CDN knows wins. Bundlers, Node.js and TypeScript ignore it and keep the split entry. A CDN that serves files by their place in the package uses `/dist/bundle.mjs`. The file imports only `react`, `react-dom`, `react/jsx-runtime` and `clsx`, starts with the licences of the bundled packages, and any unexpected warning fails its build
 - **ESM only**: Modern format, works with Vite/Webpack/Rollup
 - **One file per module, with `sideEffects: ["**/*.css"]`**: consumers drop the components they do not import. Neither works alone: `forwardRef()` calls and `displayName` assignments keep every component of a single file. `sideEffects: false` would make webpack drop `style.css`
 - **`'use client'` in the sources**: each file that uses a hook, a context or its own event handler starts with the directive, and the build keeps it in the module. `pnpm validate:components` reports a missing or a useless one. The other components stay usable in React Server Components
@@ -120,12 +123,13 @@ Runtime `dependencies` and `peerDependencies` (React) are externalized. `devDepe
 #### Pre-Build Step: Utility Class Generation
 
 **Script:** `scripts/generate-utilities.cjs`  
-**Trigger:** Runs before Vite build via `pnpm build` script
+**Trigger:** Runs before Vite build via `pnpm build` and `pnpm dev` scripts
 
 ```json
 {
   "scripts": {
-    "build": "pnpm generate:utilities --all && vite build"
+    "build": "pnpm generate:utilities --all && vite build && node scripts/build-bundle.mjs",
+    "dev": "pnpm generate:utilities --all && vite build --watch"
   }
 }
 ```
@@ -169,6 +173,7 @@ module.exports = {
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
+      "cdn": "./dist/bundle.mjs",
       "import": "./dist/lufa-ui.mjs",
       "default": "./dist/lufa-ui.mjs"
     },
@@ -183,7 +188,7 @@ module.exports = {
 }
 ```
 
-After `pnpm build`, `pnpm test:dist` checks the output: the directives, no stale file, no folder of the package manager. `pnpm typecheck:consumer` compiles `consumer-types/consumer.tsx` against the built package, as an app would import it, once for each of `bundler`, `node16` and `nodenext` module resolution. It catches a published type that does not resolve, because the test imports the package by its name and has no `paths` or `types` escape hatch.
+After `pnpm build`, `pnpm test:dist` checks the output: the directives, no stale file, no folder of the package manager, the order of the conditions in `exports`, and the names, imports and licences of `bundle.mjs`. `pnpm typecheck:consumer` compiles `consumer-types/consumer.tsx` against the built package, as an app would import it, once for each of `bundler`, `node16` and `nodenext` module resolution. It catches a published type that does not resolve, because the test imports the package by its name and has no `paths` or `types` escape hatch.
 
 **Consumer Usage:**
 
@@ -571,6 +576,7 @@ pnpm build
 # → pnpm generate:utilities --all  (pre-build)
 # → vite build
 # → dist/lufa-ui.mjs (entry) and one .mjs per module
+# → dist/bundle.mjs (the same in one file, for a CDN)
 # → dist/style.css
 # → dist/src/index.d.ts
 # → dist/THIRD-PARTY-LICENSES.md (licences of the bundled packages)
@@ -612,6 +618,8 @@ cd packages/design-system/main
 pnpm dev  # vite build --watch
 ```
 
+`pnpm dev` does not build `dist/bundle.mjs`, and removes the one of an earlier build. Run `pnpm build` before `pnpm test:dist`.
+
 **Storybook (Hot Module Replacement):**
 
 ```bash
@@ -651,6 +659,7 @@ pnpm test-ct:ui  # Interactive test runner
 @grasdouble/lufa_design-system@0.6.0
 ├── dist/lufa-ui.mjs       (main entry)
 ├── dist/**/*.mjs          (one file per module)
+├── dist/bundle.mjs        (the same in one file, for a CDN)
 ├── dist/vendor/           (bundled packages)
 ├── dist/style.css         (styles)
 ├── dist/src/index.d.ts    (types)
@@ -687,7 +696,7 @@ pnpm test-ct:ui  # Interactive test runner
 
 **Optimizations:**
 
-- ✅ **No minification** - Consumers optimize with their own tools (Webpack, Vite, etc.)
+- ✅ **No minification, except `bundle.mjs`** - Consumers optimize with their own tools (Webpack, Vite, etc.)
 - ✅ **ES modules, one file per module** - An app that imports only `Button` downloads about 5 KB (gzipped) instead of 21 KB
 - ✅ **lucide-react bundled** - Avoids version conflicts, reduces peer dep complexity
 - ✅ **External React** - Prevents duplicate React in consumer bundles
@@ -771,19 +780,19 @@ pnpm test-ct:ui  # Interactive test runner
 
 **Goal:** Optimized artifacts for distribution
 
-| Package        | Build Command  | Features                              |
-| -------------- | -------------- | ------------------------------------- |
-| **tokens**     | `pnpm build`   | Full rebuild, clean dist/             |
-| **main**       | `pnpm build`   | Generate utilities, Vite build, types |
-| **storybook**  | `pnpm build`   | Static site generation                |
-| **playwright** | `pnpm test-ct` | Full 5-browser matrix (when enabled)  |
+| Package        | Build Command  | Features                                            |
+| -------------- | -------------- | --------------------------------------------------- |
+| **tokens**     | `pnpm build`   | Full rebuild, clean dist/                           |
+| **main**       | `pnpm build`   | Generate utilities, Vite build, types, `bundle.mjs` |
+| **storybook**  | `pnpm build`   | Static site generation                              |
+| **playwright** | `pnpm test-ct` | Full 5-browser matrix (when enabled)                |
 
 **Key Differences:**
 
 - ✅ Clean build (no stale files)
 - ✅ Type checking strict
 - ✅ Full test coverage (all browsers)
-- ⚠️ Still no minification (consumer responsibility)
+- ⚠️ Still no minification (consumer responsibility), except for `bundle.mjs`
 
 ### CI/CD Considerations
 
@@ -839,8 +848,8 @@ jobs:
 
 ```json
 {
-  "build": "pnpm generate:utilities --all && vite build",
-  "dev": "vite build --watch",
+  "build": "pnpm generate:utilities --all && vite build && node scripts/build-bundle.mjs",
+  "dev": "pnpm generate:utilities --all && vite build --watch",
   "generate:utilities": "node scripts/generate-utilities.cjs"
 }
 ```
@@ -848,6 +857,8 @@ jobs:
 **Notes:**
 
 - `generate:utilities` runs BEFORE Vite build (order critical)
+- `build-bundle.mjs` runs AFTER it: it reads `dist/lufa-ui.mjs`, and `vite build` removes the files it did not write
+- To watch, use `pnpm dev`. Arguments added to `pnpm build`, such as `-w`, go to `build-bundle.mjs`, not to Vite
 
 ### Storybook Package
 

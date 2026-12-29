@@ -19,7 +19,7 @@ The package is ES modules, one file per component. A bundler that reads `sideEff
 | `Button` and `Input` | about 6 KB                                      |
 | Every component      | about 26 KB                                     |
 
-Import from the package only. Paths inside `dist` are not part of the API, and `exports` refuses them.
+Import the components from the package name. The only other path is `/style.css`. Paths inside `dist` are not part of the API, and `exports` refuses them. The only exception is for a page [without a bundler](#without-a-bundler), on some CDNs.
 
 The styles are one file for all components. Import it once:
 
@@ -27,9 +27,36 @@ The styles are one file for all components. Import it once:
 import '@grasdouble/lufa_design-system/style.css';
 ```
 
-:::note Without a bundler
-A browser that loads the package directly, for instance through an import map, requests each module separately, and also needs `clsx` and `react` in the map. Use a bundler, or a CDN that bundles the package.
-:::
+## Without a bundler
+
+A page can load the package from a CDN, through an import map. It then needs the bundle: every component in one minified file, about 28 KB gzipped. The main entry imports one file per module, with relative paths. A CDN that serves only the paths in `exports` cannot serve them, and any other CDN gets one request for each.
+
+The URL of the bundle depends on the CDN:
+
+- **A CDN that reads the `cdn` condition of `exports`** serves the bundle at the package URL, as in the example below. Check that yours does: without it, the same URL gives the main entry, and nothing renders.
+- **A CDN that serves files by their place in the package**: add `/dist/bundle.mjs` to the package URL, and use `/dist/style.css` for the styles.
+
+```html
+<link rel="stylesheet" href="https://cdn.example.com/@grasdouble/lufa_design-system@VERSION/style.css" />
+<script type="importmap">
+  {
+    "imports": {
+      "@grasdouble/lufa_design-system": "https://cdn.example.com/@grasdouble/lufa_design-system@VERSION",
+      "react": "…",
+      "react-dom": "…",
+      "react/jsx-runtime": "…",
+      "clsx": "…"
+    }
+  }
+</script>
+```
+
+Your code still imports from `@grasdouble/lufa_design-system`.
+
+- **Four modules to provide:** `react`, `react-dom`, `react/jsx-runtime` and `clsx`, as ES modules with named exports. The three React entries must share one copy of React.
+- **The same version for both files:** the class names change between versions. With the `style.css` of another version, components can lose their styles.
+- **One entry per page:** never load the bundle and the main entry together. Each has its own React contexts, so components from one do not see those from the other: an `Input` from one entry inside a `FormField` from the other has no `id`, and the label no longer names it.
+- **Not for server components:** it is one file without `'use client'`. With Next.js or any bundler, use the main entry.
 
 ## Next.js and server components
 
