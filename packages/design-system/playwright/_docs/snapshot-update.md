@@ -11,7 +11,7 @@ gh pr create --title "Add new component"
 # 2. Add the snapshot-update label
 gh pr edit --add-label snapshot-update
 
-# 3. Wait for the workflow to complete (~5-7 minutes)
+# 3. Wait for the workflow to complete (~25 minutes)
 # 4. Pull the changes
 git pull
 
@@ -507,7 +507,7 @@ These commits are signed by GitHub and can be verified.
 ## FAQ
 
 **Q: How long does the workflow take?**  
-A: Typically 5-7 minutes total (3-4 min for snapshots + 2-3 min for tests).
+A: About 25 minutes in total: the snapshot job and the test job each run the whole suite, one after the other.
 
 **Q: Can I cancel the workflow?**  
 A: Yes, use `gh run cancel <run-id>` or cancel in GitHub UI. The label will still be removed.
@@ -522,7 +522,7 @@ A: Yes, each PR's workflow runs independently.
 A: The workflow will complete on the original commit. Add the label again if needed.
 
 **Q: Does this use GitHub Actions minutes?**  
-A: Yes, approximately 10-15 minutes per workflow run (two jobs). Check your repository's Actions usage.
+A: Yes, about 25 minutes per snapshot update (two jobs). Check your repository's Actions usage.
 
 **Q: Can I customize the commit message?**  
 A: Currently no, but you can modify the workflow file to change it.

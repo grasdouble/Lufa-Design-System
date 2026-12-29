@@ -47,6 +47,36 @@ export async function press(page: Page, button: Locator, key = 'Enter'): Promise
   await page.keyboard.press(key);
 }
 
+/**
+ * The address that an action opens in a new tab, which is then closed. In Chromium it comes from the browser:
+ * with several workers, Playwright sometimes never reports a tab that loads while it attaches to it.
+ */
+export async function openedTab(page: Page, browserName: string, action: () => Promise<void>): Promise<string> {
+  if (browserName !== 'chromium') {
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), action()]);
+    // It can still be blank when it is reported.
+    await tab.waitForURL(/^http/);
+    const address = tab.url();
+    await tab.close();
+    return address;
+  }
+  const session = await page.context().newCDPSession(page);
+  const readTabs = async () =>
+    (await session.send('Target.getTargets')).targetInfos.filter(({ type }) => type === 'page');
+  const known = new Set((await readTabs()).map(({ targetId }) => targetId));
+  await action();
+  let opened = { targetId: '', url: '' };
+  await expect
+    .poll(async () => {
+      opened = (await readTabs()).find(({ targetId }) => !known.has(targetId)) ?? opened;
+      return opened.url;
+    }, 'address of the new tab')
+    .toMatch(/^http/);
+  await session.send('Target.closeTarget', { targetId: opened.targetId });
+  await session.detach();
+  return opened.url;
+}
+
 /** The free space between a trigger and its surface, on the side where the surface is. */
 export async function measure(trigger: Locator, surface: Locator) {
   const [anchor, box] = [(await trigger.boundingBox())!, (await surface.boundingBox())!];

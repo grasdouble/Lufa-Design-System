@@ -10,7 +10,7 @@ import {
   THEME_MODES,
   UI_CONTRAST,
 } from '../support/contrast';
-import { failOnReactErrors, press, renderOnServer, tabKey } from '../support/overlay';
+import { failOnReactErrors, openedTab, press, renderOnServer, tabKey } from '../support/overlay';
 import { expectStyle, token } from '../support/styles';
 import {
   ButtonPagesHarness,
@@ -235,13 +235,12 @@ test.describe('Pagination links', () => {
       await expect(page.getByRole('button', { name: 'page' })).toHaveCount(0);
     });
 
-    test(`should let a modified click open a ${kind} link in a new tab`, async ({ mount, page }) => {
+    test(`should let a modified click open a ${kind} link in a new tab`, async ({ mount, page, browserName }) => {
       await mount(<LinkPagesHarness router={router} initialPage={5} />);
-      const [tab] = await Promise.all([
-        page.context().waitForEvent('page'),
-        page.getByRole('link', { name: 'Page 6' }).click({ modifiers: ['ControlOrMeta'] }),
-      ]);
-      expect(tab.url()).toContain('#page-6');
+      const address = await openedTab(page, browserName, () =>
+        page.getByRole('link', { name: 'Page 6' }).click({ modifiers: ['ControlOrMeta'] })
+      );
+      expect(address).toContain('#page-6');
       expect(await hash(page)).toBe('');
     });
 

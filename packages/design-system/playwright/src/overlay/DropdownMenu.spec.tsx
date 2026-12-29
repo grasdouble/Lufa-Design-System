@@ -8,7 +8,7 @@ import {
   textContrast,
   THEME_MODES,
 } from '../support/contrast';
-import { failOnReactErrors, isOpen, press, tabKey } from '../support/overlay';
+import { failOnReactErrors, isOpen, openedTab, press, tabKey } from '../support/overlay';
 import { expectStyle, token } from '../support/styles';
 import {
   LateItemsHarness,
@@ -297,9 +297,8 @@ test.describe('DropdownMenu links', () => {
       const component = await mount(<LinkMenuHarness />);
       for (const link of ['Invoices', 'Clients']) {
         if ((await component.getByRole('menu').count()) === 0) await open(page, component);
-        const [tab] = await Promise.all([page.context().waitForEvent('page'), follow(item(component, link))]);
-        expect(tab.url()).toContain(`#${link.toLowerCase()}`);
-        await tab.close();
+        const address = await openedTab(page, browserName, () => follow(item(component, link)));
+        expect(address).toContain(`#${link.toLowerCase()}`);
       }
       expect(await hash(page)).toBe('');
     });
@@ -325,8 +324,8 @@ test.describe('DropdownMenu links', () => {
     const component = await mount(<LinkMenuHarness />);
     await open(page, component);
     await item(component, 'Invoices').focus();
-    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.keyboard.press('ControlOrMeta+Enter')]);
-    expect(tab.url()).toContain('#invoices');
+    const address = await openedTab(page, browserName, () => page.keyboard.press('ControlOrMeta+Enter'));
+    expect(address).toContain('#invoices');
     expect(await hash(page)).toBe('');
   });
 

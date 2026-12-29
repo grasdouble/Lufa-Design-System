@@ -272,7 +272,8 @@ test.describe('Toaster shown while the browser closes a popup', () => {
       await page.evaluate(() => (document.body.dataset.armed = ''));
 
       await page.keyboard.press('Escape');
-      await expect(component.getByText('Closed')).toBeVisible();
+      // Not its message in the live region, which can already be there.
+      await expect(component.getByRole('group', { name: 'Closed' })).toBeVisible();
       await page.waitForTimeout(100);
       await expect(component.getByRole('dialog')).toHaveCount(0);
       expect(await isOpen(component.locator('section'))).toBe(true);

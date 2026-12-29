@@ -617,16 +617,15 @@ test.describe('Toast with a Modal', () => {
   test('should wait for the page when the modal closes with the message', async ({ mount, page }) => {
     await mount(<ToasterHarness />);
     const messages = await recordMessages(page);
+    // The modal closes until the test ends its animation, however slow the machine is.
+    await page.addStyleTag({ content: 'dialog[data-state="closing"] { animation-duration: 60s !important; }' });
     await button(page, 'Open').click();
     const dialog = page.locator('dialog');
-    // Longer than the wait of a message.
-    await dialog.evaluate((element) => {
-      element.style.animationDuration = '600ms';
-    });
     await button(page, 'Delete').click();
     await expect(dialog).toHaveAttribute('data-state', 'closing');
     await page.waitForTimeout(ANNOUNCED);
     expect(await messages()).toEqual([]);
+    await dialog.evaluate((element) => element.getAnimations().forEach((animation) => animation.finish()));
     await expect(dialog).toHaveCount(0);
     await expect(live(page, 'status')).toHaveText('Invoice deleted');
     expect(await messages()).toEqual(['status: Invoice deleted']);
@@ -711,7 +710,8 @@ test.describe('Toast on the server, with several stores and roots', () => {
     expect(id).toBe('string');
     expect(toasts).toEqual([]);
     expect(html.match(/role="[a-z]+"/g)).toEqual(['role="status"', 'role="alert"']);
-    expect(html.replace(/<[^>]*>/g, '')).toBe('');
+    // Tags from the start to the end, so no text at all.
+    expect(html).toMatch(/^(?:<[^<>]+>)+$/);
 
     const component = await mount(<ToasterHydrationHarness serverHtml={html} />);
     await expect(toast(page, 'Shown before hydration')).toBeVisible();

@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "budgets": {
     "tests": {
-      "max": 200,
+      "max": 720,
       "unit": "seconds",
       "failOnExceed": false,
       "warnOnExceed": true,
-      "description": "Playwright component tests execution time"
+      "description": "Execution time of the whole suite, with four workers on a runner with four CPUs. The job stops after 30 minutes."
     }
   }
 }

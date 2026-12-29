@@ -460,7 +460,7 @@ pnpm build  # → storybook-static/ (static HTML site)
 ### Playwright Package
 
 **Location:** `packages/design-system/playwright/`  
-**Build Tool:** Playwright Component Testing 1.57.0  
+**Build Tool:** Playwright Component Testing 1.62.1  
 **Config File:** `playwright-ct.config.ts`
 
 #### Component Testing Configuration
@@ -472,54 +472,48 @@ pnpm build  # → storybook-static/ (static HTML site)
 {
   testDir: './',
   snapshotDir: './__snapshots__',
-  timeout: 10 * 1000,              // 10s per test
+  timeout: 10 * 1000,              // 10s per test, 30s in Firefox and WebKit
   fullyParallel: true,             // Parallel execution
   forbidOnly: !!process.env.CI,   // Fail CI if test.only found
   retries: process.env.CI ? 2 : 0, // Retry flaky tests on CI
-  workers: process.env.CI ? 1 : undefined, // Sequential on CI
-  reporter: 'line',
+  workers: process.env.CI ? 4 : undefined, // One per CPU of the CI runner
+  reporter: [['line'], ['html', { … }]],   // On CI, also json and junit
   use: {
     trace: 'on-first-retry',       // Collect trace on retry
-    ctPort: 3100                   // Component test server port
+    ctPort: 3100,                  // Component test server port
+    ctViteConfig: { … }            // Development build of React, Docusaurus alias
   }
 }
 ```
 
-**Test Discovery:** Scans `src/{foundation,content,interaction,composition,utility}/**/*.spec.tsx`
+**Test Discovery:** Every `*.spec.ts` and `*.spec.tsx` file of the package, all in `src/`
 
 #### Browser Projects
 
-**Currently Active:** Chromium only (for development speed)
+| Project          | Tests                                                                     |
+| ---------------- | ------------------------------------------------------------------------- |
+| `chromium-light` | Every test                                                                |
+| `chromium-dark`  | The `Visual Regression` tests, in dark mode                               |
+| `firefox`        | The specs of `CROSS_BROWSER_SPECS`, without the `Visual Regression` tests |
+| `webkit`         | The same as `firefox`                                                     |
 
-**Available (commented out):**
-
-```typescript
-projects: [
-  { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-  // { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-  // { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-  // { name: 'mobile-chrome', use: { ...devices['Pixel 5'] } },
-  // { name: 'mobile-safari', use: { ...devices['iPhone 13'] } }
-];
-```
-
-**Note:** 5-browser configuration exists but is disabled to speed up dev cycles. Full browser matrix should be re-enabled for release testing.
+`firefox` runs on CI. Locally, it needs `PLAYWRIGHT_FIREFOX=1`, because this version of Firefox does not start on macOS 27. The two mobile projects are commented out.
 
 #### Test Server
 
-**Behind the Scenes:** Playwright CT starts a Vite dev server on port 3100 to render components in isolation.
+**Behind the Scenes:** Playwright CT builds the components with Vite, then serves them on port 3100 to render them in isolation.
 
 **Process:**
 
 1. Test file imports component: `import { Button } from '@grasdouble/lufa_design-system'`
-2. Playwright CT starts Vite server with React plugin
-3. Component rendered in headless browser
+2. Playwright CT builds the harnesses and components with Vite, and starts the Vite preview server
+3. Component rendered in headless browser. `playwright/index.tsx` makes `mount` wait for this render and its effects
 4. Test assertions run against real DOM
 5. Visual snapshots captured if specified
 
 #### Snapshot Management
 
-**Storage:** `__snapshots__/` directory (parallel to test files)
+**Storage:** `__snapshots__/` directory, which mirrors the paths of the test files
 
 **Scripts:**
 
@@ -528,7 +522,7 @@ projects: [
   "scripts": {
     "test-ct": "playwright test -c playwright-ct.config.ts",
     "test-ct:ui": "playwright test -c playwright-ct.config.ts --ui",
-    "test-ct:update-snapshots": "playwright test -c playwright-ct.config.ts --update-snapshots",
+    "test-ct:update-snapshots": "playwright test -c playwright-ct.config.ts --update-snapshots=all && pnpm run compress-snapshots",
     "compress-snapshots": "bash scripts/compress-snapshots-manual.sh",
     "docker:update-snapshots-linux": "bash scripts/docker-update-snapshots-linux.sh"
   }
@@ -537,15 +531,16 @@ projects: [
 
 **Snapshot Compression:** Custom scripts compress PNG snapshots to reduce repo size (via `lint-staged` hook on commit)
 
-**Docker Update:** Linux snapshots generated via Docker to ensure pixel-perfect consistency across platforms
+**Linux Snapshots:** Generated on CI by the `snapshot-update` label, or locally with Docker. macOS and Linux have separate files, because they draw text differently
 
 #### Dependencies
 
 **Test Runtime:**
 
 - `@playwright/experimental-ct-react` - Component testing framework
+- `@axe-core/playwright` - Accessibility checks
 - `@grasdouble/lufa_design-system` - Components under test
-- `react` + `react-dom` - React 19.2.3
+- `react` + `react-dom` - React 19.3.1
 
 **Dev Only:**
 

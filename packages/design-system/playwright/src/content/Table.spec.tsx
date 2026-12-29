@@ -194,27 +194,32 @@ test.describe('Table overflow', () => {
           }) => {
             await page.evaluate((value) => document.body.style.setProperty('zoom', String(value)), zoom);
             const component = await mount(<FractionalHarness dir={dir} />);
-            await settle(page);
-            const cases = await component.locator('[data-case]').evaluateAll((places) =>
-              places.map((place) => {
-                const box = place.firstElementChild!;
-                const table = box.firstElementChild!;
-                const scale = Number(getComputedStyle(document.body).zoom);
-                return {
-                  name: (place as HTMLElement).dataset.case,
-                  // Before any rounding, in the pixels of the page.
-                  overflow: (table.getBoundingClientRect().width - box.getBoundingClientRect().width) / scale,
-                  widths: `${box.scrollWidth} in ${box.clientWidth}`,
-                  isRegion: box.getAttribute('tabindex') === '0' && box.getAttribute('role') === 'region',
-                };
-              })
-            );
+            const read = () =>
+              component.locator('[data-case]').evaluateAll((places) =>
+                places.map((place) => {
+                  const box = place.firstElementChild!;
+                  const table = box.firstElementChild!;
+                  const scale = Number(getComputedStyle(document.body).zoom);
+                  return {
+                    name: (place as HTMLElement).dataset.case,
+                    // Before any rounding, in the pixels of the page.
+                    overflow: (table.getBoundingClientRect().width - box.getBoundingClientRect().width) / scale,
+                    widths: `${box.scrollWidth} in ${box.clientWidth}`,
+                    isRegion: box.getAttribute('tabindex') === '0' && box.getAttribute('role') === 'region',
+                  };
+                })
+              );
+            const cases = await read();
             expect(cases.filter(({ overflow }) => overflow < 0.01).length).toBeGreaterThan(20);
             expect(cases.filter(({ overflow }) => overflow >= 0.99).length).toBeGreaterThan(20);
-            const wrong = cases.filter(
-              ({ overflow, isRegion }) => (overflow < 0.01 && isRegion) || (overflow >= 0.99 && !isRegion)
-            );
-            expect(wrong).toEqual([]);
+            // The tables measure themselves with the first frame, all at once.
+            await expect
+              .poll(async () =>
+                (await read()).filter(
+                  ({ overflow, isRegion }) => (overflow < 0.01 && isRegion) || (overflow >= 0.99 && !isRegion)
+                )
+              )
+              .toEqual([]);
           });
         }
       }
