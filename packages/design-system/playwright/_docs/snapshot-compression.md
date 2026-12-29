@@ -1,46 +1,17 @@
 # Snapshot Compression
 
-This package includes automated snapshot compression using [oxipng](https://github.com/shssoichiro/oxipng).
+Two scripts compress the PNG snapshots with [oxipng](https://github.com/shssoichiro/oxipng), without loss of quality.
 
-## Why Compress Snapshots?
+## Scripts
 
-- **Reduces repository size**: Typical savings of 15-40%
-- **Faster CI/CD**: Smaller snapshots = faster clones and pulls
-- **100% lossless**: No quality degradation
-- **Automatic**: Pre-commit hook handles it for you
+| Script                                    | When                                                                 | Files                   | Without `oxipng`          |
+| ----------------------------------------- | -------------------------------------------------------------------- | ----------------------- | ------------------------- |
+| `scripts/compress-snapshots-precommit.sh` | At each commit, through `lint-staged`                                | The staged snapshots    | Prints a warning, exits 0 |
+| `scripts/compress-snapshots-manual.sh`    | `pnpm compress-snapshots`, and after `pnpm test-ct:update-snapshots` | All of `__snapshots__/` | Stops with an error       |
 
-## Two Compression Scripts
+Both use the same options: level 3 (`-o 3`), `--strip safe` to remove the metadata that does not change the image, and `--preserve` to keep the attributes of the file.
 
-| Script                              | When                       | Scope              | Speed                  |
-| ----------------------------------- | -------------------------- | ------------------ | ---------------------- |
-| **compress-snapshots-precommit.sh** | Git commit (automatic)     | Only staged files  | <1 second (1-2 files)  |
-| **compress-snapshots-manual.sh**    | After `--update-snapshots` | All snapshot files | ~10 seconds (62 files) |
-
-## Typical Workflows
-
-**Scenario 1: Update one component snapshot**
-
-```bash
-pnpm test-ct  # Test fails, snapshot needs update
-# Fix the test or component...
-git add __snapshots__/.../button.png
-git commit -m "update button snapshot"
-# ✅ Pre-commit hook compresses only button.png (fast!)
-```
-
-**Scenario 2: Update all snapshots**
-
-```bash
-pnpm test-ct:update-snapshots  # Updates all 62 snapshots
-pnpm compress-snapshots         # Compress all at once
-git add .
-git commit -m "update all snapshots"
-# ✅ Already compressed, pre-commit is instant
-```
-
-## Installation Requirements
-
-The compression scripts require **oxipng** to be installed:
+## Installation
 
 ```bash
 # macOS (Homebrew)
@@ -49,34 +20,31 @@ brew install oxipng
 # Rust (cargo)
 cargo install oxipng
 
-# Verify installation
-oxipng --version  # Should show: oxipng 10.0.0
+# Check
+oxipng --version
 ```
 
-## Compression Details
+## Typical Workflows
 
-**Settings** (optimized for quality and speed):
+From `packages/design-system/playwright`.
 
-- Optimization level: 3 (filter brute-forcing)
-- Strip safe metadata (keeps critical chunks like pHYs, sRGB)
-- 100% lossless compression
-- Multithreaded processing
+**Update one component:**
 
-**Performance**:
+```bash
+pnpm test-ct src/interaction/Button.spec.tsx --update-snapshots=all
+git add __snapshots__/src/interaction/Button.spec.tsx-snapshots/
+git commit -m "test: update Button snapshots"
+# The pre-commit hook compresses the staged files
+```
 
-- ~60 snapshots compressed in under 10 seconds
-- Individual files: <100ms each
-- Already-optimized files: skipped automatically
+**Update all the snapshots:**
 
-**Typical results**:
+```bash
+pnpm test-ct:update-snapshots  # Updates, then compresses
+git add __snapshots__/
+git commit -m "test: update snapshots"
+```
 
-- AspectRatio: 561KiB → 152KiB (73% saved)
-- Divider: 72KiB → 29KiB (60% saved)
-- Paper: 153KiB → 67KiB (56% saved)
-- Modal: 111KiB → 55KiB (50% saved)
+## On CI
 
-## Script Locations
-
-- **Pre-commit script**: `scripts/compress-snapshots-precommit.sh`
-- **Manual script**: `scripts/compress-snapshots-manual.sh`
-- **Pre-commit hook**: `.husky/pre-commit` (root)
+The `update-linux-snapshots` job of `ds-tools-playwright-ct.yml` installs `oxipng` and runs `pnpm ds:playwright:compress-snapshots`. See [Automated snapshot updates](./snapshot-update.md).

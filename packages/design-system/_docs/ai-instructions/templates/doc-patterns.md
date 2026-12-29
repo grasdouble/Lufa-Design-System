@@ -25,8 +25,10 @@ sidebar_label: [ComponentName]
 description: [Brief description]
 ---
 
-import { [ComponentName] } from '@grasdouble/lufa_design-system';
-import { PropsTable } from '@site/src/components/PropsTable';
+import BrowserOnly from '@docusaurus/BrowserOnly';
+
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { LiveDemo, [PropDemo] } from '../../src/dsExamples/[category]/[component-kebab]';
 
 # [ComponentName]
 
@@ -36,8 +38,8 @@ import { PropsTable } from '@site/src/components/PropsTable';
 
 <LiveDemoSection
   tabs={[
-    { id: 'default', label: 'Default', content: <LiveDemo /> },
-    { id: '[prop]', label: '[Prop]', content: <[PropDemo] /> },
+    { id: 'default', label: 'Default', content: <BrowserOnly>{() => <LiveDemo />}</BrowserOnly> },
+    { id: '[prop]', label: '[Prop]', content: <BrowserOnly>{() => <[PropDemo] />}</BrowserOnly> },
   ]}
 />
 
@@ -67,7 +69,9 @@ Default usage examples must avoid non-default props.
 
 ## Props
 
-<PropsTable component={[ComponentName]} />
+| Prop      | Type                       | Default     | Description    |
+| --------- | -------------------------- | ----------- | -------------- |
+| `variant` | `'primary' \| 'secondary'` | `'primary'` | Visual variant |
 
 ## Accessibility
 

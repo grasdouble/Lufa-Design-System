@@ -1,8 +1,6 @@
 # Lufa Design System - Architecture Documentation
 
-**Version:** 0.11.0  
 **Status:** Production Ready ✅  
-**Last Updated:** 2026-01-26  
 **Purpose:** Single source of truth for all architectural decisions and rules
 
 ---
@@ -18,9 +16,9 @@ The Lufa Design System is a **token-based React component library** implementing
 | **Design Tokens**    | 745 (4 levels)               | ✅ Complete |
 | **React Components** | 49 exported (40 top-level)   | ✅ Complete |
 | **Themes**           | 11 (default plus 10 bundled) | ✅ Complete |
-| **Test Coverage**    | 2506 Playwright tests listed | ✅ Complete |
+| **Test Coverage**    | Playwright CT (see config)   | ✅ Complete |
 | **Accessibility**    | WCAG 2.1 AA target           | ✅ Complete |
-| **Bundle Size**      | 45.78 KB (minified, gzipped) | ✅ < 50KB   |
+| **Bundle Size**      | Budgets checked on CI (9.1)  | ✅ Complete |
 | **ADRs Implemented** | 14/14                        | ✅ Complete |
 
 ---
@@ -30,7 +28,7 @@ The Lufa Design System is a **token-based React component library** implementing
 1. [Foundational Principles](#1-foundational-principles)
 2. [Token Architecture](#2-token-architecture)
 3. [Theming System](#3-theming-system)
-4. [Interaction Architecture](#4-component-architecture)
+4. [Interaction Architecture](#4-interaction-architecture)
 5. [Architecture Decision Records (ADRs)](#5-architecture-decision-records-adrs)
 6. [Build System](#6-build-system)
 7. [Testing Strategy](#7-testing-strategy)
@@ -48,18 +46,18 @@ These 5 principles are **mandatory** for all design system work. Violations shou
 
 > **[ADR-011](./adrs/ADR-011-IMPLEMENTED-token-architecture-primitives-immutable.md)**: Token Architecture - Foundations as Immutable Constants
 
-**Principle:** Foundation tokens (Level 1) are **immutable constants** that never change with themes or modes. All theming and mode switching happens at semantic and component token levels.
+**Principle:** Foundation tokens (Level 1) are **immutable constants** that never change with themes or modes. Theming and mode switching happen at the core, semantic and component levels.
 
 **Rationale:**
 
 - **Semantic Clarity:** Foundations = "paint catalog" (all available colors), Semantic = "paint choices" (which colors to use where)
 - **Predictable Behavior:** `primitive.color.blue.600` always = `#2563eb`, regardless of theme or mode
-- **Flexible Theming:** Themes override semantic tokens, not primitives. Multiple themes can reference same primitives differently.
+- **Flexible Theming:** Themes override core, semantic and component tokens, not primitives. Multiple themes can reference same primitives differently.
 
 **Rules:**
 
 - ❌ Foundations MUST NOT have `modes` metadata
-- ❌ Foundations MUST NOT have `themeable: true` flag
+- ❌ Foundations MUST NOT have a `themeable` property
 - ❌ Foundations MUST NOT reference other primitives (only raw values)
 - ✅ Foundations use raw values only: `#3b82f6`, `16px`, `600`, etc.
 - ✅ Interactions MUST NEVER reference primitive tokens directly
@@ -85,18 +83,20 @@ These 5 principles are **mandatory** for all design system work. Violations shou
   }
 }
 
-// ✅ CORRECT - Semantic with modes
+// ✅ CORRECT - Core with modes
 {
-  "semantic": {
-    "ui": {
-      "action": {
+  "core": {
+    "color": {
+      "brand": {
         "primary": {
-          "$value": "{primitive.color.blue.600}",
-          "$extensions": {
-            "lufa": {
-              "modes": {
-                "light": "{primitive.color.blue.600}",
-                "dark": "{primitive.color.blue.500}" // ✅ Different primitive
+          "default": {
+            "$value": "{primitive.color.blue.600}", // Light mode
+            "$extensions": {
+              "lufa": {
+                "modes": {
+                  "dark": "{primitive.color.blue.400}", // ✅ Different primitive
+                  "high-contrast": "{primitive.color.blue.300}"
+                }
               }
             }
           }
@@ -107,7 +107,7 @@ These 5 principles are **mandatory** for all design system work. Violations shou
 }
 ```
 
-**Validation:** CLI tool enforces this (see section 10).
+**Validation:** `pnpm ds:tokens:validate:tokens` enforces this. The build of the tokens runs it first.
 
 ---
 
@@ -120,10 +120,10 @@ These 5 principles are **mandatory** for all design system work. Violations shou
 
 **Definitions:**
 
-| Concept    | Purpose        | Values                               | Applied via  | Package        |
-| ---------- | -------------- | ------------------------------------ | ------------ | -------------- |
-| **Modes**  | Accessibility  | `light` \| `dark` \| `high-contrast` | `data-mode`  | `@lufa/tokens` |
-| **Themes** | Brand variants | `default` \| `ocean` \| `forest` ... | `data-theme` | `@lufa/themes` |
+| Concept    | Purpose        | Values                               | Applied via  | Package  |
+| ---------- | -------------- | ------------------------------------ | ------------ | -------- |
+| **Modes**  | Accessibility  | `light` \| `dark` \| `high-contrast` | `data-mode`  | `tokens` |
+| **Themes** | Brand variants | `default` \| `ocean` \| `forest` ... | `data-theme` | `themes` |
 
 **Orthogonal Relationship:**
 
@@ -148,7 +148,7 @@ These 5 principles are **mandatory** for all design system work. Violations shou
 
 /* Theme switching (themes package) */
 [data-theme='ocean'] {
-  --lufa-core-color-brand-primary: var(--lufa-primitive-color-cyan-600);
+  --lufa-core-color-brand-primary-default: #0e7490;
 }
 ```
 
@@ -183,16 +183,16 @@ const Button = () => (
 // ✅ GOOD - Token-based CSS Modules
 // Button.module.css
 .button {
-  padding: var(--lufa-component-button-padding-md);
-  color: var(--lufa-semantic-ui-text-on-primary);
-  background: var(--lufa-semantic-ui-action-primary);
+  padding: 0 var(--lufa-semantic-ui-spacing-default);
+  color: var(--lufa-component-button-type-solid-variant-primary-text);
+  background: var(--lufa-component-button-type-solid-variant-primary-background-default);
 }
 ```
 
 **Enforcement:**
 
-- Code review checklist
-- Future: ESLint rule to detect hard-coded values
+- `pnpm ds:main:validate:components` rejects hard-coded values, and primitive or core tokens. CI runs it in strict mode
+- `pnpm ds:main:validate:token-usage` rejects tokens that do not exist
 
 ---
 
@@ -210,19 +210,14 @@ const Button = () => (
 **Example:**
 
 ```tsx
-// Button composes Box + Icon + Text
-<Button variant="primary" icon={<Check />}>
-  Save Changes
-</Button>;
+// Center composes Box
+<Center inline>
+  <Icon name="check" />
+</Center>;
 
-// Internally:
-function Button({ variant, icon, children, ...props }) {
-  return (
-    <Box as="button" padding="md" className={variantClasses[variant]} {...props}>
-      {icon && <Icon size="md">{icon}</Icon>}
-      <Text weight="semibold">{children}</Text>
-    </Box>
-  );
+// Internally (simplified):
+function Center({ inline, className, ...props }) {
+  return <Box className={clsx(styles.center, inline && styles.inline, className)} {...props} />;
 }
 ```
 
@@ -247,14 +242,14 @@ function Button({ variant, icon, children, ...props }) {
 - ✅ Screen reader support
 - ✅ Color contrast (≥4.5:1 text, ≥3:1 UI elements)
 
-**Pattern "on-X" for AAA Contrast** ([ADR-003](./adrs/ADR-003-IMPLEMENTED-high-contrast-token-strategy.md)):
+**Label colors on fills ("on" tokens):**
 
-- Label colour on primary fills is `semantic.interactive.action-primary-on` (high-contrast: `hc-black` on `blue-300`, 11.65:1)
-- Label colours on fills meet **4.5:1+**; text on the high-contrast page meets **7:1+** (WCAG AAA)
+- Label colour on primary fills is `semantic.interactive.action.primary.on` (high-contrast: `hc-black` on `blue-300`, 11.65:1)
+- Label colours on fills meet **4.5:1+**; text on the high-contrast page meets **7:1+** (WCAG AAA, [ADR-003](./adrs/ADR-003-IMPLEMENTED-high-contrast-token-strategy.md))
 
 **Testing:**
 
-- Playwright accessibility tests (every component)
+- Playwright accessibility tests: `axe-core` on every component, in the three modes of the default theme
 - CLI validation (WCAG contrast checks per mode)
 - Keyboard navigation tests
 
@@ -283,9 +278,13 @@ Level 1: Foundation Tokens (184 tokens)
 
 **Rules:**
 
-- Each level can ONLY reference tokens from the level below
+- Interaction tokens reference semantic tokens, or other interaction tokens
+- Semantic tokens reference core tokens, or other semantic tokens
+- Core tokens reference primitives, or other core tokens
+- **Exception ([ADR-014](./adrs/ADR-014-IMPLEMENTED-semantic-primitive-direct-reference-exception.md)):** semantic tokens MAY reference a primitive that is not a color, such as spacing, radius or motion. A color always goes through the core level
 - Interactions can ONLY use Level 3 (Semantic) or Level 4 (Interaction) tokens
-- No cross-level jumping (e.g., semantic → primitive directly)
+
+`pnpm ds:tokens:validate:tokens` reports a reference that breaks these rules as a warning.
 
 ---
 
@@ -296,20 +295,21 @@ Level 1: Foundation Tokens (184 tokens)
 **Characteristics:**
 
 - ❌ No `modes` metadata
-- ❌ No `themeable` flag
+- ❌ No `themeable` property
 - ✅ Raw values only (`#3b82f6`, `16px`, `600`, etc.)
 - ✅ Non-semantic naming (`blue.600`, not `primary`)
 
 **Categories:**
 
-| Category       | Tokens | Examples                                       |
-| -------------- | ------ | ---------------------------------------------- |
-| **Colors**     | 60     | `blue.50` → `blue.900`, `gray.50` → `gray.950` |
-| **Spacing**    | 12     | `0`, `1` (4px), `2` (8px), ..., `12` (48px)    |
-| **Typography** | 18     | Font sizes (`xs` → `5xl`), weights (400-700)   |
-| **Shadows**    | 6      | `xs`, `sm`, `md`, `lg`, `xl`, `2xl`            |
-| **Radius**     | 7      | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `full`   |
-| **Motion**     | 8      | Durations, easings                             |
+| Category       | Examples                                                            |
+| -------------- | ------------------------------------------------------------------- |
+| **Colors**     | `blue.50` → `blue.900`, `gray.50` → `gray.900`, `hc.black`          |
+| **Spacing**    | Named by their size in pixels: `0`, `4`, `8`, `12`, `16`, ..., `96` |
+| **Typography** | Font sizes (`xs` → `8xl`), weights (`normal` → `bold`)              |
+| **Shadows**    | `none`, `sm`, `base`, `md`, `lg`, `xl`                              |
+| **Radius**     | `none`, `sm`, `base`, `md`, `lg`, `xl`, `2xl`, `full`               |
+| **Motion**     | Durations, easings                                                  |
+| **Others**     | Border widths, breakpoints, heights, icon sizes, layout, opacity    |
 
 **Example:**
 
@@ -321,10 +321,9 @@ Level 1: Foundation Tokens (184 tokens)
         "600": {
           "$value": "#2563eb",
           "$type": "color",
-          "$description": "Blue 600 - Medium blue",
+          "$description": "Dark blue - primary hover",
           "$extensions": {
             "lufa": {
-              "level": "primitive",
               "category": "color"
             }
           }
@@ -349,36 +348,43 @@ Level 1: Foundation Tokens (184 tokens)
 
 **Categories:**
 
-| Category                | Tokens | Description                          |
-| ----------------------- | ------ | ------------------------------------ |
-| **Brand Colors**        | 6      | Primary, secondary + hover/active    |
-| **Neutral Colors**      | 9      | Backgrounds, surfaces, borders, text |
-| **Semantic Colors**     | 16     | Success, error, warning, info        |
-| **Layout Spacing**      | 8      | Page padding, section gaps           |
-| **Interaction Spacing** | 10     | Button, input, card spacing          |
-| **Typography**          | 9      | Font families, weights, sizes        |
+| Category            | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| **Brand Colors**    | Primary, secondary and their states, visited links      |
+| **Neutral Colors**  | Background, surfaces, borders, text                     |
+| **Feedback Colors** | Success, error, warning, info                           |
+| **Alpha Colors**    | Transparent black and white                             |
+| **Layout**          | Page padding, section and grid gaps, containers, header |
+| **Typography**      | Font families, weights, sizes                           |
 
 **Multi-Mode Support:**
 
 - Some tokens have mode-specific values
-- Modes: `light`, `dark`, `high-contrast`
+- `$value` is the light value. `modes` contains only `dark` and `high-contrast` ([ADR-013](./adrs/ADR-013-IMPLEMENTED-token-metadata-simplification.md))
+- The level comes from the path, and is never written in the token
 
 **Example:**
 
 ```json
 {
   "core": {
-    "brand": {
-      "primary": {
-        "$value": "{primitive.color.blue.600}",
-        "$type": "color",
-        "$extensions": {
-          "lufa": {
-            "level": "core",
-            "modes": {
-              "light": "{primitive.color.blue.600}",
-              "dark": "{primitive.color.blue.500}",
-              "high-contrast": "{primitive.color.hc.blue}"
+    "color": {
+      "brand": {
+        "primary": {
+          "default": {
+            "$value": "{primitive.color.blue.600}",
+            "$type": "color",
+            "$extensions": {
+              "lufa": {
+                "category": "brand",
+                "role": "action",
+                "modes": {
+                  "dark": "{primitive.color.blue.400}",
+                  "high-contrast": "{primitive.color.blue.300}"
+                },
+                "themeable": true,
+                "themeLevel": "starter"
+              }
             }
           }
         }
@@ -396,35 +402,39 @@ Level 1: Foundation Tokens (184 tokens)
 
 **Characteristics:**
 
-- ✅ References core tokens via `{core.*}`
-- ✅ UI-specific naming (`ui.action.primary`, `ui.background.page`)
+- ✅ References core tokens via `{core.*}`, or primitives that are not colors (ADR-014)
+- ✅ UI-specific naming (`interactive.action.primary`, `ui.background.page`)
 - ✅ Direct usage in components
 
 **Categories:**
 
-| Category                 | Tokens | Description                          |
-| ------------------------ | ------ | ------------------------------------ |
-| **Interactive States**   | 14     | Default, hover, active, focus        |
-| **UI Context Colors**    | 21     | Backgrounds, text, borders           |
-| **Interaction Variants** | 24     | Button variants (primary, secondary) |
-| **Typography Scale**     | 12     | Heading styles (h1-h6), body         |
-| **Z-Index Scale**        | 8      | Layering system                      |
-| **UI Spacing**           | 5      | Tight, compact, default, spacious    |
+| Category               | Description                                                       |
+| ---------------------- | ----------------------------------------------------------------- |
+| **Interactive States** | Actions, links, borders, text and focus, in their states          |
+| **UI Context**         | Backgrounds, text, borders, spacing, radius, shadows, transitions |
+| **Typography**         | Headings (h1-h6), body, caption, label                            |
+| **Z-Index Scale**      | Layering system                                                   |
+| **Layout**             | Breakpoints                                                       |
+| **Effects**            | Glow                                                              |
 
 **Example:**
 
 ```json
 {
   "semantic": {
-    "ui": {
+    "interactive": {
       "action": {
         "primary": {
-          "$value": "{core.color.brand.primary}",
-          "$type": "color",
-          "$extensions": {
-            "lufa": {
-              "level": "semantic",
-              "useCase": "Primary CTAs, submit buttons"
+          "default": {
+            "$value": "{core.color.brand.primary.default}",
+            "$type": "color",
+            "$extensions": {
+              "lufa": {
+                "category": "interactive",
+                "subcategory": "action",
+                "themeable": true,
+                "themeLevel": "extended"
+              }
             }
           }
         }
@@ -448,15 +458,7 @@ Level 1: Foundation Tokens (184 tokens)
 
 **Interactions:**
 
-| Interaction | Tokens | Purpose                       |
-| ----------- | ------ | ----------------------------- |
-| **Shared**  | 12     | Cross-component (focus rings) |
-| **Button**  | 29     | Button spacing, colors        |
-| **Badge**   | 20     | Badge variants                |
-| **Input**   | 29     | Input states                  |
-| **Card**    | 19     | Card layout (future)          |
-| **Modal**   | 28     | Modal overlay (future)        |
-| **Tooltip** | 29     | Tooltip sizing (future)       |
+One JSON file per component in `tokens/src/component/`, such as `button.json` or `input.json`. `shared.json` has the tokens that several components use.
 
 **Example:**
 
@@ -464,14 +466,24 @@ Level 1: Foundation Tokens (184 tokens)
 {
   "component": {
     "button": {
-      "background": {
-        "primary": {
-          "$value": "{semantic.ui.action.primary}",
-          "$type": "color",
-          "$extensions": {
-            "lufa": {
-              "level": "component",
-              "component": "button"
+      "type": {
+        "solid": {
+          "variant": {
+            "primary": {
+              "background": {
+                "default": {
+                  "$value": "{semantic.interactive.action.primary.default}",
+                  "$type": "color",
+                  "$extensions": {
+                    "lufa": {
+                      "category": "button",
+                      "variant": "solid-primary",
+                      "themeable": true,
+                      "themeLevel": "advanced"
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -492,16 +504,18 @@ Level 1: Foundation Tokens (184 tokens)
 ```css
 /* Level 1: Foundations */
 --lufa-primitive-color-blue-600: #2563eb;
---lufa-primitive-spacing-4: 16px;
+--lufa-primitive-spacing-4: 0.25rem;
 
 /* Level 2: Core */
---lufa-core-color-brand-primary: var(--lufa-primitive-color-blue-600);
+--lufa-core-color-brand-primary-default: var(--lufa-primitive-color-blue-600);
 
 /* Level 3: Semantic */
---lufa-semantic-ui-action-primary: var(--lufa-core-color-brand-primary);
+--lufa-semantic-interactive-action-primary-default: var(--lufa-core-color-brand-primary-default);
 
 /* Level 4: Interaction */
---lufa-component-button-background-primary: var(--lufa-semantic-ui-action-primary);
+--lufa-component-button-type-solid-variant-primary-background-default: var(
+  --lufa-semantic-interactive-action-primary-default
+);
 ```
 
 ---
@@ -529,14 +543,15 @@ Level 1: Foundation Tokens (184 tokens)
         │ • high-contrast                   │ • forest
         │                                   │ • matrix
         │ Applied: data-mode                │ • cyberpunk
-        │ Package: @lufa/tokens             │ • sunset
+        │ Package: tokens                   │ • sunset
         │                                   │ • nordic
         │                                   │ • volcano
         │                                   │ • coffee
         │                                   │ • volt
+        │                                   │ • steampunk
         │                                   │
         │                                   │ Applied: data-theme
-        │                                   │ Package: @lufa/themes
+        │                                   │ Package: themes
         └───────────────────────────────────┴─────────────────
 ```
 
@@ -569,7 +584,7 @@ Level 1: Foundation Tokens (184 tokens)
 
 ```css
 /* Generated CSS */
-:root,
+[data-theme],
 [data-theme][data-mode='light'] {
   --lufa-core-color-neutral-background: var(--lufa-primitive-color-gray-50);
 }
@@ -591,19 +606,7 @@ Level 1: Foundation Tokens (184 tokens)
 **Purpose:** Brand customization, visual identity  
 **Implementation:** CSS variable overrides
 
-**Available Themes (11 total, default plus 10 bundled):**
-
-1. **Default** - Blue (#2563eb) and purple (#9333ea)
-2. **Ocean** 🌊 - Cyan (#0891b2) and teal (#0d9488)
-3. **Forest** 🌲 - Emerald (#059669) and green (#16a34a)
-4. **Matrix** 🖥️ - Neon green (#10b981) and dark green (#047857)
-5. **Cyberpunk** 🌃 - Hot pink (#ec4899) and purple (#a855f7)
-6. **Sunset** 🌅 - Orange (#f97316) and amber (#f59e0b)
-7. **Nordic** ❄️ - Ice blue (#06b6d4) and slate (#64748b)
-8. **Volcano** 🌋 - Red (#ef4444) and orange (#f97316)
-9. **Coffee** ☕ - Brown (#92400e) and amber (#d97706)
-10. **Volt** ⚡ - Lime (#84cc16) and yellow (#eab308)
-11. **Steampunk** ⚙️ - Brown (#8b4513) and green (#1f5a37)
+**Available Themes (11 total, default plus 10 bundled):** Default, Ocean 🌊, Forest 🌲, Matrix 💾, Cyberpunk 🎆, Sunset 🌅, Nordic ❄️, Volcano 🌋, Coffee ☕, Volt ⚡ and Steampunk ⚙️. The [themes README](../themes/README.md) describes each one. Their colors are in `themes/src/`.
 
 **Implementation:**
 
@@ -634,8 +637,8 @@ Level 1: Foundation Tokens (184 tokens)
 
 **Efficient Cascade:**
 
-- Override 6 core brand tokens
-- Semantic and component tokens update automatically
+- Override core tokens, such as the brand colors
+- The semantic and component tokens that reference them update automatically
 - Mode-specific values preserved
 
 ---
@@ -737,7 +740,7 @@ Level 1: Foundation Tokens (184 tokens)
 
 ### 4.2 Component Categorization Criteria
 
-**Purpose:** Clear guidelines for categorizing components into Foundation, Content, Interaction, Composition, or Utility layers.
+**Purpose:** Clear guidelines for categorizing components into layers. The lists below are the components of each folder of `main/src`.
 
 #### 4.2.1 Foundation Layer
 
@@ -753,7 +756,7 @@ Level 1: Foundation Tokens (184 tokens)
 
 **Components:**
 
-- **Layout Containers:** Box, Stack, Flex, Grid, Container, Center
+- **Layout Containers:** Box, Stack, Cluster, Flex, Grid, Container, Center, Bleed, AspectRatio
 - **Spatial Separation:** Divider (visual boundaries without semantic content)
 
 **Key Distinction:** Divider belongs here because it's a **spatial primitive**, not content. It defines boundaries and hierarchy through visual separation, similar to how Box defines boundaries through spacing and borders.
@@ -777,6 +780,8 @@ Level 1: Foundation Tokens (184 tokens)
 - **Typography:** Text (semantic text presentation)
 - **Visual Elements:** Icon (symbolic representation)
 - **Status Indicators:** Badge (status/state information)
+- **Navigation Text:** Link
+- **Structured Data:** Table
 
 **Key Distinction:** These components present information with inherent semantic meaning (text content, status, symbols).
 
@@ -796,8 +801,12 @@ Level 1: Foundation Tokens (184 tokens)
 
 **Components:**
 
-- **Actions:** Button (primary interactive element)
-- **Form Controls:** Input (text input), Label (form labels)
+- **Actions:** Button, IconButton
+- **Form Controls:** Input, Textarea, Select, Checkbox, RadioGroup, Switch
+- **Form Structure:** FormField, Label
+- **Disclosure:** Accordion
+
+Three other folders group interactive components by their purpose: **feedback** (Alert, Spinner, Toaster), **overlay** (Modal, Tooltip, Popover, DropdownMenu) and **navigation** (Breadcrumb, DotNav, Pagination, Tabs).
 
 ---
 
@@ -871,12 +880,12 @@ Level 1: Foundation Tokens (184 tokens)
 
 #### 4.3.1 Polymorphic Interactions
 
-**Pattern:** All components accept an `as` prop to render as different HTML elements.
+**Pattern:** The layout, text and other single-element components accept an `as` prop to render as different HTML elements. `playwright/src/foundation/ElementContract.spec.tsx` tests the main ones. Components with a fixed structure, such as `Input`, `Modal` or `Table`, do not.
 
 ```tsx
 <Button as="a" href="/dashboard">Go to Dashboard</Button>
 <Box as="article">Article content</Box>
-<Text as="h1" size="3xl">Page Title</Text>
+<Text as="h1" variant="h1">Page Title</Text>
 ```
 
 **Benefits:**
@@ -892,13 +901,22 @@ Level 1: Foundation Tokens (184 tokens)
 **Pattern:** Generate CSS utility classes at build time from config files.
 
 ```javascript
-// button.utilities.config.cjs
+// button.utilities.config.cjs (excerpt)
 module.exports = {
+  component: 'Button',
+  outputFile: 'Button.module.css',
+
   utilities: {
     size: {
-      sm: { padding: 'var(--lufa-component-button-padding-sm)' },
-      md: { padding: 'var(--lufa-component-button-padding-md)' },
-      lg: { padding: 'var(--lufa-component-button-padding-lg)' },
+      property: ['height', 'padding-left', 'padding-right', 'font-size'],
+      values: {
+        md: [
+          'var(--lufa-semantic-ui-height-md)',
+          'var(--lufa-semantic-ui-spacing-default)',
+          'var(--lufa-semantic-ui-spacing-default)',
+          'var(--lufa-semantic-typography-button)',
+        ],
+      },
     },
   },
 };
@@ -908,21 +926,18 @@ module.exports = {
 
 ```css
 /* Button.module.css */
-.size-sm {
-  padding: var(--lufa-component-button-padding-sm);
-}
 .size-md {
-  padding: var(--lufa-component-button-padding-md);
-}
-.size-lg {
-  padding: var(--lufa-component-button-padding-lg);
+  height: var(--lufa-semantic-ui-height-md);
+  padding-left: var(--lufa-semantic-ui-spacing-default);
+  padding-right: var(--lufa-semantic-ui-spacing-default);
+  font-size: var(--lufa-semantic-typography-button);
 }
 ```
 
 **Benefits:**
 
 - Zero runtime cost (static CSS)
-- Type-safe (Vite generates `.d.ts`)
+- Same values for the props and the CSS
 - Token-based (single source of truth)
 
 ---
@@ -933,7 +948,7 @@ module.exports = {
 
 ```tsx
 // ✅ Lufa approach
-<Box padding="default" margin="compact" background="primary" />
+<Box padding="default" margin="compact" background="surface" />
 
 // ❌ Styled-system approach (NOT USED)
 <Box sx={{ padding: 4, margin: 2, bg: 'primary' }} />
@@ -1014,24 +1029,22 @@ module.exports = {
 
 #### ADR-003: High-Contrast Token Strategy
 
-**Decision:** Create 6 "on-X" tokens for WCAG AAA contrast on colored backgrounds
+**Decision:** Every core color has an explicit high-contrast value. Since the amendment of 2026-12-28, the high-contrast page is black with light text
 
-**Tokens:**
+**Minimum contrast in high-contrast mode:**
 
-- `text-on-primary`, `text-on-secondary`
-- `text-on-success`, `text-on-error`, `text-on-warning`, `text-on-info`
-
-**Contrast Ratios:**
-
-- White on colors: **7.5:1** (WCAG AAA)
-- Black on yellow: **7.2:1** (WCAG AAA)
+- Text and links: **7:1** (WCAG AAA)
+- Labels on filled controls: **4.5:1**
+- Focus rings and control borders: **3:1**
 
 **Usage:**
 
-```tsx
-<Box background="primary" color="on-primary">
-  <Text>High contrast text (7.5:1)</Text>
-</Box>
+```css
+/* Contrast by mode: see 8.2 */
+.button-primary {
+  background: var(--lufa-semantic-interactive-action-primary-default);
+  color: var(--lufa-semantic-interactive-action-primary-on);
+}
 ```
 
 ---
@@ -1044,7 +1057,7 @@ module.exports = {
 
 - ❌ Foundations MUST NOT have `modes` metadata
 - ❌ Interactions MUST NOT reference primitives directly
-- ✅ All theming happens at semantic/component levels
+- ✅ All theming happens at the core, semantic and component levels
 
 **Why:**
 
@@ -1062,20 +1075,26 @@ module.exports = {
 ```
 Step 1: Tokens (Style Dictionary)
 ├── Input:  JSON tokens (DTCG format)
-└── Output: CSS vars, JSON metadata
+└── Output: CSS variables, theme templates, JSON values and metadata
 
-Step 2: Components (Vite Library Mode)
-├── Input:  TSX components
-└── Output: ES modules (one per source file), .d.ts types
+Step 2: Themes (copy script)
+├── Input:  One CSS file per theme
+└── Output: The same files in dist/
 
-Step 3: Documentation (Optional)
-├── Storybook: 203 stories in 47 files
-└── Docusaurus: API documentation
+Step 3: Components (Vite Library Mode)
+├── Input:  TSX components, and the tokens.css of step 1
+└── Output: ES modules (one per source file), bundle.mjs, style.css, .d.ts types
 
-Step 4: Testing (Playwright CT)
-├── 2506 tests listed across 4 projects
-└── Run with `pnpm test`
+Step 4: Documentation
+├── Storybook: component stories
+└── Docusaurus: guides and API documentation
+
+Step 5: Testing (Playwright CT)
+├── Projects defined in `playwright-ct.config.ts`
+└── Run with `pnpm ds:playwright:ci`
 ```
+
+`pnpm ds:all:build` runs steps 1 to 4. The CLI has its own build, `pnpm ds:cli:build`. See [Build Configuration](./build-configuration.md) for the details.
 
 ---
 
@@ -1084,35 +1103,35 @@ Step 4: Testing (Playwright CT)
 **Must be built in this order:**
 
 ```bash
-pnpm ds:tokens:build       # 1. First (generates types)
+pnpm ds:tokens:build       # 1. First
 pnpm ds:themes:build       # 2. Then themes
 pnpm ds:main:build         # 3. Then components
 pnpm ds:storybook:build    # 4. Then Storybook
+pnpm ds:docusaurus:build   # 5. Then Docusaurus
 ```
 
 **Why order matters:**
 
 - Main imports `@grasdouble/lufa_design-system-tokens/tokens.css`
-- Main imports `tokens-values.json` TypeScript types
-- Storybook imports components from Main
+- Storybook and Docusaurus import the tokens, the themes and the components
+- The `exports` of the packages point to `dist/`
 
-**Failure mode:** Building main before tokens → "Cannot find module" error
+**Failure mode:** Building main before tokens → the import of `tokens.css` does not resolve
 
 ---
 
 ### 6.3 Build Optimization
 
-1. **No Minification in Library Build**
+1. **No JavaScript Minification in Library Build**
    - Consumers minify with their own tools
-   - Smaller build times (~30% faster)
+   - Exceptions: `style.css`, and `bundle.mjs` for a CDN, are minified
 
-2. **ESM-Only Output**
-   - Modern bundlers tree-shake ESM
-   - Smaller bundle sizes
+2. **ESM-Only Output, One File per Module**
+   - Consumers drop the components they do not import
 
 3. **Selective Externalization**
    - React externalized (peer dependency)
-   - lucide-react bundled (prevents version conflicts)
+   - lucide-react bundled (consumers do not install it)
 
 4. **Pre-Build Utility Generation**
    - Utilities generated once before Vite build
@@ -1124,26 +1143,26 @@ pnpm ds:storybook:build    # 4. Then Storybook
 
 ### 7.1 Five-Part Test Structure
 
-Every component follows this pattern:
+These are the usual parts of a component spec. Some components have no visual regression test:
 
 ```typescript
 test.describe('InteractionName', () => {
-  // 1. Basic Rendering (~10% of tests)
+  // 1. Basic Rendering
   test('renders with default props', async ({ mount }) => { ... });
 
-  // 2. Prop Variants (~40% of tests)
+  // 2. Prop Variants
   test('applies size variant: sm', async ({ mount }) => { ... });
   test('applies color variant: primary', async ({ mount }) => { ... });
 
-  // 3. User Interactions (~20% of tests)
+  // 3. User Interactions
   test('handles click events', async ({ mount }) => { ... });
   test('handles keyboard navigation', async ({ mount }) => { ... });
 
-  // 4. Accessibility (~20% of tests)
+  // 4. Accessibility
   test('has correct ARIA attributes', async ({ mount }) => { ... });
   test('is keyboard accessible', async ({ mount }) => { ... });
 
-  // 5. Visual Regression (~10% of tests)
+  // 5. Visual Regression
   test('matches snapshot - light mode', async ({ mount }) => { ... });
   test('matches snapshot - dark mode', async ({ mount }) => { ... });
 });
@@ -1153,13 +1172,7 @@ test.describe('InteractionName', () => {
 
 ### 7.2 Test Coverage
 
-| Project        | Tests    |
-| -------------- | -------- |
-| chromium-light | 1245     |
-| chromium-dark  | 35       |
-| firefox        | 613      |
-| webkit         | 613      |
-| **Total**      | **2506** |
+Projects and their specs are defined in `playwright/playwright-ct.config.ts`.
 
 **Technology:** Playwright Interaction Testing
 
@@ -1186,13 +1199,15 @@ test.describe('InteractionName', () => {
 
 - Playwright tests include accessibility checks
 - `axe-core` integration for automated testing
-- Manual keyboard navigation testing
+- Keyboard navigation tests
 
 ---
 
-### 8.2 Pattern "on-X" ([ADR-003](./adrs/ADR-003-IMPLEMENTED-high-contrast-token-strategy.md))
+### 8.2 Pattern "on-X"
 
-**Label on primary fill** (`semantic.interactive.action-primary-on`, verified in `tokens/dist/tokens.css`):
+Each filled action has its label color: `semantic.interactive.action.<intent>.on`, for `primary`, `secondary`, `success`, `destructive`, `warning`, `info` and `neutral`.
+
+**Label on primary fill** (`semantic.interactive.action.primary.on`, verified in `tokens/dist/tokens.css`):
 
 | Theme         | Fill               | Label    | Contrast |
 | ------------- | ------------------ | -------- | -------- |
@@ -1237,12 +1252,12 @@ test.describe('InteractionName', () => {
 
 ### 9.1 Performance Metrics
 
-| Metric                              | Target | Actual   | Status   |
-| ----------------------------------- | ------ | -------- | -------- |
-| **Bundle Size (minified, gzipped)** | <50KB  | 46.28 KB | ✅ Under |
-| **Only `Button` (JS, gzipped)**     | <6KB   | 5.32 KB  | ✅ Under |
+| Metric                              | Budget   |
+| ----------------------------------- | -------- |
+| **Bundle Size (minified, gzipped)** | <= 50 KB |
+| **Only `Button` (JS, gzipped)**     | <= 6 KB  |
 
-Measured by `node .github/actions/design-system-performance-budgets/measure-bundle-size.mjs`.
+The budgets are in `.github/actions/design-system-performance-budgets/budgets.json`, and CI fails above them. To measure the current sizes, build main, then run `node .github/actions/design-system-performance-budgets/measure-bundle-size.mjs` from the root.
 
 ---
 
@@ -1254,10 +1269,17 @@ Measured by `node .github/actions/design-system-performance-budgets/measure-bund
 
 ```css
 /* 4-level cascade */
---lufa-primitive-color-blue-600: #2563eb; /* Level 1 */
---lufa-core-color-brand-primary: var(--lufa-primitive-color-blue-600); /* Level 2 */
---lufa-semantic-ui-action-primary: var(--lufa-core-color-brand-primary); /* Level 3 */
---lufa-component-button-bg-primary: var(--lufa-semantic-ui-action-primary); /* Level 4 */
+
+/* Level 1 */
+--lufa-primitive-color-blue-600: #2563eb;
+/* Level 2 */
+--lufa-core-color-brand-primary-default: var(--lufa-primitive-color-blue-600);
+/* Level 3 */
+--lufa-semantic-interactive-action-primary-default: var(--lufa-core-color-brand-primary-default);
+/* Level 4 */
+--lufa-component-button-type-solid-variant-primary-background-default: var(
+  --lufa-semantic-interactive-action-primary-default
+);
 ```
 
 ---
@@ -1266,14 +1288,14 @@ Measured by `node .github/actions/design-system-performance-budgets/measure-bund
 
 **Optimization Strategies:**
 
-1. **No Minification:** Consumers minify
+1. **No JavaScript Minification:** Consumers minify
 2. **ESM-Only:** Tree-shaking support
 3. **Pre-Build Utilities:** Generated once, not at runtime
 4. **CSS Modules:** Scoped styles, no runtime injection
 
 **Build Times:**
 
-- Tokens, components, Storybook (optional) and Playwright tests, in that order; timings are not recorded in the repo.
+- CI measures the build of tokens, themes and main together, and fails above the budget of `budgets.json`.
 
 ---
 
@@ -1299,12 +1321,12 @@ lufa-ds-cli theme-validate my-theme.css
 
 ---
 
-### 10.2 CI/CD Quality Gates (3 Workflows)
+### 10.2 CI/CD Quality Gates
 
 **1. Component Validation**
 
 - Quality gates (no hard-coded values, props documented)
-- 2506 Playwright tests listed
+- Playwright component tests
 - Linting (ESLint, Prettier)
 - Type checking (TypeScript)
 
@@ -1312,7 +1334,7 @@ lufa-ds-cli theme-validate my-theme.css
 
 - Screenshot comparisons in the Playwright suite
 - Light + dark mode
-- 4 projects (Chromium light and dark, Firefox, WebKit)
+- 2 projects: `chromium-light` and `chromium-dark`. Firefox and WebKit take no screenshots
 
 **3. Performance Budgets**
 
@@ -1331,7 +1353,7 @@ lufa-ds-cli theme-validate my-theme.css
 1. ESLint (code quality)
 2. Prettier (formatting)
 3. TypeScript type checking
-4. Snapshot compression (pngquant ~70% reduction)
+4. Snapshot compression (`oxipng`, lossless)
 
 ---
 
@@ -1350,17 +1372,17 @@ lufa-ds-cli theme-validate my-theme.css
 **Process:**
 
 ```bash
-# 1. Create files
-mkdir packages/design-system/main/src/components/NewInteraction
+# 1. Create files, in the folder of the category
+mkdir packages/design-system/main/src/<category>/NewInteraction
 
-# 2. Generate utilities
+# 2. Add the utility config to COMPONENT_CONFIGS in main/scripts/generate-utilities.cjs, then generate
 pnpm --filter @grasdouble/lufa_design-system generate:utilities NewInteraction
 
 # 3. Build
 pnpm ds:main:build
 
-# 4. Test
-pnpm ds:test -- NewInteraction.spec.tsx
+# 4. Test (without `--` before the file name: it would run every test)
+pnpm ds:playwright:ci NewInteraction.spec.tsx
 
 # 5. Create changeset
 pnpm changeset
@@ -1374,7 +1396,7 @@ pnpm changeset
 
 If absolutely necessary:
 
-1. Update token schema (`$extensions.lufa.level`)
+1. Update the level inferred from the path, in `tokens/build/validators/token-consistency.js`
 2. Update Style Dictionary config
 3. Update validation rules
 4. Document in ADR
@@ -1385,19 +1407,18 @@ If absolutely necessary:
 
 **Process:**
 
-1. Create theme CSS file: `themes/my-theme.css`
-2. Override brand tokens (6 minimum)
+1. Create the theme CSS file: `themes/src/my-theme.css`
+2. Override every themeable token of the chosen level (see 3.5)
 3. Validate with CLI: `lufa-ds-cli theme-validate my-theme.css`
 4. Test across 3 modes (light, dark, high-contrast)
 5. Add to themes package
 
-**Minimum overrides (6 tokens):**
+**Required tokens:** `lufa-ds-cli theme-template --output-name my-theme` creates a file with every token of the `starter` level, in the three modes. The brand colors are, for example:
 
-- `--lufa-core-color-brand-primary`
+- `--lufa-core-color-brand-primary-default`
 - `--lufa-core-color-brand-primary-hover`
-- `--lufa-core-color-brand-secondary`
+- `--lufa-core-color-brand-secondary-default`
 - `--lufa-core-color-brand-secondary-hover`
-- Additional semantic tokens as needed
 
 ---
 
@@ -1407,26 +1428,18 @@ If absolutely necessary:
 
 **Production Documentation:**
 
-- `CHANGELOG.md` - Release history
-- `PROJECT-COMPLETE.md` - Project summary
-- `packages/design-system/_docs/releases/v0.11.0.md` - Release notes
-- `_bmad-output/audits/performance-accessibility-audit-report.md` - Audit results
+- `CHANGELOG.md` in each package - Release history
+- [Build Configuration](./build-configuration.md) - Build, outputs, workflows
+- [Token Architecture](../tokens/_docs/ARCHITECTURE.md) - Token levels and conventions
 
 **Architecture Decision Records:**
 
-- [./adrs/](./adrs/) - 11 Architecture Decision Records (local)
-- `_bmad-output/archive/adrs/` - Historical archive (reference only)
-
-**Development History (Archived):**
-
-- `_bmad-output/archive/subjects/` - Feature development history
-- `_bmad-output/archive/architecture/design-system-architecture.md` - Full architecture document (3200 lines)
+- [./adrs/](./adrs/) - 14 Architecture Decision Records
 
 **CI/CD Documentation:**
 
-- `.github/workflows/README-validate-components.md`
-- `.github/workflows/README-visual-regression.md`
-- `.github/workflows/README-performance-budgets.md`
+- [Playwright CI/CD](../playwright/_docs/ci-cd.md)
+- [Performance Budgets](../../../.github/actions/design-system-performance-budgets/README.md)
 
 ---
 
@@ -1435,14 +1448,14 @@ If absolutely necessary:
 **Commands:**
 
 ```bash
-# Build all packages
+# Build tokens, themes, main, Storybook and Docusaurus
 pnpm ds:all:build
 
 # Run tests
-pnpm ds:test
+pnpm ds:playwright:ci
 
 # Update snapshots
-pnpm ds:test:update-snapshots
+pnpm ds:playwright:update-snapshots
 
 # Validate custom theme
 lufa-ds-cli theme-validate my-theme.css
@@ -1456,7 +1469,7 @@ pnpm ds:storybook:dev
 - **Immutable Foundations** (ADR-011) - Level 1 tokens never change
 - **Modes vs Themes** (ADR-001) - `data-mode` vs `data-theme`
 - **Token-First Design** - No hard-coded values
-- **Pattern "on-X"** (ADR-003) - WCAG AAA contrast pairs
+- **Pattern "on-X"** - Label colors for filled actions, 4.5:1 or more
 
 ---
 
@@ -1480,15 +1493,11 @@ pnpm ds:storybook:dev
 ### 13.3 Key Deliverables
 
 - ✅ 745 design tokens (4-level architecture)
-- ✅ 49 exported components (2506 Playwright tests listed)
+- ✅ 49 exported components (Playwright component tests)
 - ✅ 11 themes (default plus 10 bundled), in light, dark and high-contrast modes
-- ✅ 46.28 KB gzipped bundle (budget: 50 KB)
+- ✅ Size budgets checked on CI (see 9.1)
 
 ---
-
-**Last Updated:** 2026-01-26  
-**Version:** 0.11.0  
-**Status:** Production Ready ✅
 
 **For questions or clarifications, refer to:**
 

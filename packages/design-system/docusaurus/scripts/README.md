@@ -12,8 +12,6 @@ This directory contains automation scripts for maintaining the Docusaurus docume
 
 Automatically updates the changelog documentation from package CHANGELOG.md files.
 
-For detailed documentation, see [UPDATE_CHANGELOG.md](./UPDATE_CHANGELOG.md).
-
 **Quick Usage:**
 
 ```bash
@@ -31,4 +29,3 @@ pnpm --filter @grasdouble/lufa_design-system-docusaurus update-changelog
 
 - Script: [`update-changelog.js`](./update-changelog.js)
 - Workflow: [`.github/workflows/ds-tools-docusaurus-update-changelog-docs.yml`](../../../../.github/workflows/ds-tools-docusaurus-update-changelog-docs.yml)
-- Full Documentation: [`UPDATE_CHANGELOG.md`](./UPDATE_CHANGELOG.md)

@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-**Last Updated:** 2026-02-24  
+**Last Updated:** 2026-12-29  
 **Total ADRs:** 14  
 **Implemented:** 14 | **Deprecated:** 0 | **Accepted:** 0
 
@@ -20,29 +20,29 @@ Architecture Decision Records (ADRs) document important architectural decisions 
 
 ### Theme & Mode System
 
-| ADR                                                              | Status         | Title                            | Description                                                            | Date       | Impact   |
-| ---------------------------------------------------------------- | -------------- | -------------------------------- | ---------------------------------------------------------------------- | ---------- | -------- |
-| [ADR-001](./ADR-001-IMPLEMENTED-modes-vs-themes-separation.md)   | ✅ Implemented | Separation of Modes and Themes   | Distinguishes `data-mode` (accessibility) from `data-theme` (branding) | 2026-01-26 | Critical |
-| [ADR-002](./ADR-002-IMPLEMENTED-html-attributes-naming.md)       | ✅ Implemented | HTML Attribute Naming Convention | Defines HTML attribute naming for theme/mode application               | 2026-01-26 | High     |
-| [ADR-003](./ADR-003-IMPLEMENTED-high-contrast-token-strategy.md) | ✅ Implemented | High-Contrast Token Strategy     | Ensures 100% WCAG AAA compliance for high-contrast mode                | 2026-01-26 | High     |
+| ADR                                                              | Status         | Title                            | Description                                                                                                | Date       | Impact   |
+| ---------------------------------------------------------------- | -------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| [ADR-001](./ADR-001-IMPLEMENTED-modes-vs-themes-separation.md)   | ✅ Implemented | Separation of Modes and Themes   | Distinguishes `data-mode` (accessibility) from `data-theme` (branding)                                     | 2026-01-26 | Critical |
+| [ADR-002](./ADR-002-IMPLEMENTED-html-attributes-naming.md)       | ✅ Implemented | HTML Attribute Naming Convention | Defines HTML attribute naming for theme/mode application                                                   | 2026-01-26 | High     |
+| [ADR-003](./ADR-003-IMPLEMENTED-high-contrast-token-strategy.md) | ✅ Implemented | High-Contrast Token Strategy     | Defines the high-contrast values; amended 2026-12-28: black page, with minimum contrast by type of content | 2026-01-26 | High     |
 
 ### Token Architecture
 
-| ADR                                                                               | Status         | Title                                         | Description                                                                              | Date       | Impact   |
-| --------------------------------------------------------------------------------- | -------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------- | -------- |
-| [ADR-004](./ADR-004-IMPLEMENTED-alpha-opacity-token-architecture.md)              | ✅ Implemented | Alpha/Opacity Token Architecture              | Adds alpha/opacity tokens for transparent colors and overlays                            | 2026-01-26 | Medium   |
-| [ADR-007](./ADR-007-IMPLEMENTED-zero-value-token-handling.md)                     | ✅ Implemented | Zero-Value Token Handling                     | Fixes bug where `space-0` was 4px instead of 0px                                         | 2026-01-26 | Medium   |
-| [ADR-011](./ADR-011-IMPLEMENTED-token-architecture-primitives-immutable.md)       | ✅ Implemented | Immutable Primitives Principle                | Establishes 4-level token architecture with immutable primitives                         | 2026-01-27 | Critical |
-| [ADR-013](./ADR-013-IMPLEMENTED-token-metadata-simplification.md)                 | ✅ Implemented | Token Metadata Simplification                 | Simplifies token metadata via convention over configuration; supersedes ADR-011 metadata | 2026-02-24 | High     |
-| [ADR-014](./ADR-014-IMPLEMENTED-semantic-primitive-direct-reference-exception.md) | ✅ Implemented | Semantic-Primitive Direct Reference Exception | Allows direct semantic-to-primitive references for non-color scales                      | 2026-03-01 | —        |
+| ADR                                                                               | Status         | Title                                         | Description                                                                                                                                    | Date       | Impact   |
+| --------------------------------------------------------------------------------- | -------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| [ADR-004](./ADR-004-IMPLEMENTED-alpha-opacity-token-architecture.md)              | ✅ Implemented | Alpha/Opacity Token Architecture              | Adds alpha/opacity tokens for transparent colors and overlays                                                                                  | 2026-01-26 | Medium   |
+| [ADR-007](./ADR-007-IMPLEMENTED-zero-value-token-handling.md)                     | ✅ Implemented | Zero-Value Token Handling                     | Fixes bug where `space-0` was 4px instead of 0px                                                                                               | 2026-01-26 | Medium   |
+| [ADR-011](./ADR-011-IMPLEMENTED-token-architecture-primitives-immutable.md)       | ✅ Implemented | Immutable Primitives Principle                | Establishes immutable primitives; amended 2026-12-29: levels are primitive, core, semantic and component, and themes also override core tokens | 2026-01-27 | Critical |
+| [ADR-013](./ADR-013-IMPLEMENTED-token-metadata-simplification.md)                 | ✅ Implemented | Token Metadata Simplification                 | Simplifies token metadata via convention over configuration; supersedes ADR-011 metadata; amended 2026-12-29: `themeable` and `themeLevel`     | 2026-02-24 | High     |
+| [ADR-014](./ADR-014-IMPLEMENTED-semantic-primitive-direct-reference-exception.md) | ✅ Implemented | Semantic-Primitive Direct Reference Exception | Allows direct semantic-to-primitive references for non-color scales                                                                            | 2026-03-01 | —        |
 
 ### Responsive Design
 
-| ADR                                                                 | Status         | Title                           | Description                                                           | Date       | Impact |
-| ------------------------------------------------------------------- | -------------- | ------------------------------- | --------------------------------------------------------------------- | ---------- | ------ |
-| [ADR-005](./ADR-005-IMPLEMENTED-breakpoint-token-strategy.md)       | ✅ Implemented | Breakpoint Token Strategy       | Defines 6 breakpoints (xs, sm, md, lg, xl, 2xl) for responsive design | 2026-01-26 | High   |
-| [ADR-006](./ADR-006-IMPLEMENTED-responsive-spacing-architecture.md) | ✅ Implemented | Responsive Spacing Architecture | Implements hybrid spacing approach (fixed + responsive tokens)        | 2026-01-26 | High   |
-| [ADR-008](./ADR-008-IMPLEMENTED-responsive-typography-strategy.md)  | ✅ Implemented | Responsive Typography Strategy  | Implements fluid typography using CSS clamp() for sizes 2xl-5xl       | 2026-01-26 | High   |
+| ADR                                                                 | Status         | Title                           | Description                                                                                                                        | Date       | Impact |
+| ------------------------------------------------------------------- | -------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------ |
+| [ADR-005](./ADR-005-IMPLEMENTED-breakpoint-token-strategy.md)       | ✅ Implemented | Breakpoint Token Strategy       | Defines 6 breakpoints (xs, sm, md, lg, xl, 2xl) for responsive design                                                              | 2026-01-26 | High   |
+| [ADR-006](./ADR-006-IMPLEMENTED-responsive-spacing-architecture.md) | ✅ Implemented | Responsive Spacing Architecture | Implements hybrid spacing approach (fixed, breakpoint and fluid tokens); amended 2026-12-29: the consumer writes the media queries | 2026-01-26 | High   |
+| [ADR-008](./ADR-008-IMPLEMENTED-responsive-typography-strategy.md)  | ✅ Implemented | Responsive Typography Strategy  | Implements fluid typography using CSS clamp() for sizes 2xl-5xl                                                                    | 2026-01-26 | High   |
 
 ### Typography
 
@@ -62,10 +62,10 @@ Architecture Decision Records (ADRs) document important architectural decisions 
 If you're new to the design system, start with these critical ADRs:
 
 1. **[ADR-011: Immutable Primitives Principle](./ADR-011-IMPLEMENTED-token-architecture-primitives-immutable.md)** ⭐  
-   **Foundation:** Understand why primitives never change and how theming works at semantic/component level.
+   **Foundation:** Understand why primitives never change and how theming works at the core, semantic and component levels.
 
 2. **[ADR-013: Token Metadata Simplification](./ADR-013-IMPLEMENTED-token-metadata-simplification.md)** ⭐  
-   **Token Architecture:** Understand the current simplified metadata conventions (supersedes ADR-011 metadata rules).
+   **Token Architecture:** Understand the current metadata conventions, with `themeable` and `themeLevel` (supersedes ADR-011 metadata rules).
 
 3. **[ADR-001: Separation of Modes and Themes](./ADR-001-IMPLEMENTED-modes-vs-themes-separation.md)** ⭐  
    **Theming:** Understand the distinction between `data-mode` (accessibility) and `data-theme` (branding).

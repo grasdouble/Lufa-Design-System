@@ -27,12 +27,12 @@ Identify the user's intent and follow the corresponding path:
 Before executing ANY generation task, you MUST perform these context checks:
 
 1.  **Duplicate Check**:
-    - If creating a component: check the relevant category folder — `ls packages/design-system/main/src/foundation`, `ls packages/design-system/main/src/content`, `ls packages/design-system/main/src/interaction`, `ls packages/design-system/main/src/composition`, `ls packages/design-system/main/src/utility` -> Does it already exist?
+    - If creating a component: check its category folder in `packages/design-system/main/src/`: `foundation`, `content`, `feedback`, `interaction`, `overlay`, `composition`, `navigation`, `utility` -> Does it already exist?
     - If creating a token: `grep` existing token files to avoid redefining the same value.
 
 2.  **Dependency Check**:
     - Does the component require new tokens? -> **Create tokens first.**
-    - Does the story require the component exported? -> **Check index.ts.**
+    - Does the story require the component exported? -> **Check the `index.ts` of its category.**
 
 3.  **Strict Separation**:
     - **NEVER** write business logic in the Design System packages.
@@ -43,9 +43,11 @@ Before executing ANY generation task, you MUST perform these context checks:
 1.  **Analyze**: Read `tokens.md` and `components.md`.
 2.  **Check**: Does a similar component exist?
 3.  **Tokens**: Define necessary tokens in `tokens/src/component/`.
-4.  **Component**: Create `[ComponentName].tsx`, `[ComponentName].module.css`, `[componentName].utilities.config.cjs`, and additional `*.module.css` if needed.
+4.  **Component**: Create `[ComponentName].tsx`, `index.ts` and `[component-name].utilities.config.cjs`, which generates `[ComponentName].module.css`. Add the config to `COMPONENT_CONFIGS` in `main/scripts/generate-utilities.cjs`, and the export to the `index.ts` of the category.
 5.  **Stories**: Create `[ComponentName].stories.tsx` in `storybook/src/stories/[category]/` (Read `stories.md`).
-6.  **Docs**: Create `[ComponentName].mdx` in `docusaurus/docs/[category]/` (Read `documentation.md`).
+6.  **Docs**: Create `[ComponentName].mdx` in `docusaurus/docs/[category]/`, and its entry in `docusaurus/sidebars.ts` (Read `documentation.md`).
+7.  **Tests**: Create `[ComponentName].spec.tsx` in `playwright/src/[category]/` (Read `tests.md`).
+8.  **Changeset**: Add one for each changed package (Read `AGENTS.md`).
 
 ## 4. Execution Protocol
 

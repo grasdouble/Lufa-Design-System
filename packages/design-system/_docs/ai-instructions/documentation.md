@@ -29,7 +29,7 @@ description: Brief description for SEO and previews.
 ---
 ```
 
-When adding a new page, ensure `sidebars.ts` is updated if the directory is not auto-registered.
+When adding a new page, add it to `sidebars.ts`: the pages are listed there one by one.
 
 ## 2) Component Documentation Structure (Strict)
 
@@ -81,7 +81,7 @@ From `writing-code-examples.md`:
 
 > See `using-live-components.md` for full setup instructions and MDX scope configuration.
 
-- Use `LiveDemoSection` with `tabs` for live demos.
+- Use `LiveDemoSection` with `tabs` for live demos. Write the demos in `docusaurus/src/dsExamples/[category]/`.
 - Always include **Default** first.
 - Then add one tab per primary prop.
 - If using live examples, use:
@@ -103,6 +103,7 @@ function Example() {
 ## 7) Validation Checklist
 
 - [ ] Frontmatter complete
+- [ ] Page added to `sidebars.ts`
 - [ ] Structure matches the strict order
 - [ ] Examples compile and match API
 - [ ] Accessibility notes included

@@ -14,8 +14,8 @@ Contributions should preserve the design system's public API, token architecture
 
 The versions used by the repository are recorded in `.tool-versions`:
 
-- Node.js 25.2.1
-- pnpm 12.4.2
+- Node.js
+- pnpm
 - Git
 
 Use pnpm only.

@@ -534,10 +534,9 @@ Stories include:
 
 ## Related Documentation
 
-- [Box Component](../foundation/Box.md)
-- [Breakpoint Tokens](../../tokens/breakpoints.md)
-- [ADR-012: Foundation Component Naming & Scope](./_docs/adrs/ADR-012-ACCEPTED-foundation-component-naming-and-scope.md)
-- [Foundation Components Research & Roadmap](./_docs/FOUNDATION-COMPONENTS-RESEARCH-AND-ROADMAP.md)
+- [Box Component](../../../docusaurus/docs/foundation/Box.mdx)
+- [Breakpoint Tokens](../../../tokens/src/primitives/breakpoint.json)
+- [ADR-012: Foundation Component Naming & Scope](../../../_docs/adrs/ADR-012-IMPLEMENTED-foundation-component-naming-and-scope.md)
 
 ---
 

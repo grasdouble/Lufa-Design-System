@@ -1,66 +1,41 @@
 # Lufa Design System - Project Overview
 
-**Generated:** 2026-01-28  
-**Version:** 0.7.0  
-**Status:** Active Development (100% Complete)  
-**Workflow:** BMM Document Project - Deep Scan  
-**Agent:** Mary (Business Analyst)
+Short introduction to the design system: what it contains, how to start it, and where to read more.
 
 ---
 
 ## Quick Facts
 
-| Attribute              | Value                                                                       |
-| ---------------------- | --------------------------------------------------------------------------- |
-| **Project Name**       | Lufa Design System                                                          |
-| **Organization**       | @grasdouble                                                                 |
-| **Type**               | React Component Library (Design System)                                     |
-| **Status**             | 🟢 Active Development (100% complete)                                       |
-| **Version**            | 0.7.0                                                                       |
-| **License**            | MIT                                                                         |
-| **Repository**         | [github.com/grasdouble/Lufa](https://github.com/grasdouble/Lufa) (monorepo) |
-| **Package Registry**   | GitHub Package Registry                                                     |
-| **Primary Maintainer** | Sebastien Le Mouillour ([@noofreuuuh](https://github.com/noofreuuuh))       |
+| Attribute              | Value                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Project Name**       | Lufa Design System                                                                                      |
+| **Type**               | React component library, with its design tokens and themes                                              |
+| **Version**            | One version per package, in its `package.json` and its `CHANGELOG.md`                                   |
+| **License**            | MIT                                                                                                     |
+| **Repository**         | [github.com/grasdouble/Lufa-Design-System](https://github.com/grasdouble/Lufa-Design-System) (monorepo) |
+| **Package Registry**   | GitHub Packages, `@grasdouble` scope                                                                    |
+| **Primary Maintainer** | Sebastien Le Mouillour ([@noofreuuuh](https://github.com/noofreuuuh))                                   |
 
 ---
 
 ## What is Lufa Design System?
 
-Lufa Design System is a **token-based React component library** that provides a unified, accessible, and maintainable UI foundation for the Lufa microfrontend ecosystem. It implements a **role-based component architecture** (foundation → content → interaction → composition → utility) built on a **four-level semantic token system** (621 tokens).
+Lufa Design System is a **token-based React component library**. The components are grouped by role, and take their styles from a **four-level token system**.
 
 ### Purpose
 
-The Design System serves three primary purposes:
-
-1. **Consistency** - Provide a single source of truth for UI patterns across Lufa applications
-2. **Efficiency** - Enable rapid development through reusable, well-tested components
-3. **Quality** - Ensure accessibility (WCAG 2.1 AA) and visual regression testing
+1. **Consistency** - One source for the UI patterns of the Lufa applications
+2. **Efficiency** - Reusable, tested components
+3. **Quality** - WCAG 2.1 AA as the target, with accessibility and visual regression tests
 
 ### Current State
 
-**Components:** 7/7 complete (100%)
-
-- ✅ Box (layout primitive)
-- ✅ Stack (flexbox primitive)
-- ✅ Text (typography primitive)
-- ✅ Icon (icon wrapper)
-- ✅ Button (interactive component)
-- ✅ Badge (status indicator)
-- ✅ Divider (visual separator)
-
-**Tokens:** 621/621 complete (100%)
-
-- 4 levels: Primitives → Core → Semantic → Component
-- DTCG format compliant
-- 8ms CSS cascade performance
-
-**Testing:** 554 test cases
-
-- Playwright Component Testing
-- Visual regression (light + dark mode)
-- 5-browser matrix (Chromium active, others configurable)
-
-**Documentation:** 46+ Storybook stories + Docusaurus site
+| Subject        | Where to find it                                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Components** | Full list in [Architecture > Exported Components](./architecture.md#41-exported-components), descriptions in the [inventory](../main/_docs/component-inventory.md) |
+| **Tokens**     | Counts by level in the [tokens README](../tokens/README.md), and in `tokens/dist/token-statistics.json` after a build                                              |
+| **Themes**     | List in the [themes README](../themes/README.md)                                                                                                                   |
+| **Tests**      | Projects in `playwright/playwright-ct.config.ts`, specs in `playwright/src/`                                                                                       |
 
 ---
 
@@ -68,283 +43,102 @@ The Design System serves three primary purposes:
 
 ### 1. Token-Driven Styling
 
-**Zero hard-coded values** in components. All styling references semantic design tokens.
+The styles of the components use semantic and component tokens. `pnpm ds:main:validate:components` reports hard-coded values, except the ones listed with their reason in `main/scripts/validate-components/exceptions.mjs`.
 
 ```tsx
-// Component uses tokens, not hard-coded values
 <Button variant="primary" size="md">
   Click me
 </Button>
 
-// Internally:
-// padding: var(--lufa-semantic-ui-spacing-default)  ← Token
-// color: var(--lufa-semantic-ui-text-inverse)  ← Token
+// In Button.module.css:
+// padding-left: var(--lufa-semantic-ui-spacing-default);
+// background-color: var(--lufa-component-button-type-solid-variant-primary-background-default);
 ```
-
-**Benefits:**
-
-- Theme switching via token overrides
-- Consistent visual language
-- Design changes cascade automatically
 
 **Theming Support:**
 
-- **3 brand themes**: Default (Blue/Purple), Ocean (Cyan/Teal), Forest (Emerald/Green)
-- **3 accessibility modes**: Light, Dark, High-Contrast
-- **9 total configurations**: 3 themes × 3 modes
-- **Efficient cascade**: 6 core token overrides → 27+ tokens change automatically
-- **Runtime switching**: Change themes/modes via `data-theme` and `data-mode` attributes
+- **Themes**: the default one, and one CSS file per theme in the themes package
+- **Modes**: light, dark and high-contrast, in every theme
+- **Runtime switching**: change the `data-theme` and `data-mode` attributes, or use the `useTheme` hook
 
 ```html
-<!-- Select theme (brand/aesthetic) -->
-<html data-theme="ocean">
-  <!-- Select mode (accessibility) -->
-  <html data-mode="dark"></html>
-</html>
+<!-- data-theme selects the brand, data-mode the light, dark or high-contrast colors -->
+<html lang="en" data-theme="ocean" data-mode="dark"></html>
 ```
 
-### 2. Primitive-First Composition
+The default theme is an empty `data-theme`. Without this attribute, no token applies.
 
-**Build complex UIs** from simple building blocks (Box, Stack, Text, Icon).
+### 2. Composition
+
+Build larger parts of a page from the components:
 
 ```tsx
-// Button = Box + Icon + Text
-<Button icon={<Check />} iconPosition="left">
-  Save Changes
-</Button>
+<Button iconLeft="check">Save Changes</Button>
 
-// Card = Box + Stack + Text
-<Box padding="comfortable">
-  <Stack gap="md" direction="column">
-    <Text size="xl" weight="bold">Card Title</Text>
+<Card as="article">
+  <Stack spacing="default">
+    <Text as="h2" variant="h3">
+      Card Title
+    </Text>
     <Text>Card content</Text>
   </Stack>
-</Box>
+</Card>
 ```
 
-**Benefits:**
-
-- Reusability without duplication
-- Easier testing (test primitives independently)
-- Flexibility through prop composition
+The layout and text components accept an `as` prop, to choose the HTML element.
 
 ### 3. Type-Safe API
 
-**Full TypeScript support** with generated types from Vite plugin.
+The package contains its TypeScript types.
 
-```typescript
-import { Button, type ButtonProps } from '@grasdouble/lufa_design-system';
+```tsx
+import type { ButtonProps } from '@grasdouble/lufa_design-system';
+import { Button } from '@grasdouble/lufa_design-system';
 
-// TypeScript autocomplete for all props
-<Button
-  variant="primary"  // Autocomplete: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
-  size="md"          // Autocomplete: 'sm' | 'md' | 'lg'
-  onClick={handleClick}
->
-  Click me
-</Button>
+const save: ButtonProps = {
+  appearance: 'outline', // 'solid' | 'outline' | 'ghost'
+  variant: 'primary', // 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'neutral'
+  size: 'md', // 'sm' | 'md' | 'lg'
+};
+
+export const SaveButton = () => <Button {...save}>Save</Button>;
 ```
-
-**Benefits:**
-
-- IDE autocomplete
-- Compile-time error detection
-- Self-documenting API
 
 ### 4. Visual Regression Testing
 
-**Prevent unintended design changes** with Playwright visual snapshots.
+The `Visual Regression` tests compare the components with stored screenshots, in the light and dark modes, in Chromium only. Not every component has one.
 
 ```bash
-# Run tests with visual regression
-pnpm ds:test
+# Run all tests, with visual regression
+pnpm ds:playwright:ci
 
-# Update snapshots after design changes
-pnpm ds:test:update-snapshots
+# Update the screenshots after a design change
+pnpm ds:playwright:update-snapshots
 ```
-
-**Coverage:**
-
-- 500+ test cases across 5 components
-- Light + dark mode snapshots
-- Hover, focus, disabled states
-- 5-browser matrix (Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari)
 
 ### 5. Interactive Documentation
 
-**Explore components live** in Storybook with interactive controls.
-
-- 46+ stories across 7 components
-- Live code editor (CSF3 format)
-- Theme/mode switcher (test theming live)
-- PropCard helpers (visual prop showcase)
-
-**Access:** localhost:6006 (dev mode)
-
----
-
-## Roadmap & Current Status
-
-**Last Updated:** 2026-01-24  
-**Overall Progress:** Phase 5A - 100% complete  
-**Confidence:** 99%
-
-### Phases Completed ✅
-
-The Design System v2.0 follows an 8-phase implementation strategy, organized into three categories: **Tokens**, **Components**, and **Tooling & Release**.
-
-| Phase        | Name                      | Status      | Tokens/Components  | Completed       |
-| ------------ | ------------------------- | ----------- | ------------------ | --------------- |
-| **Phase 0**  | Actions Critiques         | ✅ Complete | 3 critical actions | 2026-01-22      |
-| **Phase 1**  | Primitive Tokens          | ✅ Complete | 111 tokens         | 2026-01-22      |
-| **Phase 2**  | Core Tokens               | ✅ Complete | 58 tokens          | 2026-01-23      |
-| **Phase 3**  | Semantic Tokens           | ✅ Complete | 103 tokens         | 2026-01-23      |
-| **Phase 4**  | Component Tokens          | ✅ Complete | 166 tokens         | 2026-01-23      |
-| **Phase 5P** | Preparation (on-X + DTCG) | ✅ Complete | 6 on-X tokens      | 2026-01-23      |
-| **Total**    | **Token Architecture**    | **✅ 100%** | **621 tokens**     | **Complete** 🎉 |
-
-### Current Phase: 5A - React Components ✅
-
-**Progress:** 100% (7/7 components complete)
-
-```
-Component Implementation: ████████████████████ 100%
-
-✅ Box (100%)     - 120 tests | Docs complete | Live examples
-✅ Stack (100%)   - 86 tests  | Docs complete | Live examples
-✅ Text (100%)    - 107 tests | Docs complete | Live examples
-✅ Icon (100%)    - 106 tests  | Docs complete | Live examples
-✅ Button (100%)  - 61 tests  | Docs complete | Live examples
-✅ Badge (100%)   - 559 lines tests | Docs complete | Live examples
-✅ Divider (100%) - 329 lines tests | Docs complete | Live examples
-```
-
-**Metrics:**
-
-- **Tokens:** 621/621 (100% architecture complete)
-- **CSS Variables:** 440
-- **Tests:** 554 passing (Playwright CT)
-- **DTCG Conformity:** 100%
-- **Performance:** 8.00ms << 16ms target
-- **Confidence:** 99%
-
-**Next Immediate Actions:**
-
-1. 🎯 Create changeset for v0.7.0 release
-2. 📝 Update remaining documentation
-3. 🚀 Prepare for Phase 7 (Tooling & Documentation)
-
-### Future Phases 📋
-
-**Phase 7: Tooling & Documentation** (2-3 weeks)
-
-- Theme template CSS + CLI validator
-- Storybook TokensCatalog
-- Docusaurus site
-- CI validation
-
-**Phase 8: Legacy Cleanup & Release v2.0** (3 weeks)
-
-- Migration v1 → v2
-- Test suite 100%
-- 🎉 Release v2.0.0
-
-**Timeline to v2.0 Release:** ~8-9 weeks remaining (from 11 weeks total)
-
-### Key Achievements 🎉
-
-- ✅ 621 tokens created across 4 architecture levels
-- ✅ 100% DTCG compliance maintained
-- ✅ Performance validated (8ms << 16ms)
-- ✅ Automation complete (93% time reduction in token maintenance)
-- ✅ 7 components production-ready (Badge and Divider added!)
-- ✅ 554 tests passing (Playwright CT)
-- ✅ Comprehensive documentation (60,000+ words)
-- ✅ **Immutable primitives architecture**: 535 tokens with strict architectural guarantees
-- ✅ **3 brand themes**: Default, Ocean 🌊, and Forest 🌲 themes with full accessibility support
-- ✅ **30 theme configurations**: 10 themes × 3 modes (light/dark/high-contrast)
-
-### Architectural Decisions Made
-
-Five critical architectural decisions establish the foundation of the Design System:
-
-1. **Component API Pattern:** Individual props (not styled-system `sx`)
-   - Example: `<Box padding="default" margin="compact" />`
-   - Better TypeScript autocomplete and simpler maintenance
-
-2. **Polymorphic Components:** `as` prop for semantic HTML flexibility
-   - Example: `<Box as="section" />`, `<Text as="h1" />`
-   - Improved accessibility and SEO
-
-3. **CSS Utilities System:** Auto-generated utilities from config files
-   - Config: `*.utilities.config.cjs` → Generated: `*.module.css`
-   - Zero runtime cost, token-based, type-safe
-
-4. **Test Strategy:** Playwright Component Testing
-   - 5-part test structure: Rendering, Variants, Interactions, A11y, Visual
-   - Real browser testing with built-in visual regression
-   - 610+ tests passing across 7 components
-
-5. **Token Architecture:** Immutable Primitives Principle
-   - Primitives strictly immutable (never change with themes/modes)
-   - Theming at semantic/component level only
-   - Four-level hierarchy: Primitives → Core → Semantic → Component
-
-### Performance Validation (Phase 0 POC)
-
-- **Test:** 1000 elements with 4-level CSS variable cascade
-- **Result:** 8.00ms << 16ms (50% under 60fps threshold)
-- **Decision:** ✅ Proceed with full 4-level token architecture
-- **Impact:** +2% confidence boost (97% → 99%)
-
-### Pattern "on-X" for WCAG AAA
-
-- **Purpose:** Guarantee text contrast on colored backgrounds
-- **Tokens:** 6 tokens (on-primary, on-secondary, on-success, on-error, on-warning, on-info)
-- **Contrast:** 7.5:1 and 7.2:1 (WCAG AAA)
-- **Convention:** Follows Material Design pattern
-
-### Documentation
-
-For detailed status, planning, and architectural information:
-
-- **Roadmap & Status:** [`roadmap-and-status.md`](./roadmap-and-status.md) - Comprehensive roadmap, metrics, and progress (primary source of truth)
-- **Architecture:** [`architecture.md`](./architecture.md) - System architecture and design decisions
-- **Components:** [`component-inventory.md`](../main/_docs/component-inventory.md) - Component catalog and progress
-
-> **Note:** Previous BMM analysis documents have been archived for historical reference.
+- **Storybook** shows each component with controls for its props, and has a selector for the theme and the mode
+- **Docusaurus** has the guides, the API of the components and a playground
 
 ---
 
 ## Technology Stack
 
-### Core
+| Technology           | Purpose               |
+| -------------------- | --------------------- |
+| **React** 19         | UI framework          |
+| **TypeScript**       | Type safety           |
+| **CSS Modules**      | Scoped styling        |
+| **Style Dictionary** | Token transformation  |
+| **Vite**             | Library build         |
+| **Playwright**       | Component testing     |
+| **Storybook**        | Component explorer    |
+| **Docusaurus**       | Documentation site    |
+| **pnpm**             | Workspace and scripts |
+| **Changesets**       | Versions and releases |
 
-| Technology           | Version | Purpose              |
-| -------------------- | ------- | -------------------- |
-| **React**            | 19.2.3  | UI framework         |
-| **TypeScript**       | 5.9.3   | Type safety          |
-| **Vite**             | 7.3.1   | Build tool           |
-| **CSS Modules**      | -       | Scoped styling       |
-| **Style Dictionary** | 4.4.0   | Token transformation |
-
-### Testing & Documentation
-
-| Technology     | Version | Purpose           |
-| -------------- | ------- | ----------------- |
-| **Playwright** | 1.57.0  | Component testing |
-| **Storybook**  | 10.1.11 | Interactive docs  |
-| **Docusaurus** | 3.x     | API documentation |
-
-### Tooling
-
-| Tool           | Purpose                       |
-| -------------- | ----------------------------- |
-| **pnpm**       | Workspace monorepo management |
-| **Changesets** | Semantic versioning           |
-| **Husky**      | Git hooks                     |
-| **ESLint**     | Linting                       |
-| **Prettier**   | Formatting                    |
+The exact versions are in the `package.json` of each package.
 
 ---
 
@@ -352,120 +146,90 @@ For detailed status, planning, and architectural information:
 
 ### Monorepo Structure
 
-The Design System is organized as **7 interconnected packages** within the Lufa monorepo:
-
 ```
 packages/design-system/
-├── primitives/         [DEPRECATED] Raw values (archived)
-├── tokens/             [FOUNDATION] 621 semantic tokens
-├── main/               [CORE] 5 React components
-├── themes/             [THEMING] Theme variants (ocean, forest, matrix, cyberpunk, sunset, nordic, volcano, coffee, volt, steampunk)
-├── storybook/          [DOCS] Interactive component explorer
-├── docusaurus/         [DOCS] API documentation
-└── playwright/         [TESTING] Component tests
+├── tokens/       Design tokens (JSON) and their build
+├── themes/       Theme stylesheets
+├── main/         React components and hooks
+├── cli/          Theme templates and validation
+├── storybook/    Component explorer
+├── docusaurus/   Documentation site
+└── playwright/   Component tests
 ```
 
-### Package Dependencies
+`main` includes the CSS of `tokens`, so tokens must be built first. See [Build Order Dependency](./build-configuration.md#build-order-dependency).
 
-```
-tokens (Style Dictionary)
-  ↓ generates CSS + types
-main (Vite Library)
-  ↓ compiles components
-├─ storybook (Storybook + Vite)
-├─ docusaurus (Docusaurus)
-└─ playwright (Playwright CT)
-```
+### Component Categories
 
-**Critical Rule:** Tokens MUST be built before main components.
+Each category is a folder of `main/src/`:
 
-### Three-Layer Component Hierarchy
-
-```
-Layer 3: Composition (Future)
-├── Card
-├── Modal
-└── Form
-
-Layer 2: Interaction
-└── Button ✅
-
-Layer 1: Foundation
-├── Box ✅
-├── Stack ✅
-├── Text ✅
-└── Icon ✅
-```
+| Category        | Role                               | Example                  |
+| --------------- | ---------------------------------- | ------------------------ |
+| **foundation**  | Layout and structure               | Box, Stack, Grid         |
+| **content**     | Text, icons and other content      | Text, Icon, Table        |
+| **feedback**    | Status messages                    | Alert, Toaster           |
+| **interaction** | Actions and form controls          | Button, Input, FormField |
+| **overlay**     | Content above the page             | Modal, Tooltip, Popover  |
+| **composition** | Patterns that group content        | Card                     |
+| **navigation**  | Movement between pages or sections | Breadcrumb, Tabs         |
+| **utility**     | Technical helpers                  | Portal, VisuallyHidden   |
 
 ### Four-Level Token System
 
 ```
-Level 4: Component Tokens → button.json, input.json
-Level 3: Semantic Tokens → ui/spacing.json
-Level 2: Core Tokens → color/colors-brand.json, color/colors-neutral.json
-Level 1: Primitives → color.json, spacing.json
+Level 4: Component Tokens → component/button.json, component/input.json
+Level 3: Semantic Tokens  → semantic/ui/spacing.json
+Level 2: Core Tokens      → core/color/colors-brand.json, core/color/colors-neutral.json
+Level 1: Primitives       → primitives/color.json, primitives/spacing.json
 ```
 
-**Total:** 621 tokens
+**Primitive tokens are immutable.** Modes and themes change the three other levels, never the primitives.
 
-**Architecture Principle:** Primitive tokens are **strictly immutable**. They serve as the "paint catalog" from which all semantic and component tokens derive their values. Mode switching and theming happen at the semantic/component layers, never at the primitive level.
-
-**Theming System:**
-
-- 10 brand themes (Default, Ocean, Forest, Matrix, Cyberpunk, Sunset, Nordic, Volcano, Coffee, Volt, Steampunk)
-- 3 accessibility modes per theme (light, dark, high-contrast)
-- 9 total configurations available
-- Efficient cascade: Only 6 core tokens overridden per theme
+See [Token Architecture](./architecture.md#2-token-architecture), [Theming System](./architecture.md#3-theming-system) and the [ADRs](./adrs/README.md) for the details and the decisions.
 
 ---
 
 ## Getting Started
 
-### Prerequisites
+### Work on the Design System
 
-- Node.js 24.9.0
-- pnpm 10.26.x+
-
-### Quick Start
+The versions of Node.js and pnpm are in `.tool-versions`, at the root of the repository.
 
 ```bash
 # Install dependencies
 pnpm install
 
-# Build all packages
+# Build tokens, themes, main, Storybook and Docusaurus
 pnpm ds:all:build
 
-# Start Storybook
+# Start Storybook on http://localhost:6006
 pnpm ds:storybook:dev
-# Visit localhost:6006
 
-# Run tests
-pnpm ds:test
+# Run the component tests
+pnpm ds:playwright:ci
 ```
 
-### Installation (Consumer)
+The [Development Guide](./development-guide.md) has the other commands and the workflow.
+
+### Use the Design System
 
 ```bash
 # Needs the @grasdouble GitHub Packages registry and a token: see the installation guide
 pnpm add @grasdouble/lufa_design-system
-pnpm add @grasdouble/lufa_design-system-tokens
 ```
 
-### Usage (Consumer)
+Set `data-theme` on `<html>`, import the styles once, then use the components. `style.css` already includes the tokens.
 
 ```tsx
-// Import components
 import { Box, Button, Stack, Text } from '@grasdouble/lufa_design-system';
 
-// Import styles (required)
 import '@grasdouble/lufa_design-system/style.css';
-import '@grasdouble/lufa_design-system-tokens/tokens.css';
 
 function App() {
   return (
     <Box padding="comfortable">
-      <Stack gap="md" direction="column">
-        <Text as="h1" size="3xl" weight="bold">
+      <Stack spacing="default">
+        <Text as="h1" variant="h1">
           Welcome to Lufa
         </Text>
         <Button variant="primary" onClick={() => alert('Hello!')}>
@@ -477,300 +241,86 @@ function App() {
 }
 ```
 
----
-
-## Development Workflow
-
-### Common Commands
-
-```bash
-# Development servers
-pnpm ds:all:dev              # Start all (Storybook + watch mode + docs)
-pnpm ds:storybook:dev        # Storybook only
-
-# Building
-pnpm ds:all:build            # Build all packages
-pnpm ds:tokens:build         # Build tokens first
-pnpm ds:main:build           # Build components
-
-# Testing
-pnpm ds:test                 # Run tests
-pnpm ds:test:ui              # Interactive test UI
-pnpm ds:test:update-snapshots # Update visual snapshots
-
-# Code quality
-pnpm ds:all:lint             # Lint all
-pnpm ds:all:prettier         # Format all
-```
-
-### Development Cycle
-
-1. **Make changes** to components, tokens, or stories
-2. **Run tests** to verify functionality
-3. **Check Storybook** for visual review
-4. **Create changeset** if user-facing change
-5. **Commit** with conventional commit format
-6. **Push** and create pull request
-
----
-
-## Documentation Resources
-
-### Primary Documentation
-
-| Resource               | Purpose                        | Location                             |
-| ---------------------- | ------------------------------ | ------------------------------------ |
-| **Storybook**          | Interactive component explorer | localhost:6006                       |
-| **Docusaurus**         | API documentation              | localhost:3001                       |
-| **Architecture Doc**   | System architecture            | `_docs/architecture.md`              |
-| **Development Guide**  | Setup & workflows              | `_docs/development-guide.md`         |
-| **Token Architecture** | Token system details           | `tokens/_docs/token-architecture.md` |
-
-### Maintained Documentation
-
-Use the package documentation that is maintained alongside the implementation:
-
-1. **architecture.md** - System overview and design decisions
-2. **development-guide.md** - Setup and workflows
-3. **tokens/\_docs/token-architecture.md** - Token system
-4. **build-configuration.md** - Build configuration
-5. **main/\_docs/component-inventory.md** - Component inventory
-6. **docusaurus/docs/guides/testing.md** - Playwright testing
-7. **storybook/\_docs/story-guide.md** - Story authoring
+See the [installation guide](../docusaurus/docs/getting-started/installation.md) and the [theming guide](../docusaurus/docs/getting-started/theming.md).
 
 ---
 
 ## Testing Strategy
 
-### Test Pyramid
+The tests run with Playwright Component Testing, in real browsers:
 
-```
-       /\
-      /  \
-     /Visual\       ← Playwright CT Visual Regression (Primary)
-    / Regres.\
-   /___________\
-  /             \
- /  Component    \  ← Playwright CT Interaction Tests
-/    Tests       /
-/_________________\
-```
+- **Behavior**: rendering, props, mouse and keyboard
+- **Accessibility**: roles, names, focus, and `axe-core` on every component in the three modes of the default theme
+- **Visual regression**: screenshots in Chromium, light and dark
 
-### Five-Part Test Structure
-
-Every component follows this pattern:
-
-1. **Basic Rendering** (~10%) - Default props, children
-2. **Prop Variants** (~40%) - Test every prop value
-3. **User Interactions** (~20%) - Click, keyboard, focus
-4. **Accessibility** (~20%) - ARIA, keyboard nav, screen readers
-5. **Visual Regression** (~10%) - Light/dark mode snapshots
-
-### Coverage Metrics
-
-- **500+ test cases** across 5 components
-- **5 browsers:** Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari
-- **2 modes:** Light + dark
-- **Multiple states:** Default, hover, focus, disabled
+Firefox and WebKit run only the specs whose behavior depends on the browser. See the [testing guide](../docusaurus/docs/guides/testing.md) and [Playwright Package](./build-configuration.md#playwright-package).
 
 ---
 
 ## Performance
 
-### Metrics
-
-| Metric                 | Current      | Target | Status |
-| ---------------------- | ------------ | ------ | ------ |
-| **CSS Cascade**        | 8ms          | < 16ms | ✅     |
-| **Bundle Size** (main) | 46KB gzipped | < 50KB | ✅     |
-| **Component Render**   | ~1ms         | < 5ms  | ✅     |
-| **Tree-Shaking**       | Yes          | Yes    | ✅     |
-
-### Optimizations
-
-- **Token cascade:** Preserves CSS variable references (8ms resolution)
-- **ESM-only output:** Tree-shakeable by consumers
-- **No minification:** Consumers optimize with their own tools
-- **Utility generation:** Pre-computed CSS classes (zero runtime cost)
+CI measures the size of the main package and its build time, and fails above the budgets of `.github/actions/design-system-performance-budgets/budgets.json`. An app downloads only the components it imports. See [Optimization Strategies](./build-configuration.md#optimization-strategies).
 
 ---
 
 ## Accessibility
 
-### WCAG 2.1 AA Compliance
+The target is WCAG 2.1 AA:
 
-**Requirements met:**
+- Color contrast of at least 4.5:1 for text, and 7:1 in the high-contrast mode
+- Keyboard navigation and visible focus indicators
+- Semantic HTML, with ARIA attributes where they are needed
+- An accessibility contract in the JSDoc of each component
 
-- ✅ Color contrast ratio ≥ 4.5:1 (text)
-- ✅ Keyboard navigation (Tab, Enter, Escape)
-- ✅ Visible focus indicators
-- ✅ ARIA attributes (roles, labels, states)
-- ✅ Screen reader support (VoiceOver, NVDA, JAWS)
-- ✅ Semantic HTML (`<button>` not `<div onClick>`)
-
-**Testing:**
-
-- Automated: Playwright accessibility tests
-- Manual: Keyboard-only navigation, screen reader testing
+**Automated checks:** the Playwright tests above, and the CLI, which checks the contrast of the default theme on CI. The components have not been tested with a screen reader.
 
 ---
 
 ## Roadmap
 
-### Current Release (v0.7.0)
+These items are not done:
 
-- ✅ 7 components complete (Box, Stack, Text, Icon, Button, Badge, Divider)
-- ✅ 621 tokens (100% complete)
-- ✅ 554 test cases
-- ✅ 46+ Storybook stories
-- ✅ Playwright visual regression
-
-### Next Release (v0.8.0)
-
-- [ ] Enable full 5-browser test matrix in CI
-- [ ] Add compound component examples
-- [ ] Begin Phase 7: Tooling & Documentation
-
-### v1.0.0 (Stable API)
-
-- [ ] Layer 3 compositions (Card, Modal, Form)
-- [ ] Advanced theming (custom theme builder)
-- [ ] Performance budgets in CI
-- [ ] Automated visual regression in CI
-
-### Long-Term (v1.0.0+)
-
+- [ ] Mobile viewports in the Playwright tests
+- [ ] Form composition, on top of `FormField` and the form controls
+- [ ] Custom theme builder. The CLI already creates a theme template and validates it
 - [ ] Web Components output (framework-agnostic)
 - [ ] Figma plugin (sync tokens with design)
 - [ ] CSS-in-JS variant (styled-components/emotion)
-- [ ] Multi-brand theming (white-label support)
+
+[Future Optimization Opportunities](./build-configuration.md#future-optimization-opportunities) lists the ideas for the build.
 
 ---
 
 ## Contributing
 
-### How to Contribute
+1. Create a branch, then make the change with its tests, its story and its documentation
+2. Run `pnpm ds:all:lint`, `pnpm ds:all:typecheck` and `pnpm ds:playwright:ci`
+3. Add a changeset with `pnpm changeset`
+4. Commit with the conventional commit format, and open a pull request
 
-1. **Fork the repository** (external contributors)
-2. **Clone and setup:**
-
-   ```bash
-   git clone https://github.com/your-username/Lufa.git
-   cd Lufa
-   pnpm install
-   pnpm ds:all:build
-   ```
-
-3. **Create feature branch:**
-
-   ```bash
-   git checkout -b feat/your-feature-name
-   ```
-
-4. **Make changes** following guidelines:
-   - Use TypeScript
-   - Follow ESLint/Prettier configs
-   - Add tests for all components
-   - Document in Storybook
-
-5. **Create changeset:**
-
-   ```bash
-   pnpm changeset
-   ```
-
-6. **Commit** with conventional format:
-
-   ```bash
-   git commit -m "feat(components): add Badge component"
-   ```
-
-7. **Push and create PR:**
-
-   ```bash
-   git push origin feat/your-feature-name
-   ```
-
-### Contribution Guidelines
-
-**Code Style:**
-
-- TypeScript strict mode
-- React functional components
-- Token-based styling (no hard-coded values)
-- Accessibility by default (WCAG 2.1 AA)
-
-**Testing:**
-
-- Playwright component tests (required)
-- 5-part test structure
-- Visual regression (light + dark mode)
-
-**Documentation:**
-
-- Storybook story (CSF3 format)
-- JSDoc comments
-- Docusaurus API page (optional)
-
-**Resources:**
-
-- [CONTRIBUTING.md](../../../CONTRIBUTING.md) - Full contribution guide
-- [Development Guide](./development-guide.md) - Detailed workflows
-- [Architecture Doc](./architecture.md) - System design
+See the [contributing guide](../docusaurus/docs/guides/contributing.md) and [Git Workflow](./development-guide.md#git-workflow).
 
 ---
 
-## Support & Resources
+## Documentation Resources
 
-### Getting Help
+| Resource                                                           | Purpose                                      |
+| ------------------------------------------------------------------ | -------------------------------------------- |
+| [Documentation Index](./index.md)                                  | All the documents                            |
+| [Architecture](./architecture.md)                                  | Principles, token system, theming, decisions |
+| [Development Guide](./development-guide.md)                        | Setup and workflows                          |
+| [Build Configuration](./build-configuration.md)                    | Build, outputs, CI                           |
+| [Token Architecture](../tokens/_docs/ARCHITECTURE.md)              | Token levels and conventions                 |
+| [Component Inventory](../main/_docs/component-inventory.md)        | Description of the components                |
+| [Story Guide](../storybook/_docs/story-guide.md)                   | Story authoring                              |
+| [Documentation site](https://lufa-design.sebastien-lemouillour.fr) | Public guides and API                        |
 
-- **Documentation:** [docs/](./index.md)
-- **Issues:** [GitHub Issues](https://github.com/grasdouble/Lufa/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/grasdouble/Lufa/discussions)
+**Local servers:** Storybook on `http://localhost:6006`, Docusaurus on `http://localhost:3000`.
 
-### Useful Links
-
-- **Repository:** [github.com/grasdouble/Lufa](https://github.com/grasdouble/Lufa)
-- **Storybook:** `localhost:6006` (dev mode)
-- **Docusaurus:** `localhost:3001` (dev mode)
-- **Package Registry:** GitHub Package Registry (@grasdouble scope)
-
-### Maintainer
-
-**Sebastien Le Mouillour**
-
-- GitHub: [@noofreuuuh](https://github.com/noofreuuuh)
-- Organization: @grasdouble
+**Questions and bugs:** [GitHub Issues](https://github.com/grasdouble/Lufa-Design-System/issues)
 
 ---
 
 ## License
 
 MIT License - see [LICENSE.md](../../../LICENSE.md)
-
----
-
-## Acknowledgments
-
-**Technologies:**
-
-- React Team - React 19
-- Vite Team - Lightning-fast builds
-- Playwright Team - Reliable component testing
-- Storybook Team - Interactive documentation
-- Style Dictionary Team - Token transformation
-- lucide-react - Beautiful icon library
-
-**Inspiration:**
-
-- Radix UI - Accessible primitives
-- Chakra UI - Component composition patterns
-- Tailwind CSS - Utility-first approach
-- Material-UI - Comprehensive component library
-
----
-
-**Document Version:** 1.0.0  
-**Last Updated:** 2026-01-24  
-**Generated By:** BMM Document Project Workflow  
-**Agent:** Mary (Business Analyst)
