@@ -106,21 +106,21 @@ export function ButtonExamples() {
 
 ## Props
 
-| Prop         | Type                                                                                    | Default     | Description                                          |
-| ------------ | --------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------- |
-| `appearance` | `'solid' \| 'outline' \| 'ghost'`                                                       | `'solid'`   | Visual style (filled, border-only, or minimal)       |
-| `type`       | `'button' \| 'submit' \| 'reset'`                                                       | `'button'`  | Native HTML button type                              |
-| `variant`    | `'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'neutral'` | `'primary'` | Semantic color variant                               |
-| `size`       | `'sm' \| 'md' \| 'lg'`                                                                  | `'md'`      | Button size                                          |
-| `radius`     | `'none' \| 'sm' \| 'base' \| 'md' \| 'full'`                                            | `'base'`    | Border radius                                        |
-| `iconLeft`   | `IconName`                                                                              | `undefined` | Icon to display on the left side                     |
-| `iconRight`  | `IconName`                                                                              | `undefined` | Icon to display on the right side                    |
-| `loading`    | `boolean`                                                                               | `false`     | Loading state - shows spinner and disables button    |
-| `disabled`   | `boolean`                                                                               | `false`     | Disabled state - prevents interaction                |
-| `fullWidth`  | `boolean`                                                                               | `false`     | Makes button stretch to 100% of container width      |
-| `as`         | `'button' \| 'a'`                                                                       | `'button'`  | HTML element to render (polymorphic)                 |
-| `children`   | `ReactNode`                                                                             | `undefined` | Button text content (optional for icon-only buttons) |
-| `className`  | `string`                                                                                | `undefined` | Additional CSS classes                               |
+| Prop         | Type                                                                                    | Default     | Description                                                                        |
+| ------------ | --------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| `appearance` | `'solid' \| 'outline' \| 'ghost'`                                                       | `'solid'`   | Visual style (filled, border-only, or minimal)                                     |
+| `type`       | `'button' \| 'submit' \| 'reset'`                                                       | `'button'`  | Native HTML button type                                                            |
+| `variant`    | `'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'neutral'` | `'primary'` | Semantic color variant                                                             |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                                  | `'md'`      | Button size                                                                        |
+| `radius`     | `'none' \| 'sm' \| 'base' \| 'md' \| 'full'`                                            | `'base'`    | Border radius                                                                      |
+| `iconLeft`   | `IconName \| ReactElement`                                                              | `undefined` | Icon on the left side: a name, or [your own SVG](/docs/content/icon#your-own-icon) |
+| `iconRight`  | `IconName \| ReactElement`                                                              | `undefined` | Icon on the right side: a name, or your own SVG                                    |
+| `loading`    | `boolean`                                                                               | `false`     | Loading state - shows spinner and disables button                                  |
+| `disabled`   | `boolean`                                                                               | `false`     | Disabled state - prevents interaction                                              |
+| `fullWidth`  | `boolean`                                                                               | `false`     | Makes button stretch to 100% of container width                                    |
+| `as`         | `'button' \| 'a'`                                                                       | `'button'`  | HTML element to render (polymorphic)                                               |
+| `children`   | `ReactNode`                                                                             | `undefined` | Button text content (optional for icon-only buttons)                               |
+| `className`  | `string`                                                                                | `undefined` | Additional CSS classes                                                             |
 
 Also supports all standard HTML attributes for the underlying element:
 

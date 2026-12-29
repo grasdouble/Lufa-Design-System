@@ -58,6 +58,21 @@
             }
           }
         },
+        "spin": {
+          "duration": {
+            "$value": "{primitive.motion.duration.long}",
+            "$type": "duration",
+            "$description": "Duration of one turn of a loading spinner",
+            "$extensions": {
+              "lufa": {
+                "category": "ui",
+                "subcategory": "animation",
+                "useCase": "Loading spinners, button loading state",
+                "themeable": false
+              }
+            }
+          }
+        },
         "slide-in": {
           "duration": {
             "$value": "{primitive.motion.duration.normal}",

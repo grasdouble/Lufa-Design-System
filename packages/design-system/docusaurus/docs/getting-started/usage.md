@@ -43,7 +43,7 @@ import { Badge, Box, Divider, Stack, Text } from '@grasdouble/lufa_design-system
 
 function StatusCard() {
   return (
-    <Box padding="comfortable" background="surface" borderRadius="base">
+    <Box padding="comfortable" background="surface" borderRadius="default">
       <Stack direction="vertical" spacing="compact">
         <Stack direction="horizontal" spacing="compact" align="center">
           <Text as="h2" variant="h2">
@@ -117,7 +117,7 @@ import { Button, Icon, Text } from '@grasdouble/lufa_design-system';
 function AccessibleButton() {
   return (
     <Button variant="primary" aria-label="Delete item">
-      <Icon name="trash" decorative />
+      <Icon name="trash" />
       <Text>Delete</Text>
     </Button>
   );

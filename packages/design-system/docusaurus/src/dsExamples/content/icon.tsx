@@ -5,7 +5,7 @@
 
 import React from 'react';
 
-import { Icon } from '@grasdouble/lufa_design-system';
+import { Button, Icon, IconButton } from '@grasdouble/lufa_design-system';
 
 /**
  * Basic demo showing default Icon usage
@@ -401,6 +401,30 @@ export function PolymorphicVariant() {
           </span>
         </div>
       </div>
+    </div>
+  );
+}
+
+const Rocket = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
+    <path d="M12 3c4 3 5 7 4 12H8c-1-5 0-9 4-12zM8 15l-3 4M16 15l3 4" />
+  </svg>
+);
+
+/**
+ * An SVG that has no name in the design system, alone and in a Button
+ */
+export function CustomIcon() {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--lufa-semantic-ui-spacing-default)' }}>
+      <Icon size="sm">
+        <Rocket />
+      </Icon>
+      <Icon size="lg" color="success" title="Launched">
+        <Rocket />
+      </Icon>
+      <Button iconLeft={<Rocket />}>Launch</Button>
+      <IconButton icon={<Rocket />} label="Launch" />
     </div>
   );
 }

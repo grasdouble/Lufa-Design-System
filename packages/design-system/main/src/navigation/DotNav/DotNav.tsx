@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentPropsWithoutRef } from 'react';
 import { forwardRef } from 'react';
 
@@ -29,8 +31,13 @@ export type DotNavProps = {
    */
   position?: 'left' | 'right';
   /**
-   * Accessible label for the nav landmark
+   * Accessible name of the navigation landmark
    * @default 'Page sections'
+   */
+  'aria-label'?: string;
+  /**
+   * Accessible name of the navigation landmark. `aria-label` wins when both are given.
+   * @deprecated Use `aria-label`. This prop goes away in the next major version.
    */
   ariaLabel?: string;
 } & Omit<ComponentPropsWithoutRef<'nav'>, 'onSelect'>;
@@ -48,7 +55,8 @@ export type DotNavProps = {
  * Accessibility contract: renders a labeled `nav` containing native buttons.
  * The active button exposes `aria-current="location"` and all dots are keyboard
  * operable. Visible labels are hidden from assistive technology to avoid
- * duplicating each button's accessible name.
+ * duplicating each button's accessible name. In forced colors the active dot is
+ * filled and the others are outlined.
  *
  * @example
  * ```tsx
@@ -63,11 +71,23 @@ export type DotNavProps = {
  * ```
  */
 export const DotNav = forwardRef<HTMLElement, DotNavProps>(
-  ({ sections, activeId, onSelect, position = 'right', ariaLabel = 'Page sections', className, ...rest }, ref) => (
+  (
+    {
+      sections,
+      activeId,
+      onSelect,
+      position = 'right',
+      ariaLabel = 'Page sections',
+      'aria-label': label = ariaLabel,
+      className,
+      ...rest
+    },
+    ref
+  ) => (
     <nav
       ref={ref}
       className={`${styles['dot-nav']} ${styles[`dot-nav--${position}`]}${className ? ` ${className}` : ''}`}
-      aria-label={ariaLabel}
+      aria-label={label}
       {...rest}
     >
       {sections.map(({ id, label }) => {

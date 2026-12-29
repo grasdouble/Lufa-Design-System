@@ -12,8 +12,9 @@
  * - base:      Base .button class
  * - utilities: Single-dimension utility classes (type, variant, size, radius, fullWidth, disabled, loading)
  * - compounds: Type × Variant combinations (21 total) with hover/active states
- * - selectors: Standalone selectors (focus, animation target, visually-hidden)
- * - keyframes: @keyframes animations (spin)
+ * - selectors: Standalone selectors (focus, visually-hidden)
+ *
+ * The loading spinner is drawn by SpinnerGlyph.
  *
  * @see packages/design-system/main/scripts/generate-utilities.cjs
  */
@@ -30,11 +31,13 @@ module.exports = {
     gap: 'var(--lufa-semantic-ui-spacing-compact)', // 8px gap for icons
     cursor: 'var(--lufa-component-button-state-default-cursor)',
     'font-family': 'inherit',
-    'font-weight': 'var(--lufa-primitive-typography-font-weight-semibold)',
+    'font-weight': 'var(--lufa-semantic-typography-font-weight-semibold)',
     'text-decoration': 'none',
     'border-radius': 'var(--lufa-semantic-ui-border-radius-default)', // Default radius (8px)
-    transition:
-      'all var(--lufa-semantic-ui-transition-duration-fast) var(--lufa-semantic-ui-transition-timing-function-default)',
+    // Only what the hover, active, disabled, and loading states change
+    'transition-property': 'background-color, border-color, color, box-shadow, text-shadow, opacity',
+    'transition-duration': 'var(--lufa-semantic-ui-transition-duration-fast)',
+    'transition-timing-function': 'var(--lufa-semantic-ui-transition-timing-function-default)',
     'user-select': 'none',
     'white-space': 'nowrap',
     'box-shadow': 'var(--lufa-component-button-effect-glow-default)', // Themeable glow effect (default: none)
@@ -49,7 +52,7 @@ module.exports = {
       property: ['border-width', 'border-style'],
       values: {
         solid: ['0', 'none'],
-        outline: ['1px', 'solid'],
+        outline: ['var(--lufa-semantic-ui-border-width-thin)', 'solid'],
         ghost: ['0', 'none'],
       },
     },
@@ -543,9 +546,27 @@ module.exports = {
   ],
 
   // ==========================================
-  // STANDALONE SELECTORS — Focus, animation, accessibility
+  // STANDALONE SELECTORS — Focus, accessibility
   // ==========================================
   selectors: [
+    {
+      comment: 'Disabled through a native ancestor, e.g. <fieldset disabled> (loading keeps its own look)',
+      selector: '.button:disabled:not(.loading)',
+      properties: {
+        opacity: 'var(--lufa-component-button-state-disabled-opacity)',
+        cursor: 'var(--lufa-component-button-state-disabled-cursor)',
+        'pointer-events': 'none',
+      },
+    },
+    {
+      comment: 'Forced colors remove the fill; an inner outline draws the edge without changing the size',
+      selector: '.button.type-solid:not(:focus-visible)',
+      media: '(forced-colors: active)',
+      properties: {
+        outline: 'var(--lufa-semantic-ui-border-width-thin) solid CanvasText',
+        'outline-offset': 'calc(-1 * var(--lufa-semantic-ui-border-width-thin))',
+      },
+    },
     {
       comment: 'Focus ring (keyboard navigation)',
       selector: '.button:focus-visible',
@@ -564,10 +585,11 @@ module.exports = {
       },
     },
     {
-      comment: 'Loading spinner — animates first child icon',
-      selector: '.button.loading > :first-child svg',
+      comment: 'Reduced motion — no state transition',
+      selector: '.button',
+      media: '(prefers-reduced-motion: reduce)',
       properties: {
-        animation: 'spin 1s linear infinite',
+        transition: 'none',
       },
     },
     {
@@ -583,19 +605,6 @@ module.exports = {
         clip: 'rect(0, 0, 0, 0)',
         'white-space': 'nowrap',
         'border-width': '0',
-      },
-    },
-  ],
-
-  // ==========================================
-  // KEYFRAMES — CSS animations
-  // ==========================================
-  keyframes: [
-    {
-      name: 'spin',
-      steps: {
-        from: { transform: 'rotate(0deg)' },
-        to: { transform: 'rotate(360deg)' },
       },
     },
   ],

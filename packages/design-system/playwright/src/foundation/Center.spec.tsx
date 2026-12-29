@@ -1,37 +1,44 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
 import { Center } from '@grasdouble/lufa_design-system';
 
+import { expectAccessibleInEveryMode } from '../support/contrast';
+
 test.describe('Center', () => {
-  test('should render content centered', async ({ mount }) => {
+  test('should center its content on both axes and size inline ones to their content', async ({ mount }) => {
     const component = await mount(
-      <Center style={{ width: '200px', height: '100px', background: '#ccc' }}>Centered</Center>
+      <div style={{ width: '400px' }}>
+        <Center style={{ height: '100px' }} data-testid="block">
+          <div style={{ width: '50px', height: '20px' }} />
+        </Center>
+        <Center inline style={{ height: '60px', minWidth: '90px' }} data-testid="inline">
+          <div style={{ width: '50px', height: '20px' }} />
+        </Center>
+      </div>
     );
-    await expect(component).toBeVisible();
-    await expect(component).toHaveText('Centered');
-
-    // Check computed styles for centering
-    await expect(component).toHaveCSS('display', 'flex');
-    await expect(component).toHaveCSS('justify-content', 'center');
-    await expect(component).toHaveCSS('align-items', 'center');
+    for (const [id, width, height] of [
+      ['block', 400, 100],
+      ['inline', 90, 60],
+    ] as const) {
+      const center = (await component.getByTestId(id).boundingBox())!;
+      const child = (await component.getByTestId(id).locator('div').boundingBox())!;
+      expect(center).toMatchObject({ width, height });
+      expect(child).toEqual({
+        x: center.x + (width - 50) / 2,
+        y: center.y + (height - 20) / 2,
+        width: 50,
+        height: 20,
+      });
+    }
   });
 
-  test('should render inline', async ({ mount }) => {
-    const component = await mount(<Center inline>Inline</Center>);
-    await expect(component).toHaveCSS('display', 'inline-flex');
-  });
-
-  test('should pass a11y checks', async ({ mount, page }) => {
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
     await mount(
       <Center>
         <button>Click me</button>
       </Center>
     );
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
+    await expectAccessibleInEveryMode(page);
   });
 
   test.describe('Visual Regression', () => {

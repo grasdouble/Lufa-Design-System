@@ -1,78 +1,46 @@
 /**
  * Link Component - Playwright Component Tests
  *
- * Comprehensive behavioral test suite for the Link inline anchor component.
- * Tests cover rendering, all prop variants, accessibility, and security behavior.
- *
- * Link is an inline anchor component for consistent styled links across
- * the design system. It provides variant-based visual styles, semantic color
- * tokens, and safe external link handling.
- *
- * Test Categories:
- * 1. Basic Rendering - Default behavior and core functionality
- * 2. Variants - All prop combinations (variant, color, target, rel, polymorphic)
- * 3. Security - rel="noopener noreferrer" auto-injection
- * 4. Accessibility - ARIA attributes, semantic HTML, keyboard focus
- * 5. Visual Regression - Variants and colors in light and dark modes
+ * Covers the variants and colors, the safe rel of external links, router and button rendering,
+ * and keyboard use. The element contract (tag, ref, HTML attributes, class name) is covered in
+ * ElementContract.spec.tsx.
  */
 
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { LinkProps } from '@grasdouble/lufa_design-system';
 import { Link } from '@grasdouble/lufa_design-system';
 
-// ============================================
-// TEST SUITE: Basic Rendering
-// ============================================
+import type { PropCase } from '../support/styles';
+import {
+  expectAccessibleInEveryMode,
+  paintedContrast,
+  setThemeMode,
+  THEME_MODES,
+  UI_CONTRAST,
+} from '../support/contrast';
+import { casesFor, expectStyle, expectStyles, token } from '../support/styles';
+import { RouterLinkHarness } from './Link.harness';
+
+const COLOR_CASES: PropCase<LinkProps>[] = [
+  { id: 'default', props: {}, styles: { color: token('semantic-interactive-link-default') } },
+  ...casesFor<LinkProps>()(
+    'color',
+    {
+      primary: token('semantic-interactive-link-default'),
+      secondary: token('semantic-ui-text-secondary'),
+      tertiary: token('semantic-ui-text-tertiary'),
+      inverse: token('semantic-ui-background-on-primary'),
+    },
+    'color'
+  ),
+];
 
 test.describe('Link Component', () => {
-  test.describe('Basic Rendering', () => {
-    test('should render with default props', async ({ mount }) => {
-      const component = await mount(<Link href="https://example.com">Example</Link>);
-      await expect(component).toBeVisible();
-      await expect(component).toContainText('Example');
-    });
-
-    test('should render as anchor element by default', async ({ mount }) => {
-      const component = await mount(<Link href="https://example.com">Example</Link>);
-      const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('a');
-    });
-
-    test('should render with children', async ({ mount }) => {
-      const component = await mount(
-        <Link href="https://example.com">
-          <span>Nested content</span>
-        </Link>
-      );
-      await expect(component).toContainText('Nested content');
-    });
-
-    test('should apply custom className', async ({ mount }) => {
-      const component = await mount(
-        <Link href="https://example.com" className="custom-link-class">
-          Example
-        </Link>
-      );
-      await expect(component).toHaveClass(/custom-link-class/);
-    });
-
-    test('should apply href attribute', async ({ mount }) => {
-      const component = await mount(<Link href="https://example.com">Example</Link>);
-      const href = await component.getAttribute('href');
-      expect(href).toBe('https://example.com');
-    });
-
-    test('should apply default target="_self"', async ({ mount }) => {
-      const component = await mount(<Link href="https://example.com">Example</Link>);
-      const target = await component.getAttribute('target');
-      expect(target).toBe('_self');
-    });
-
-    test('should apply base link class', async ({ mount }) => {
-      const component = await mount(<Link href="https://example.com">Example</Link>);
-      await expect(component).toHaveClass(/link/);
-    });
+  test('should give a native anchor its destination and open it in the same tab', async ({ mount }) => {
+    const component = await mount(<Link href="https://example.com">Example</Link>);
+    await expect(component).toHaveAttribute('href', 'https://example.com');
+    await expect(component).toHaveAttribute('target', '_self');
   });
 
   // ============================================
@@ -80,44 +48,51 @@ test.describe('Link Component', () => {
   // ============================================
 
   test.describe('Variants', () => {
-    test.describe('Variant Prop', () => {
-      const variantValues = ['underline', 'plain'] as const;
-
-      variantValues.forEach((value) => {
-        test(`should apply variant="${value}" class`, async ({ mount }) => {
-          const component = await mount(
-            <Link href="https://example.com" variant={value}>
-              Content
+    test('should apply every color, and darken the primary one on hover', async ({ mount, page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const component = await mount(
+        <div>
+          {COLOR_CASES.map(({ id, props }) => (
+            <Link key={id} href="#details" data-testid={id} {...props}>
+              {id}
             </Link>
-          );
-          await expect(component).toHaveClass(new RegExp(`variant-${value}`));
-        });
-      });
-
-      test('should default to variant="underline"', async ({ mount }) => {
-        const component = await mount(<Link href="https://example.com">Content</Link>);
-        await expect(component).toHaveClass(/variant-underline/);
-      });
+          ))}
+        </div>
+      );
+      await expectStyles(component, COLOR_CASES);
+      await component.getByTestId('default').hover();
+      await expectStyle(component.getByTestId('default'), { color: token('semantic-interactive-link-hover') });
     });
 
-    test.describe('Color Prop', () => {
-      const colorValues = ['primary', 'secondary', 'tertiary', 'inverse'] as const;
+    test('should underline links at rest and thicken the line on hover and keyboard focus', async ({ mount, page }) => {
+      const component = await mount(
+        <p>
+          Read <Link href="#details">the details</Link> first.
+        </p>
+      );
+      const link = component.getByRole('link');
+      const color = await link.evaluate((element) => getComputedStyle(element).color);
+      await expect(link).toHaveCSS('text-decoration-line', 'underline');
+      await expect(link).toHaveCSS('text-decoration-color', color);
+      await expect(link).toHaveCSS('text-decoration-thickness', '1px');
+      await link.hover();
+      await expect(link).toHaveCSS('text-decoration-thickness', '2px');
+      await page.mouse.move(0, 0);
+      await expect(link).toHaveCSS('text-decoration-thickness', '1px');
+      await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+      await expect(link).toHaveCSS('text-decoration-thickness', '2px');
+    });
 
-      colorValues.forEach((value) => {
-        test(`should apply color="${value}" class`, async ({ mount }) => {
-          const component = await mount(
-            <Link href="https://example.com" color={value}>
-              Content
-            </Link>
-          );
-          await expect(component).toHaveClass(new RegExp(`color-${value}`));
-        });
-      });
-
-      test('should default to color="primary" for variant="default"', async ({ mount }) => {
-        const component = await mount(<Link href="https://example.com">Content</Link>);
-        await expect(component).toHaveClass(/color-primary/);
-      });
+    test('should never underline the plain variant', async ({ mount }) => {
+      const component = await mount(
+        <Link href="#home" variant="plain">
+          Home
+        </Link>
+      );
+      await expect(component).toHaveCSS('text-decoration-line', 'none');
+      await component.hover();
+      await expect(component).toHaveCSS('text-decoration-line', 'none');
     });
   });
 
@@ -172,30 +147,41 @@ test.describe('Link Component', () => {
   // ============================================
 
   test.describe('Polymorphic', () => {
-    test('should render as span when as="span"', async ({ mount }) => {
-      const component = await mount(<Link as="span">Span link</Link>);
-      const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('span');
-    });
-
     test('should not spread href/target/rel onto a native non-anchor element', async ({ mount }) => {
       const component = await mount(
-        <Link as="span" href="https://example.com">
+        <Link as="span" href="https://example.com" target="_blank" rel="author">
           Span link
         </Link>
       );
-      const href = await component.getAttribute('href');
-      expect(href).toBeNull();
+      for (const attribute of ['href', 'target', 'rel']) await expect(component).not.toHaveAttribute(attribute);
     });
 
-    test('should render as button when as="button"', async ({ mount }) => {
-      const component = await mount(
-        <Link as="button" onClick={() => {}}>
-          Button link
-        </Link>
-      );
-      const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('button');
+    test('should open a router link in a new tab when target="_blank" is passed', async ({ mount, page }) => {
+      const component = await mount(<RouterLinkHarness target="_blank" />);
+      const popupPromise = page.waitForEvent('popup', { timeout: 3000 });
+      await component.click();
+      const popup = await popupPromise;
+      await expect(popup).toHaveURL(/#about$/);
+      expect(await popup.evaluate(() => window.opener === null)).toBe(true);
+      await expect(component).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    test('should forward an explicit rel to a router link', async ({ mount }) => {
+      const component = await mount(<RouterLinkHarness target="_blank" rel="nofollow" />);
+      await expect(component).toHaveAttribute('target', '_blank');
+      await expect(component).toHaveAttribute('rel', 'nofollow');
+    });
+
+    test('should not send default target or rel to a router link', async ({ mount }) => {
+      const component = await mount(<RouterLinkHarness />);
+      await expect(component).not.toHaveAttribute('target');
+      await expect(component).not.toHaveAttribute('rel');
+    });
+
+    test('should not send the default target to a custom component receiving href', async ({ mount }) => {
+      const component = await mount(<RouterLinkHarness href="#from-href" />);
+      await expect(component).toHaveAttribute('href', '#from-href');
+      await expect(component).not.toHaveAttribute('target');
     });
 
     test('should default to type="button" when as="button" to prevent form submission', async ({ mount }) => {
@@ -239,11 +225,13 @@ test.describe('Link Component', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const component = await mount(<Link as="button">Copy address</Link>);
       await expect(component).toHaveCSS('border-top-width', '0px');
-      await expect(component).toHaveCSS('border-bottom-width', '1px');
-      await expect(component).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+      await expect(component).toHaveCSS('border-bottom-width', '0px');
+      await expect(component).toHaveCSS('text-decoration-line', 'underline');
+      await expect(component).toHaveCSS('text-decoration-thickness', '1px');
+      const box = await component.boundingBox();
       await component.hover();
-      const color = await component.evaluate((element) => getComputedStyle(element).color);
-      await expect(component).toHaveCSS('border-bottom-color', color);
+      await expect(component).toHaveCSS('text-decoration-thickness', '2px');
+      expect(await component.boundingBox()).toEqual(box);
     });
 
     test('should keep disabled buttons inactive and suppress hover feedback', async ({ mount, page }) => {
@@ -265,7 +253,7 @@ test.describe('Link Component', () => {
       const color = await component.evaluate((element) => getComputedStyle(element).color);
       await component.hover();
       await expect(component).toHaveCSS('color', color);
-      await expect(component).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+      await expect(component).toHaveCSS('text-decoration-thickness', '1px');
       await page.keyboard.press('Tab');
       await expect(component).not.toBeFocused();
       await page.keyboard.press('Enter');
@@ -279,41 +267,51 @@ test.describe('Link Component', () => {
   // ============================================
 
   test.describe('Accessibility', () => {
-    test('should pass a11y checks', async ({ mount, page }) => {
+    test('should pass axe in every mode of the default theme with every color', async ({ mount, page }) => {
       await mount(
-        <main>
-          <p>
-            Visit <Link href="https://example.com">our website</Link> for more information.
-          </p>
-        </main>
-      );
-      const accessibilityScanResults = await new AxeBuilder({ page })
-        .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-        .analyze();
-      expect(accessibilityScanResults.violations).toEqual([]);
-    });
-
-    test('should pass a11y checks with target="_blank"', async ({ mount, page }) => {
-      await mount(
-        <main>
-          <p>
-            Open{' '}
-            <Link href="https://example.com" target="_blank">
-              external link
+        <div>
+          {(['primary', 'secondary', 'tertiary'] as const).map((color) => (
+            <p key={color}>
+              Read{' '}
+              <Link href="#details" color={color}>
+                {color} link
+              </Link>{' '}
+              first.
+            </p>
+          ))}
+          <p style={{ backgroundColor: 'var(--lufa-semantic-interactive-action-primary-default)' }}>
+            <Link href="#details" color="inverse">
+              inverse link
             </Link>
           </p>
-        </main>
+        </div>
       );
-      const accessibilityScanResults = await new AxeBuilder({ page })
-        .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-        .analyze();
-      expect(accessibilityScanResults.violations).toEqual([]);
+      await expectAccessibleInEveryMode(page);
     });
 
-    test('should be keyboard focusable', async ({ mount, page }) => {
-      const component = await mount(<Link href="https://example.com">Focusable link</Link>);
-      await page.keyboard.press('Tab');
-      await expect(component).toBeFocused();
+    THEME_MODES.forEach((mode) => {
+      test(`should show the focus ring on the page and on a primary fill in ${mode} mode`, async ({ mount, page }) => {
+        await setThemeMode(page, mode);
+        const component = await mount(
+          <div>
+            <p>
+              <Link href="#page">On the page</Link>
+            </p>
+            <p style={{ backgroundColor: 'var(--lufa-semantic-interactive-action-primary-default)' }}>
+              <Link href="#fill" color="inverse">
+                On a primary fill
+              </Link>
+            </p>
+          </div>
+        );
+        for (const name of ['On the page', 'On a primary fill']) {
+          const link = component.getByRole('link', { name });
+          await page.keyboard.press('Tab');
+          await expect(link).toBeFocused();
+          const ring = await paintedContrast(link, 'outline-color', 'surrounding');
+          expect.soft(ring, name).toBeGreaterThanOrEqual(UI_CONTRAST);
+        }
+      });
     });
 
     test('should activate as a button with Enter and Space without submitting its form', async ({ mount, page }) => {
@@ -383,7 +381,7 @@ test.describe('Link Component', () => {
             style={{
               marginBottom: '24px',
               padding: '16px',
-              backgroundColor: 'var(--lufa-primitive-color-blue-700)',
+              backgroundColor: 'var(--lufa-semantic-interactive-action-primary-default)',
             }}
           >
             <Link href="#inverse" color="inverse">

@@ -53,7 +53,7 @@
   --lufa-core-color-neutral-text-primary: #431407;
   --lufa-core-color-neutral-text-secondary: #7c2d12;
   --lufa-core-color-neutral-text-tertiary: #9a3412;
-  --lufa-core-color-neutral-text-disabled: #fed7aa;
+  --lufa-core-color-neutral-text-disabled: #bd7556;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #047857;
@@ -68,7 +68,7 @@
   --lufa-core-color-feedback-error-hover: #9f1239;
   --lufa-core-color-feedback-error-active: #9f1239;
   --lufa-core-color-feedback-error-on-background: #ffffff;
-  --lufa-core-color-feedback-warning-default: #a16207;
+  --lufa-core-color-feedback-warning-default: #9c5f07;
   --lufa-core-color-feedback-warning-subtle: #fffbeb;
   --lufa-core-color-feedback-warning-border: #a16207;
   --lufa-core-color-feedback-warning-hover: #92400e;
@@ -84,18 +84,7 @@
   /* Light mode: override semantic-interactive-background-active for text contrast */
   --lufa-semantic-interactive-background-active: #fed7aa;
 
-  /* Light mode: outline button hover — bg should contrast with border (brand-primary-hover=#9a3412) */
-  --lufa-component-button-type-outline-background-hover: #fff7ed;
-  /* Light mode: outline text-hover is white by default (on-background), override to dark for light bg */
-  --lufa-component-button-type-outline-text-hover: #431407;
-
-  /* Light mode: outline variant active — split border/bg so they contrast >= 3:1 */
-  --lufa-component-button-type-outline-variant-primary-background-active: #fff7ed;
-  --lufa-component-button-type-outline-variant-secondary-background-active: #fff7ed;
-  --lufa-component-button-type-outline-variant-success-background-active: #fff7ed;
-  --lufa-component-button-type-outline-variant-destructive-background-active: #fff7ed;
-  --lufa-component-button-type-outline-variant-warning-background-active: #fff7ed;
-  --lufa-component-button-type-outline-variant-info-background-active: #fff7ed;
+  /* Outline button active — border stands out from the pressed fill */
   --lufa-component-button-type-outline-variant-primary-border-active: #431407;
   --lufa-component-button-type-outline-variant-secondary-border-active: #431407;
   --lufa-component-button-type-outline-variant-success-border-active: #431407;
@@ -129,10 +118,12 @@
   --lufa-core-color-neutral-surface-active: #1c0c08;
   --lufa-core-color-neutral-border-default: #c2410c;
   --lufa-core-color-neutral-border-strong: #f97316;
+  --lufa-core-color-neutral-border-control-default: var(--lufa-core-color-neutral-border-default);
+  --lufa-core-color-neutral-border-control-hover: var(--lufa-core-color-neutral-border-strong);
   --lufa-core-color-neutral-text-primary: #fff7ed;
   --lufa-core-color-neutral-text-secondary: #fdba74;
   --lufa-core-color-neutral-text-tertiary: #fb923c;
-  --lufa-core-color-neutral-text-disabled: #2d1610;
+  --lufa-core-color-neutral-text-disabled: #9c5928;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #34d399;
@@ -163,18 +154,7 @@
   /* Dark mode: override semantic-interactive-background-active for text contrast */
   --lufa-semantic-interactive-background-active: #7c2d12;
 
-  /* Dark mode: outline button hover — bg must contrast with border (brand-primary-hover=#fdba74) */
-  --lufa-component-button-type-outline-background-hover: #2d1610;
-  /* Dark mode: outline text-hover is black by default (on-background), override to light for dark bg */
-  --lufa-component-button-type-outline-text-hover: #fff7ed;
-
-  /* Dark mode: outline variant active — split border/bg so they contrast >= 3:1 */
-  --lufa-component-button-type-outline-variant-primary-background-active: #1c0c08;
-  --lufa-component-button-type-outline-variant-secondary-background-active: #1c0c08;
-  --lufa-component-button-type-outline-variant-success-background-active: #064e3b;
-  --lufa-component-button-type-outline-variant-destructive-background-active: #4c0519;
-  --lufa-component-button-type-outline-variant-warning-background-active: #451a03;
-  --lufa-component-button-type-outline-variant-info-background-active: #1e1b4b;
+  /* Outline button active — border stands out from the pressed fill */
   --lufa-component-button-type-outline-variant-primary-border-active: #fff7ed;
   --lufa-component-button-type-outline-variant-secondary-border-active: #fff7ed;
   --lufa-component-button-type-outline-variant-success-border-active: #fff7ed;
@@ -192,13 +172,13 @@
   /* Brand */
   --lufa-core-color-brand-primary-default: #ff8000;
   --lufa-core-color-brand-primary-hover: #ffa040;
-  --lufa-core-color-brand-primary-active: #cc6600;
+  --lufa-core-color-brand-primary-active: #ffb870;
   --lufa-core-color-brand-primary-on-background: #000000;
-  --lufa-core-color-brand-secondary-default: #ff0066;
+  --lufa-core-color-brand-secondary-default: #ff6ea8;
   --lufa-core-color-brand-secondary-hover: #ff4d88;
   --lufa-core-color-brand-secondary-active: #ff0066;
   --lufa-core-color-brand-secondary-on-background: #000000;
-  --lufa-core-color-brand-accent-visited: #bf00ff;
+  --lufa-core-color-brand-accent-visited: #dd78ff;
 
   /* Neutral */
   --lufa-core-color-neutral-background: #000000;
@@ -211,7 +191,7 @@
   --lufa-core-color-neutral-text-primary: #ffffff;
   --lufa-core-color-neutral-text-secondary: #ffffff;
   --lufa-core-color-neutral-text-tertiary: #ff8000;
-  --lufa-core-color-neutral-text-disabled: #442200;
+  --lufa-core-color-neutral-text-disabled: #b95d00;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #32cd32;
@@ -220,10 +200,10 @@
   --lufa-core-color-feedback-success-hover: #7fff00;
   --lufa-core-color-feedback-success-active: #32cd32;
   --lufa-core-color-feedback-success-on-background: #000000;
-  --lufa-core-color-feedback-error-default: #ff4500;
+  --lufa-core-color-feedback-error-default: #ff7947;
   --lufa-core-color-feedback-error-subtle: #000000;
   --lufa-core-color-feedback-error-border: #ff4500;
-  --lufa-core-color-feedback-error-hover: #ff6347;
+  --lufa-core-color-feedback-error-hover: #ffb08f;
   --lufa-core-color-feedback-error-active: #ff4500;
   --lufa-core-color-feedback-error-on-background: #000000;
   --lufa-core-color-feedback-warning-default: #ffa500;
@@ -232,28 +212,17 @@
   --lufa-core-color-feedback-warning-hover: #ffb74d;
   --lufa-core-color-feedback-warning-active: #ffa500;
   --lufa-core-color-feedback-warning-on-background: #000000;
-  --lufa-core-color-feedback-info-default: #5c85ff;
+  --lufa-core-color-feedback-info-default: #7b9cff;
   --lufa-core-color-feedback-info-subtle: #000000;
   --lufa-core-color-feedback-info-border: #5c85ff;
-  --lufa-core-color-feedback-info-hover: #7ea0ff;
+  --lufa-core-color-feedback-info-hover: #a8bdff;
   --lufa-core-color-feedback-info-active: #5c85ff;
   --lufa-core-color-feedback-info-on-background: #000000;
 
   /* HC: override semantic-interactive-background-active for text contrast */
   --lufa-semantic-interactive-background-active: #110800;
 
-  /* HC: outline button hover — bg must contrast with border (brand-primary-hover=#ffa040) */
-  --lufa-component-button-type-outline-background-hover: #000000;
-  /* HC: outline text-hover is black by default (on-background), override to white for black bg */
-  --lufa-component-button-type-outline-text-hover: #ffffff;
-
-  /* HC: outline variant active — split border/bg so they contrast >= 3:1 */
-  --lufa-component-button-type-outline-variant-primary-background-active: #000000;
-  --lufa-component-button-type-outline-variant-secondary-background-active: #000000;
-  --lufa-component-button-type-outline-variant-success-background-active: #000000;
-  --lufa-component-button-type-outline-variant-destructive-background-active: #000000;
-  --lufa-component-button-type-outline-variant-warning-background-active: #000000;
-  --lufa-component-button-type-outline-variant-info-background-active: #000000;
+  /* Outline button active — border stands out from the pressed fill */
   --lufa-component-button-type-outline-variant-primary-border-active: #ffffff;
   --lufa-component-button-type-outline-variant-secondary-border-active: #ffffff;
   --lufa-component-button-type-outline-variant-success-border-active: #ffffff;

@@ -21,11 +21,12 @@
   gap: var(--lufa-semantic-ui-spacing-compact);
   cursor: var(--lufa-component-button-state-default-cursor);
   font-family: inherit;
-  font-weight: var(--lufa-primitive-typography-font-weight-semibold);
+  font-weight: var(--lufa-semantic-typography-font-weight-semibold);
   text-decoration: none;
   border-radius: var(--lufa-semantic-ui-border-radius-default);
-  transition: all var(--lufa-semantic-ui-transition-duration-fast)
-    var(--lufa-semantic-ui-transition-timing-function-default);
+  transition-property: background-color, border-color, color, box-shadow, text-shadow, opacity;
+  transition-duration: var(--lufa-semantic-ui-transition-duration-fast);
+  transition-timing-function: var(--lufa-semantic-ui-transition-timing-function-default);
   user-select: none;
   white-space: nowrap;
   box-shadow: var(--lufa-component-button-effect-glow-default);
@@ -42,7 +43,7 @@
 }
 
 .type-outline {
-  border-width: 1px;
+  border-width: var(--lufa-semantic-ui-border-width-thin);
   border-style: solid;
 }
 
@@ -523,6 +524,21 @@
 /* STANDALONE SELECTORS */
 /* ========================================== */
 
+/* Disabled through a native ancestor, e.g. <fieldset disabled> (loading keeps its own look) */
+.button:disabled:not(.loading) {
+  opacity: var(--lufa-component-button-state-disabled-opacity);
+  cursor: var(--lufa-component-button-state-disabled-cursor);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  /* Forced colors remove the fill; an inner outline draws the edge without changing the size */
+  .button.type-solid:not(:focus-visible) {
+    outline: var(--lufa-semantic-ui-border-width-thin) solid CanvasText;
+    outline-offset: calc(-1 * var(--lufa-semantic-ui-border-width-thin));
+  }
+}
+
 /* Focus ring (keyboard navigation) */
 .button:focus-visible {
   outline: var(--lufa-component-shared-focus-outline-width) solid var(--lufa-component-shared-focus-outline-color);
@@ -535,9 +551,11 @@
   text-shadow: var(--lufa-component-button-effect-text-glow-hover);
 }
 
-/* Loading spinner — animates first child icon */
-.button.loading > :first-child svg {
-  animation: spin 1s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+  /* Reduced motion — no state transition */
+  .button {
+    transition: none;
+  }
 }
 
 /* Visually hidden — for screen readers (e.g. icon-only loading label) */
@@ -554,14 +572,9 @@
 }
 
 /* ========================================== */
-/* KEYFRAMES */
+/* HIDDEN ATTRIBUTE */
 /* ========================================== */
 
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.button[hidden] {
+  display: none;
 }

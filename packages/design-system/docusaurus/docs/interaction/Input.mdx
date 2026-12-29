@@ -34,7 +34,7 @@ import { DisabledDemo, ErrorDemo, FullWidthDemo, LiveDemo } from '../../src/dsEx
 ## Anatomy
 
 - **Root**: The native input element.
-- **State**: Visual feedback for focus, error, and disabled states.
+- **State**: Visual feedback for hover, focus, error, read-only, and disabled states. A read-only field has a dashed border and stays focusable. An invalid field has a second inner line, so colour is not the only sign.
 
 ## Usage
 
@@ -79,6 +79,7 @@ Themes can also customize fields without selectors targeting their internal elem
 - `--lufa-component-input-font-family`, `font-weight`, and `line-height` control values.
 - `--lufa-component-input-label-font-weight` and `label-line-height` control labels.
 - `--lufa-component-input-background-error` controls the invalid surface.
+- `--lufa-component-input-text-disabled` sets disabled text. In the default theme it points to `--lufa-semantic-ui-text-tertiary`. The CLI warns when disabled text falls below 3:1 on its background (4.5:1 in high contrast).
 - `--lufa-component-input-focus-outline`, `focus-shadow`, `focus-error-shadow`,
   and `focus-error-border` control keyboard focus. Keep a visible focus indicator
   for both valid and invalid fields, including in dark and high contrast modes.
@@ -96,10 +97,12 @@ Use **Input** with **Label** and show error text in addition to the visual error
 :::
 
 :::warning Don’t
-Avoid using **Input** for multi‑line text—use a textarea component instead.
+Avoid using **Input** for multi‑line text—use [Textarea](/docs/interaction/textarea) instead.
 :::
 
 ## Related Components
 
 - [Label](/docs/interaction/label)
+- [Textarea](/docs/interaction/textarea) - Multi-line text field
+- [Select](/docs/interaction/select) - Single choice from a list
 - [Text](/docs/content/text)

@@ -1,6 +1,6 @@
 # ADR-013: Token Metadata Simplification
 
-**Status:** Implemented  
+**Status:** Implemented, amended 2026-12-29 (see [Amendment](#amendment-2026-12-29-themeable-and-themelevel))  
 **Date:** 2026-02-24 (Updated)  
 **Deciders:** Architecture Team  
 **Context:** Token System Optimization - Architecture Cleanup
@@ -80,6 +80,9 @@ Analyzing the current token files:
 ---
 
 ## Decision
+
+> The removal of `themeable` outside the primitives and the list of validation rules in this document are superseded by
+> the [amendment of 2026-12-29](#amendment-2026-12-29-themeable-and-themelevel). The principles still apply.
 
 We will **simplify token metadata** by removing redundant properties and relying on **convention over configuration** and **inference**.
 
@@ -837,6 +840,79 @@ System returns to v0.7.1 state in < 5 minutes.
 - ❌ Lose semantic information (category, useCase, etc.)
 - ❌ Can't validate architecture rules
 - ❌ Documentation generation breaks
+
+---
+
+## Amendment (2026-12-29): `themeable` and `themeLevel`
+
+### What changes
+
+Core, semantic and component tokens have a `themeable` property again. `themeable: true` marks a token that a theme can
+change. A second property, `themeLevel`, then says from which level of theme customization the token is included.
+
+Both stay forbidden on primitives, which are immutable (ADR-011).
+
+### Rules
+
+The validator (`tokens/build/validators/token-consistency.js`) has 16 rules, not the 5 listed above. Three are about
+`themeLevel`, and each one is an error:
+
+- Rule 14: a token with `themeable: true` must have a `themeLevel`.
+- Rule 15: a token with a `themeLevel` must have `themeable: true`.
+- Rule 16: the value must be `starter`, `extended` or `advanced`.
+
+### Values
+
+The levels are cumulative: `extended` includes `starter`, and `advanced` includes both.
+
+| Value      | Tokens that have it today                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| `starter`  | Core brand, feedback and neutral colors                                                                |
+| `extended` | Core control borders and alpha colors, and most themeable semantic tokens                              |
+| `advanced` | Core typography, the other themeable semantic tokens (such as spacing), and themeable component tokens |
+
+Two tools read the level:
+
+- The tokens build writes one template for each level: `themeable-tokens-starter.css`, `themeable-tokens-extended.css`
+  and `themeable-tokens-advanced.css`.
+- The CLI command `theme-validate` requires every token up to the chosen level, in the three modes. The default level is
+  `starter`.
+
+### Example
+
+From `tokens/src/core/color/colors-brand.json`, the token `core.color.brand.primary.default`:
+
+```json
+{
+  "$value": "{primitive.color.blue.600}",
+  "$type": "color",
+  "$description": "Primary brand color used for main actions, links, and focus states. Represents trust and reliability.",
+  "$extensions": {
+    "lufa": {
+      "category": "brand",
+      "role": "action",
+      "useCase": "Primary buttons, links, focus indicators, active navigation items",
+      "modes": {
+        "dark": "{primitive.color.blue.400}",
+        "high-contrast": "{primitive.color.blue.300}"
+      },
+      "themeable": true,
+      "themeLevel": "starter"
+    }
+  }
+}
+```
+
+### Origin
+
+Commit `3d8eea00` (2026-03-03) added `themeLevel`, its three rules and the templates. The history does not record why
+these three levels were chosen.
+
+### High-contrast example
+
+The examples in this document use `primitive.color.hc.blue` as the high-contrast primary color; the
+[amendment of ADR-003](./ADR-003-IMPLEMENTED-high-contrast-token-strategy.md#amendment-2026-12-28-black-page-and-aaa-values)
+replaced it with `primitive.color.blue.300`.
 
 ---
 

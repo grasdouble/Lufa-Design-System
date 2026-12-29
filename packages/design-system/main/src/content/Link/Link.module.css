@@ -20,11 +20,9 @@
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
-  text-decoration: none;
-  transition:
-    border-color var(--lufa-semantic-ui-transition-duration-fast)
-      var(--lufa-semantic-ui-transition-timing-function-default),
-    color var(--lufa-semantic-ui-transition-duration-fast) var(--lufa-semantic-ui-transition-timing-function-default);
+  text-underline-offset: var(--lufa-semantic-ui-border-width-medium);
+  transition: color var(--lufa-semantic-ui-transition-duration-fast)
+    var(--lufa-semantic-ui-transition-timing-function-default);
 }
 
 /* ========================================== */
@@ -32,15 +30,13 @@
 /* ========================================== */
 
 .variant-underline {
-  border-bottom-width: var(--lufa-semantic-ui-border-width-thin);
-  border-bottom-style: solid;
-  border-bottom-color: transparent;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--lufa-semantic-ui-border-width-thin);
 }
 
 .variant-plain {
-  border-bottom-width: 0;
-  border-bottom-style: none;
-  border-bottom-color: transparent;
+  text-decoration-line: none;
+  text-decoration-thickness: auto;
 }
 
 /* ========================================== */
@@ -67,13 +63,11 @@
 /* STANDALONE SELECTORS */
 /* ========================================== */
 
-/* Native button reset; the variant retains control of the bottom border */
+/* Native button reset */
 button.link {
   appearance: none;
   background: transparent;
-  border-top: 0;
-  border-right: 0;
-  border-left: 0;
+  border: 0;
   border-radius: 0;
   padding: 0;
   margin: 0;
@@ -92,9 +86,9 @@ button.link:disabled {
   color: var(--lufa-semantic-interactive-link-hover);
 }
 
-/* Default variant - border appears on hover */
-.link.variant-underline:hover:not(:disabled) {
-  border-bottom-color: currentColor;
+/* Underline variant - the line thickens on hover and keyboard focus */
+.link.variant-underline:is(:hover, :focus-visible):not(:disabled) {
+  text-decoration-thickness: var(--lufa-semantic-ui-border-width-medium);
 }
 
 /* Accessible focus ring (matches Button pattern) */
@@ -104,9 +98,22 @@ button.link:disabled {
   border-radius: var(--lufa-semantic-ui-border-radius-small);
 }
 
+/* Inverse links sit on a primary fill, where the default ring color would disappear */
+.link.color-inverse:focus-visible {
+  outline-color: currentColor;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Respect the preference for reduced motion */
   .link {
     transition: none;
   }
+}
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.link[hidden] {
+  display: none;
 }

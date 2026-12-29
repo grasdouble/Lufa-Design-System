@@ -1,0 +1,129 @@
+---
+id: popover
+title: Popover
+sidebar_label: Popover
+description: Content next to a button, opened and closed by it, with the page around it still usable.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { ControlledDemo, LiveDemo } from '../../src/dsExamples/overlay/popover';
+
+# Popover
+
+<DarkModeCompatible />
+
+## Overview
+
+**Popover** is content that opens next to a button, such as filters or a short form. It is not modal: the page around it stays usable. It opens from a `trigger` element, or from the `open` prop when the parent controls it.
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <LiveDemo /> },
+    { id: 'controlled', label: 'Controlled', content: <ControlledDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { Button, Checkbox, Popover } from '@grasdouble/lufa_design-system';
+
+export function Filters() {
+  return (
+    <Popover aria-label="Filters" trigger={<Button>Filters</Button>}>
+      <Checkbox label="Paid" />
+      <Checkbox label="Overdue" />
+    </Popover>
+  );
+}
+```
+
+The popover renders a `div`, so it cannot go inside a `p`; a Tooltip can, because its text is a span. When several popovers share one state, a popover can report its closing after the next one has opened, so its handler must only clear its own value.
+
+## Props
+
+| Prop              | Type                           | Default    | Description                                                                |
+| ----------------- | ------------------------------ | ---------- | -------------------------------------------------------------------------- |
+| `trigger`         | `ReactElement`                 | required   | Button that opens and closes the popover. Receives the ref and the props   |
+| `aria-label`      | `string`                       | required\* | Accessible name. \*Required unless `aria-labelledby` is set                |
+| `aria-labelledby` | `string`                       | required\* | `id` of the element that names the popover. \*Required unless `aria-label` |
+| `placement`       | `'top' \| 'bottom'`            | `'bottom'` | Side of the trigger. The other side is used when there is no room          |
+| `align`           | `'start' \| 'center' \| 'end'` | `'start'`  | Edge aligned with the same edge of the trigger, in the reading direction   |
+| `open`            | `boolean`                      | none       | Controlled open state                                                      |
+| `defaultOpen`     | `boolean`                      | `false`    | Initial open state, for an uncontrolled popover                            |
+| `onOpenChange`    | `(open, reason) => void`       | none       | Called with the reason: `'trigger'`, `'dismiss'` or `'focus-out'`          |
+
+The popover accepts the props of a `div`, except `role`, `tabIndex`, `popover`, `children` and the name props, which the component sets.
+
+## Name
+
+Every popover needs a name, given by `aria-label` or by `aria-labelledby`. Use `aria-labelledby` when the popover has a visible title:
+
+```tsx
+<Popover aria-labelledby={titleId} trigger={<Button>Export</Button>}>
+  <h3 id={titleId}>Export</h3>
+  {/* content */}
+</Popover>
+```
+
+## Opening and closing
+
+The popover closes for one of three reasons, passed to `onOpenChange`:
+
+- `'trigger'`: the trigger is pressed while the popover is open.
+- `'dismiss'`: Escape is pressed, or a press happens outside the popover. Escape closes one popover at a time.
+- `'focus-out'`: the keyboard focus leaves the popover and the trigger.
+
+The focus moves into the popover when it opens. Tab goes on to its content, then to what follows the trigger. When the popover closes, the focus returns to the trigger, unless it is already somewhere else.
+
+The popover is not rendered while it is closed.
+
+## Controlled
+
+Set `open` and update it in `onOpenChange`. The content can then close the popover with its own button:
+
+```tsx
+import { useState } from 'react';
+
+import { Button, Popover, Text } from '@grasdouble/lufa_design-system';
+
+export function Export() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={(next) => setOpen(next)} aria-label="Export" trigger={<Button>Export</Button>}>
+      <Text>Export the list as a PDF?</Text>
+      <Button onClick={() => setOpen(false)}>Done</Button>
+    </Popover>
+  );
+}
+```
+
+## Accessibility
+
+- The popover is a non-modal dialog, named by `aria-label` or `aria-labelledby`.
+- The trigger has `aria-haspopup="dialog"` and `aria-expanded`. While the popover is open, it also has `aria-controls`.
+
+## Choosing a component
+
+- Use [Modal](/docs/overlay/modal) when the user must answer before continuing.
+- Use [DropdownMenu](/docs/overlay/dropdown-menu) for a list of actions.
+- Use a Popover for content next to a button that does not block the page, such as filters or a short form.
+
+## Browser Support
+
+Popover works from Safari 16.4. Below Safari 17, which has no Popover API, a transformed or clipping parent can move or cut the popover.
+
+:::tip Do
+Give every popover a name that says what it is for, such as "Filters".
+:::
+
+:::warning Don't
+Don't use a Popover for a decision that must be made before the page continues. Use a Modal.
+:::
+
+## Related Components
+
+- [Button](/docs/interaction/button) for the trigger.
+- [Tooltip](/docs/overlay/tooltip) for a short text that does not hold controls.
+- [DropdownMenu](/docs/overlay/dropdown-menu) for a list of actions.

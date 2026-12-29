@@ -34,7 +34,7 @@ Use `Text` when you need…
 - Semantic text colors that adapt to light and dark themes
 - Theme font families (`inherit`, `body`, `heading`, `code`)
 - Font weight control (normal, medium, semibold, bold)
-- Text alignment (left, center, right, justify)
+- Text alignment (start, left, center, right, justify)
 - Text transformations (uppercase, lowercase, capitalize)
 - Semantic HTML elements via the polymorphic `as` prop
 - Token-based design values that automatically adapt to themes
@@ -62,7 +62,7 @@ The Text component is a single typography element with customizable font propert
 │  │  variant: h1-h6, body, caption     │  │
 │  │  color: primary, secondary, etc.   │  │
 │  │  weight: normal, medium, bold      │  │
-│  │  align: left, center, right        │  │
+│  │  align: start, left, center, right │  │
 │  │  transform: uppercase, etc.        │  │
 │  │                                    │  │
 │  │  The quick brown fox jumps...      │  │
@@ -117,17 +117,17 @@ function App() {
 
 ## Props
 
-| Prop         | Type                                                                                                             | Default            | Description                            |
-| ------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------- |
-| `as`         | `'p' \| 'span' \| 'div' \| 'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'label' \| 'legend' \| 'figcaption'`  | `'p'`              | HTML element to render                 |
-| `variant`    | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'body-large' \| 'body' \| 'body-small' \| 'caption' \| 'label'` | `'body'`           | Typography variant (semantic scale)    |
-| `color`      | `'primary' \| 'secondary' \| 'tertiary' \| 'success' \| 'error' \| 'warning' \| 'info' \| 'inverse'`             | `'primary'`        | Text color using semantic tokens       |
-| `fontFamily` | `'inherit' \| 'body' \| 'heading' \| 'code'`                                                                     | Based on `variant` | Theme font family override             |
-| `weight`     | `'normal' \| 'medium' \| 'semibold' \| 'bold'`                                                                   | `'normal'`         | Font weight                            |
-| `align`      | `'left' \| 'center' \| 'right' \| 'justify'`                                                                     | `'left'`           | Text alignment                         |
-| `transform`  | `'none' \| 'uppercase' \| 'lowercase' \| 'capitalize'`                                                           | `'none'`           | Text transformation                    |
-| `className`  | `string`                                                                                                         | `undefined`        | Additional CSS classes                 |
-| `children`   | `ReactNode`                                                                                                      | `undefined`        | Text content to render inside the Text |
+| Prop         | Type                                                                                                             | Default            | Description                                           |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------- |
+| `as`         | `'p' \| 'span' \| 'div' \| 'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'label' \| 'legend' \| 'figcaption'`  | `'p'`              | HTML element to render                                |
+| `variant`    | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'body-large' \| 'body' \| 'body-small' \| 'caption' \| 'label'` | `'body'`           | Typography variant (semantic scale)                   |
+| `color`      | `'primary' \| 'secondary' \| 'tertiary' \| 'success' \| 'error' \| 'warning' \| 'info' \| 'inverse'`             | `'primary'`        | Text color using semantic tokens                      |
+| `fontFamily` | `'inherit' \| 'body' \| 'heading' \| 'code'`                                                                     | Based on `variant` | Theme font family override                            |
+| `weight`     | `'normal' \| 'medium' \| 'semibold' \| 'bold'`                                                                   | `'normal'`         | Font weight                                           |
+| `align`      | `'start' \| 'left' \| 'center' \| 'right' \| 'justify'`                                                          | `'start'`          | Text alignment; `start` follows the writing direction |
+| `transform`  | `'none' \| 'uppercase' \| 'lowercase' \| 'capitalize'`                                                           | `'none'`           | Text transformation                                   |
+| `className`  | `string`                                                                                                         | `undefined`        | Additional CSS classes                                |
+| `children`   | `ReactNode`                                                                                                      | `undefined`        | Text content to render inside the Text                |
 
 Also supports all standard HTML attributes for the underlying element (for example `id`, `role`, `aria-*`, `data-*`, `style`, and event handlers).
 

@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useMemo, useRef } from 'react';
 
 import { hydrateStoredMode, readStoredValue } from './themeController.js';

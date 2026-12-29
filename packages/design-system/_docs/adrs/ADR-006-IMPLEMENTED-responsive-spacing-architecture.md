@@ -1,6 +1,6 @@
 # ADR-006: Responsive Spacing Architecture
 
-**Status:** Accepted - Implemented (Phase 2C)  
+**Status:** Accepted - Implemented (Phase 2C), amended 2026-12-29 (see [Amendment](#amendment-2026-12-29-the-consumer-writes-the-media-queries))  
 **Date:** 2026-01-26  
 **Deciders:** Design System Team, Architecture Team  
 **Subject:** spacing-layout-tokens  
@@ -46,6 +46,9 @@ The Lufa Design System currently has **minimal responsive spacing support**. Onl
 ---
 
 ## Decision
+
+> The automatic media queries (Option A) and the token names in this document are superseded by the
+> [amendment of 2026-12-29](#amendment-2026-12-29-the-consumer-writes-the-media-queries). The three tiers still apply.
 
 ### Hybrid Approach: Targeted Manual Variants + Fluid Spacing Tokens
 
@@ -693,6 +696,65 @@ Since this ADR is **implemented**, success is measured by:
   }
 }
 ```
+
+---
+
+## Amendment (2026-12-29): The Consumer Writes the Media Queries
+
+### What changes
+
+`tokens.css` contains **no media query**. Each breakpoint value is a separate token with a fixed name and a fixed
+value, and the consumer changes from one to the other in its own media queries. This is Option B above. Option A,
+where one variable changes its value at each breakpoint, is withdrawn.
+
+### Why
+
+The tokens package removed the media query output on 2026-02-24 (commit `d27c9123`). Its changelog gives the reason:
+"Design tokens now provide a palette of choices; components manage their own responsive behavior."
+
+### Tokens
+
+The mobile value has the suffix `-base`. There is no variable without a suffix, such as
+`--lufa-core-layout-page-padding`, and the `-mobile` tokens no longer exist. The sources are in
+`tokens/src/core/layout/`.
+
+| Group (`--lufa-core-layout-…`) | `-base` | `-md` | `-lg` | `-fluid`                 |
+| ------------------------------ | ------- | ----- | ----- | ------------------------ |
+| `page-padding`                 | 16px    | 24px  | 32px  | -                        |
+| `section-gap`                  | 48px    | 64px  | 80px  | `clamp(48px, 8vw, 96px)` |
+| `container-gutter`             | 16px    | 24px  | 32px  | `clamp(16px, 4vw, 48px)` |
+| `header-height`                | 56px    | 64px  | 64px  | -                        |
+| `modal-padding`                | 24px    | 32px  | 40px  | -                        |
+| `hero-padding`                 | -       | -     | -     | `clamp(32px, 6vw, 80px)` |
+| `page-margin`                  | -       | -     | -     | `clamp(16px, 3vw, 32px)` |
+
+`grid-gap` has no breakpoint variant. Its tokens are `tight`, `default`, `comfortable` and `spacious`.
+
+### Usage
+
+```css
+.page-container {
+  padding-inline: var(--lufa-core-layout-page-padding-base);
+}
+
+@media (min-width: 768px) {
+  .page-container {
+    padding-inline: var(--lufa-core-layout-page-padding-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-container {
+    padding-inline: var(--lufa-core-layout-page-padding-lg);
+  }
+}
+```
+
+A media query cannot read a custom property, so it repeats the value of the breakpoint (ADR-005). A fluid token
+needs no media query.
+
+These tokens are for the layout of an application. The components of the design system do not use them, because a
+component cannot use a core token (`validate:components` rejects it).
 
 ---
 

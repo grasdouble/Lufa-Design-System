@@ -1,6 +1,6 @@
 .card {
   background-color: var(--lufa-component-card-background);
-  border: 1px solid var(--lufa-component-card-border);
+  border: var(--lufa-semantic-ui-border-width-thin) solid var(--lufa-component-card-border);
   color: var(--lufa-semantic-ui-text-primary);
   overflow: hidden; /* Ensures content respects border-radius */
 }

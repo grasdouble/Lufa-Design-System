@@ -40,7 +40,7 @@ function HomepageStatistics() {
       <div className="container">
         <div className={styles.statGrid}>
           <div className={styles.stat}>
-            <h3 className={styles.statNumber}>21</h3>
+            <h3 className={styles.statNumber}>40+</h3>
             <p className={styles.statLabel}>Components</p>
           </div>
           <div className={styles.stat}>
@@ -73,11 +73,20 @@ function HomepageQuickStart() {
           <CodeBlock language="bash" title="Install via pnpm">
             pnpm add @grasdouble/lufa_design-system
           </CodeBlock>
+          <p className={styles.installNote}>
+            The package is on GitHub Packages, which needs a registry line and a token. The{' '}
+            <Link to="/docs/getting-started/installation">installation guide</Link> shows both.
+          </p>
           <CodeBlock language="tsx" title="src/App.tsx">
             {`import { Button } from '@grasdouble/lufa_design-system';
+import '@grasdouble/lufa_design-system/style.css';
 
-function App() {
-  return <Button variant="solid" color="primary">Click me</Button>;
+export function App() {
+  return (
+    <Button appearance="solid" variant="primary">
+      Click me
+    </Button>
+  );
 }`}
           </CodeBlock>
         </div>

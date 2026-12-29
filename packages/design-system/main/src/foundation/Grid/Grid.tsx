@@ -4,6 +4,8 @@ import type { BoxComponentProps } from '@foundation/Box/Box';
 import { Box } from '@foundation/Box/Box';
 import { clsx } from 'clsx';
 
+import type { LayoutAlign } from '../../utils/component-values';
+import type { WithElementRef } from '../../utils/polymorphic';
 import type { ResponsiveValue } from '../../utils/responsive-visibility';
 import { getResponsiveLayoutClasses } from '../../utils/responsive-layout';
 import styles from './Grid.module.css';
@@ -30,11 +32,11 @@ export type GridProps<T extends ElementType = 'div'> = BoxComponentProps<T> & {
   /**
    * Align items (align-items)
    */
-  align?: 'start' | 'end' | 'center' | 'stretch' | 'baseline';
+  align?: LayoutAlign;
   /**
-   * Justify items (justify-items)
+   * Justify items (justify-items): places each item in its cell, so there is no `space-between`
    */
-  justify?: 'start' | 'end' | 'center' | 'stretch';
+  justify?: Exclude<LayoutAlign, 'baseline'>;
   /**
    * If true, sets display to inline-grid
    */
@@ -46,6 +48,10 @@ export type GridProps<T extends ElementType = 'div'> = BoxComponentProps<T> & {
  *
  * A layout primitive for CSS Grid layouts, including responsive column counts.
  * Inherits all Box props including responsive visibility controls.
+ *
+ * Accessibility contract: Grid is a visual layout, not the ARIA `grid` widget: it adds no role
+ * or keyboard behavior. Choose a semantic `as` element matching the content, such as `ul` for a
+ * list of items. Column changes never reorder children, so reading and tab order follow the markup.
  *
  * @example
  * ```tsx
@@ -83,6 +89,6 @@ const GridImpl = <T extends ElementType = 'div'>(
 };
 
 export const Grid = forwardRef(GridImpl) as (<T extends ElementType = 'div'>(
-  props: GridProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, GridProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Grid.displayName = 'Grid';

@@ -23,12 +23,12 @@ module.exports = {
     'align-items': 'center',
     gap: 'var(--lufa-semantic-ui-spacing-tight)', // 4px gap between dot and content
     'font-family': 'inherit',
-    'font-weight': 'var(--lufa-primitive-typography-font-weight-medium)',
+    'font-weight': 'var(--lufa-semantic-typography-font-weight-medium)',
     'line-height': '1',
     'text-align': 'center',
     'white-space': 'nowrap',
     'border-radius': 'var(--lufa-component-badge-border-radius)', // Pill shape (full)
-    border: '1px solid transparent', // Reserve space for optional border (default variant uses it)
+    border: 'var(--lufa-semantic-ui-border-width-thin) solid transparent', // Reserve space for optional border (default variant uses it)
     'user-select': 'none',
   },
 
@@ -111,9 +111,20 @@ module.exports = {
       'flex-shrink': '0',
     },
 
-    // Badge with dot (add left padding for visual balance)
+    // Badge with dot (tighter padding on the side of the dot for visual balance)
     'badge-with-dot': {
-      'padding-left': 'var(--lufa-semantic-ui-spacing-tight)', // Slightly less than default padding
+      'padding-inline-start': 'var(--lufa-semantic-ui-spacing-tight)', // Slightly less than default padding
     },
   },
+
+  selectors: [
+    {
+      comment: 'Forced colors remove author backgrounds; a system color keeps the dot visible',
+      selector: '.badge-dot',
+      media: '(forced-colors: active)',
+      properties: {
+        'background-color': 'CanvasText',
+      },
+    },
+  ],
 };

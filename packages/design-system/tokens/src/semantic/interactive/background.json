@@ -29,7 +29,7 @@
           }
         },
         "active": {
-          "$value": "{core.color.brand.primary.active}",
+          "$value": "{core.color.neutral.surface.active}",
           "$type": "color",
           "$description": "Background color when pressing/clicking interactive elements - provides immediate feedback",
           "$extensions": {

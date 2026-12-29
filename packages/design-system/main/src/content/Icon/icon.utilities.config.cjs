@@ -57,6 +57,33 @@ module.exports = {
   // STANDALONE SELECTORS
   // ==========================================
   selectors: [
+    {
+      comment: 'The glyph fills the size of its wrapper, whatever its own width and height attributes',
+      selector: '.icon > svg',
+      properties: {
+        width: '100%',
+        height: '100%',
+      },
+    },
+    {
+      comment: 'An SVG from the consumer: its wrapper has no box of its own',
+      selector: '.custom',
+      properties: {
+        display: 'contents',
+      },
+    },
+    {
+      comment: 'The limits also win over a size in the style attribute of the SVG',
+      selector: '.icon > .custom > *',
+      properties: {
+        width: '100%',
+        'min-width': '100%',
+        'max-width': '100%',
+        height: '100%',
+        'min-height': '100%',
+        'max-height': '100%',
+      },
+    },
     // Visually hidden text for screen readers (used by title prop)
     {
       selector: '.visually-hidden',

@@ -1,0 +1,211 @@
+---
+id: form-field
+title: FormField
+sidebar_label: FormField
+description: Composes a visible label, description, error message, and one form control with the correct accessible links.
+---
+
+import BrowserOnly from '@docusaurus/BrowserOnly';
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import {
+  CustomSelect,
+  FieldGroup,
+  LiveDemo,
+  RequiredField,
+  WithError,
+  WithInputId,
+} from '../../src/dsExamples/interaction/form-field';
+
+# FormField
+
+<DarkModeCompatible />
+
+A labeled form field that links its label, description, and error message to one control.
+
+## Overview
+
+`FormField` renders a visible label, optional supporting text, an optional validation message, and the form control it wraps. It sets the IDs and ARIA attributes that connect them, so a screen reader announces the label, the description, and the error together with the control.
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <BrowserOnly>{() => <LiveDemo />}</BrowserOnly> },
+    { id: 'required', label: 'Required', content: <BrowserOnly>{() => <RequiredField />}</BrowserOnly> },
+    { id: 'error', label: 'Error', content: <BrowserOnly>{() => <WithError />}</BrowserOnly> },
+    { id: 'input-id', label: 'inputId', content: <BrowserOnly>{() => <WithInputId />}</BrowserOnly> },
+    { id: 'custom', label: 'Custom control', content: <BrowserOnly>{() => <CustomSelect />}</BrowserOnly> },
+    { id: 'group', label: 'Group', content: <BrowserOnly>{() => <FieldGroup />}</BrowserOnly> },
+  ]}
+/>
+
+Use FormField when you need:
+
+- A label, supporting text, and validation message around one input
+- Consistent field markup across a form
+- A custom control that must keep the same accessible links as `Input`
+
+Avoid FormField for several controls that share one question. Use `fieldset` and `legend` for those (see Accessibility).
+
+## Anatomy
+
+```text
+┌───────────────────────────────────────┐
+│ Label *                               │  ← label (linked to the control)
+│ ┌───────────────────────────────────┐ │
+│ │ Control                           │ │  ← the single form control
+│ └───────────────────────────────────┘ │
+│ Description text                      │  ← description (aria-describedby)
+│ Error message                         │  ← errorMessage (aria-describedby)
+└───────────────────────────────────────┘
+```
+
+Parts:
+
+- Label: the visible text, with a decorative `*` when `required` is set
+- Control: one `Input`, or any control built on `useFormFieldControl`
+- Description: supporting text, linked through `aria-describedby`
+- Error message: validation text, linked through `aria-describedby`; also sets `aria-invalid` on the control
+
+## Usage
+
+```tsx
+import { FormField, Input } from '@grasdouble/lufa_design-system';
+
+export function EmailField() {
+  return (
+    <FormField label="Email address" description="We send your receipts to this address.">
+      <Input type="email" placeholder="name@example.com" />
+    </FormField>
+  );
+}
+```
+
+## Props
+
+| Prop           | Type              | Default     | Description                                                                                           |
+| -------------- | ----------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
+| `label`        | `React.ReactNode` | required    | Visible label linked to the control                                                                   |
+| `description`  | `React.ReactNode` | `undefined` | Supporting text linked through `aria-describedby`                                                     |
+| `errorMessage` | `React.ReactNode` | `undefined` | Validation message linked through `aria-describedby`. Its presence sets `aria-invalid` on the control |
+| `inputId`      | `string`          | generated   | ID used to link the label to the control. Set it when the link must exist in server-rendered markup   |
+| `required`     | `boolean`         | `false`     | Marks the control as required and shows a decorative `*` after the label                              |
+| `children`     | `React.ReactNode` | required    | The single form control of the field                                                                  |
+| `className`    | `string`          | `undefined` | Additional CSS classes applied to the wrapper                                                         |
+
+The component forwards its `ref` to the wrapper `div` and accepts other native `div` attributes.
+
+## Required
+
+Set `required` on the field to mark its control as required. The visible `*` is decorative and hidden from assistive technology, so the control's required state is announced instead.
+
+```tsx
+<FormField label="Full name" required>
+  <Input placeholder="Ada Lovelace" />
+</FormField>
+```
+
+## Error and description
+
+`description` and `errorMessage` are both linked to the control through `aria-describedby`, description first, then error. Passing `errorMessage` also sets `aria-invalid` on the control and applies the error styling.
+
+```tsx
+<FormField label="Username" errorMessage="Use 3 to 20 letters or numbers.">
+  <Input defaultValue="a!" />
+</FormField>
+```
+
+## Linking the label
+
+By default, FormField generates an ID for the control. Two values can change the link:
+
+- `inputId` sets the ID of the field. Use it when the label must point at the control in server-rendered markup.
+- An `id` set on the control itself wins. The label follows that `id` once the control is mounted.
+
+```tsx
+<FormField label="Company" inputId="company-name">
+  <Input placeholder="Acme Inc." />
+</FormField>
+```
+
+If the control has its own `id`, the label links to that `id` after mount. Pass the same value as `inputId` when the link must already exist in the server markup.
+
+## Variants
+
+FormField has no visual variants. Its appearance comes from the control it wraps and from the `errorMessage` state.
+
+## Custom controls
+
+For a select, textarea, checkbox, switch, or radio group, use its component: [Select](/docs/interaction/select), [Textarea](/docs/interaction/textarea), [Checkbox](/docs/interaction/checkbox), [Switch](/docs/interaction/switch), or [RadioGroup](/docs/interaction/radio-group). Build a custom control with `useFormFieldControl` only for a control the design system does not provide, to give it the same label, description, error, and required links as `Input`. The hook takes the control's own `id`, `required`, `aria-describedby`, and `aria-invalid`, and returns `controlProps` to spread on the focusable native element.
+
+```tsx
+import type { ComponentPropsWithoutRef } from 'react';
+
+import { FormField, useFormFieldControl } from '@grasdouble/lufa_design-system';
+
+function CountrySelect(props: ComponentPropsWithoutRef<'select'>) {
+  const { controlProps } = useFormFieldControl(props);
+  return <select {...props} {...controlProps} />;
+}
+
+<FormField label="Country" description="Used for tax calculation.">
+  <CountrySelect defaultValue="fr">
+    <option value="fr">France</option>
+    <option value="de">Germany</option>
+    <option value="us">United States</option>
+  </CountrySelect>
+</FormField>;
+```
+
+Rules for the hook:
+
+- Spread `controlProps` last. It always contains `id`, `required`, `aria-describedby`, and `aria-invalid`, and replaces the same-named attributes from your props.
+- Pass `id`, `required`, `aria-describedby`, and `aria-invalid` to the hook whenever your control accepts them. `controlProps` contains these four attributes only, so any of them that you do not pass to the hook is lost.
+- Outside a `FormField`, the hook returns the control's own values unchanged, so the same control works standalone.
+
+## Accessibility
+
+- One field labels exactly one control. Do not place two controls in one FormField.
+- Group several controls with `fieldset` and `legend`. Each control keeps its own FormField label.
+- Keyboard: interactions are those of the nested native control. FormField adds no role and no tab stop.
+- Description and error are announced with the control, in that order.
+- The required `*` is decorative. The control carries the required state.
+- Use a `legend` for the group question, and a FormField label for each control in the group.
+
+```tsx
+<fieldset>
+  <legend>Contact</legend>
+  <FormField label="Email">
+    <Input type="email" />
+  </FormField>
+  <FormField label="Phone">
+    <Input type="tel" />
+  </FormField>
+</fieldset>
+```
+
+## Theming & Tokens
+
+The field spacing uses `--lufa-component-form-field-gap`. The feedback text uses `--lufa-component-form-field-feedback-*` for size and line height, and `--lufa-component-form-field-error-font-weight` for the error. The error text color is `--lufa-semantic-ui-text-error`, and the description color is `--lufa-semantic-ui-text-secondary`. The control keeps its own tokens. Tokens follow the active theme and mode.
+
+## Do / Don’t
+
+:::tip Do
+
+- Give every control a visible label through FormField.
+- Use `errorMessage` for validation text that explains how to fix the problem.
+- Use `fieldset` and `legend` for groups of controls.
+  :::
+
+:::warning Don’t
+
+- Don’t put two controls in one FormField.
+- Don’t spread `controlProps` before your own props in a custom control.
+- Don’t rely on the `*` alone to show a required field.
+  :::
+
+## Related Components
+
+- [Input](/docs/interaction/input) - The control FormField wraps most often
+- [Label](/docs/interaction/label) - The label element FormField renders
+- [Accordion](/docs/interaction/accordion) - For optional content that does not need a form control

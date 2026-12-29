@@ -15,7 +15,8 @@ The Responsive Visibility pattern enables developers to control element visibili
 
 - ✅ **Props-based**: Add `show`/`hide` props to any foundation component
 - ✅ **CSS-only**: No JavaScript required (SSR-safe, no hydration mismatch)
-- ✅ **Mobile-first**: Uses min-width media queries
+- ✅ **Mobile-first**: Values cascade from the smallest range upwards
+- ✅ **Layout-safe**: Only ever hides, so a visible Flex, Grid, or inline element keeps its own `display`
 - ✅ **Performance-optimized**: Pure CSS solution
 - ✅ **Type-safe**: Full TypeScript support
 
@@ -27,6 +28,7 @@ Lufa uses a mobile-first breakpoint system based on token definitions:
 
 | Breakpoint | Value  | Range         | Use Case                         |
 | ---------- | ------ | ------------- | -------------------------------- |
+| `base`     | —      | below 320px   | Values without a breakpoint      |
 | `xs`       | 320px  | 320px-639px   | Mobile portrait                  |
 | `sm`       | 640px  | 640px-767px   | Mobile landscape                 |
 | `md`       | 768px  | 768px-1023px  | Tablet portrait                  |
@@ -127,6 +129,17 @@ Show element from specified breakpoint and up (hidden below).
 </Box>
 ```
 
+#### Combining props
+
+Every prop must allow a range for the element to be visible in it.
+
+```tsx
+// Visible from md (768px) up to, but not including, lg (1024px)
+<Flex showFrom="md" hideFrom="lg">
+  Tablet only
+</Flex>
+```
+
 ---
 
 ## Usage Examples
@@ -140,7 +153,7 @@ function Navigation() {
   return (
     <>
       {/* Desktop navigation (hidden on mobile) */}
-      <Flex hideFrom="base" showFrom="md" gap="default">
+      <Flex showFrom="md" gap="default">
         <a href="/">Home</a>
         <a href="/about">About</a>
         <a href="/products">Products</a>
@@ -382,29 +395,20 @@ Mantine uses `hiddenFrom`/`visibleFrom` props directly on components.
 The pattern uses pure CSS utility classes:
 
 ```css
-/* Simple hide */
+/* Hidden everywhere */
 .lufa-hide {
   display: none !important;
 }
 
-/* Hide from md and up */
-@media (min-width: 768px) {
-  .lufa-hide-from-md {
+/* Hidden in the md range only */
+@media (768px <= width < 1024px) {
+  .lufa-hide-at-md {
     display: none !important;
   }
 }
-
-/* Show from md and up */
-.lufa-show-from-md {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .lufa-show-from-md {
-    display: block !important;
-  }
-}
 ```
+
+`getResponsiveVisibilityClasses` intersects the props for each range and returns one `lufa-hide-at-*` class per hidden range, or `lufa-hide` when no range is left. No rule sets a visible `display`. These classes are an implementation detail: use the props instead.
 
 **CSS File**: `packages/design-system/main/src/css/responsive-visibility.css`
 
@@ -509,7 +513,8 @@ Test coverage:
 - ✅ Box with `showFrom` prop at different breakpoints
 - ✅ Viewport resize behavior
 - ✅ Responsive object syntax (`show={{ base: true, md: false }}`)
-- ✅ Accessibility (aria-hidden attribute)
+- ✅ Combined props and range edges, including fractional widths
+- ✅ Preserved display type of Flex, Grid, Stack, Center, and inline Box
 
 ---
 
@@ -529,10 +534,9 @@ Stories include:
 
 ## Related Documentation
 
-- [Box Component](../foundation/Box.md)
-- [Breakpoint Tokens](../../tokens/breakpoints.md)
-- [ADR-012: Foundation Component Naming & Scope](./_docs/adrs/ADR-012-ACCEPTED-foundation-component-naming-and-scope.md)
-- [Foundation Components Research & Roadmap](./_docs/FOUNDATION-COMPONENTS-RESEARCH-AND-ROADMAP.md)
+- [Box Component](../../../docusaurus/docs/foundation/Box.mdx)
+- [Breakpoint Tokens](../../../tokens/src/primitives/breakpoint.json)
+- [ADR-012: Foundation Component Naming & Scope](../../../_docs/adrs/ADR-012-IMPLEMENTED-foundation-component-naming-and-scope.md)
 
 ---
 
@@ -553,14 +557,17 @@ Stories include:
 
 ### Q: Can I combine `hideFrom` and `showFrom`?
 
-**A**: No, they're mutually exclusive. Pick one:
+**A**: Yes. The element is visible only where both allow it:
 
 ```tsx
-// ❌ Don't do this
-<Box hideFrom="sm" showFrom="lg">Confusing</Box>
+// Visible from sm up to lg
+<Box showFrom="sm" hideFrom="lg">Tablet</Box>
 
-// ✅ Use responsive object instead
-<Box show={{ base: true, sm: false, lg: true }}>Clear</Box>
+// Never visible: the two ranges do not overlap
+<Box showFrom="lg" hideFrom="sm">Empty range</Box>
+
+// Visible outside a range: use a responsive object
+<Box show={{ base: true, sm: false, lg: true }}>Not on tablet</Box>
 ```
 
 ### Q: Does this work with SSR?
@@ -575,7 +582,7 @@ Stories include:
 
 **A**: Not supported. Requires modern CSS:
 
-- Media queries (IE9+)
+- Media query range syntax (Chrome 104, Firefox 63, Safari 16.4)
 - CSS custom properties (IE not supported)
 
 ---

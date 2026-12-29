@@ -137,6 +137,10 @@
 /* ALIGN */
 /* ========================================== */
 
+.align-start {
+  text-align: start;
+}
+
 .align-left {
   text-align: left;
 }

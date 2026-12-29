@@ -28,7 +28,7 @@ A visual separator component for creating boundaries between content sections, s
 
 ## Overview
 
-The Divider component provides a flexible way to visually separate content sections, list items, or UI elements. It supports orientation, color variants, thickness levels, spacing control, and line styles.
+The Divider component provides a flexible way to visually separate content sections, list items, or UI elements. It supports orientation, emphasis levels (color and thickness), spacing control, and line styles.
 
 - Use for section breaks, list item separation, toolbar separators, and form sections.
 - Avoid using dividers when whitespace alone provides sufficient separation.
@@ -63,7 +63,7 @@ Left │ Right
 **Parts:**
 
 - **Line element**: The visual separator (default `<hr>` for horizontal, `<div>` for vertical)
-- **Spacing**: Margin around the divider (controlled via `spacing`)
+- **Spacing**: Margin controlled via `spacing`, applied only on the axis across the line: block margin for horizontal dividers, inline margin for vertical dividers
 
 ## Usage
 
@@ -82,8 +82,8 @@ export function Example() {
   return (
     <>
       <Divider />
-      <Divider variant="subtle" />
-      <Divider thickness="medium" />
+      <Divider emphasis="subtle" />
+      <Divider emphasis="moderate" />
       <Divider spacing="comfortable" />
       <Divider lineStyle="dashed" />
       <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -98,15 +98,14 @@ export function Example() {
 
 ## Props
 
-| Prop          | Type                                      | Default          | Description                                   |
-| ------------- | ----------------------------------------- | ---------------- | --------------------------------------------- |
-| `orientation` | `'horizontal' \| 'vertical'`              | `'horizontal'`   | Direction of the divider line                 |
-| `variant`     | `'default' \| 'subtle' \| 'strong'`       | `'default'`      | Color variant defining visual weight          |
-| `thickness`   | `'thin' \| 'medium' \| 'thick'`           | `'thin'`         | Thickness of the divider line (1px, 2px, 4px) |
-| `spacing`     | `'compact' \| 'default' \| 'comfortable'` | `'default'`      | Margin around the divider (8px, 16px, 24px)   |
-| `lineStyle`   | `'solid' \| 'dashed'`                     | `'solid'`        | Visual style of the line                      |
-| `className`   | `string`                                  | `undefined`      | Additional CSS classes to apply               |
-| `as`          | `ElementType`                             | `'hr'` / `'div'` | HTML element type to render                   |
+| Prop          | Type                                                        | Default          | Description                                                                                            |
+| ------------- | ----------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `orientation` | `'horizontal' \| 'vertical'`                                | `'horizontal'`   | Direction of the divider line; vertical adds `role="separator"`                                        |
+| `emphasis`    | `'subtle' \| 'default' \| 'moderate' \| 'strong' \| 'bold'` | `'default'`      | Visual weight: color and thickness (`subtle`/`default` thin, `moderate`/`strong` medium, `bold` thick) |
+| `spacing`     | `'compact' \| 'default' \| 'comfortable'`                   | `'default'`      | Margin around the divider (8px, 16px, 24px)                                                            |
+| `lineStyle`   | `'solid' \| 'dashed'`                                       | `'solid'`        | Visual style of the line                                                                               |
+| `className`   | `string`                                                    | `undefined`      | Additional CSS classes to apply                                                                        |
+| `as`          | `ElementType`                                               | `'hr'` / `'div'` | Element to render; `hr` for horizontal, `div` for vertical                                             |
 
 Also supports all standard HTML attributes for the underlying element (for example `id`, `role`, `aria-*`, `data-*`, `style`, and event handlers).
 
@@ -160,7 +159,7 @@ Tokens adapt automatically to light and dark themes.
 :::warning Don't
 
 - Overuse dividers when whitespace is sufficient
-- Use thick or strong variants for minor separations
+- Use `bold` or `strong` emphasis for minor separations
 - Place vertical dividers without a defined parent height
 - Mix line styles in the same layout without intent
 - Use dividers as decorative accents without context

@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Divider.module.css';
 
 /**
@@ -91,7 +92,8 @@ export type DividerProps<T extends ElementType = 'hr'> = {
   emphasis?: EmphasisValue;
 
   /**
-   * Spacing around the divider (margin)
+   * Space on both sides of the line: above and below a horizontal divider,
+   * at the inline start and end of a vertical one
    * @default 'default'
    */
   spacing?: SpacingValue;
@@ -129,6 +131,10 @@ export type PolymorphicDividerProps<T extends ElementType = 'hr'> = DividerProps
  *
  * Creates a visual boundary between content sections.
  * Supports both horizontal and vertical orientations with customizable styling.
+ *
+ * Accessibility contract: exposes the `separator` role, native to `hr` and explicit on
+ * `div`, with its orientation, and adds no keyboard behavior. The line stays visible in
+ * forced colors.
  */
 const DividerImpl = <T extends ElementType = 'hr'>(
   {
@@ -166,7 +172,7 @@ const DividerImpl = <T extends ElementType = 'hr'>(
 
 // Forward ref with generic type support
 export const Divider = forwardRef(DividerImpl) as (<T extends ElementType = 'hr'>(
-  props: PolymorphicDividerProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, PolymorphicDividerProps<T>>
 ) => React.ReactElement | null) & { displayName?: string };
 Divider.displayName = 'Divider';
 

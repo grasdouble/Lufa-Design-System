@@ -1,0 +1,77 @@
+.colors {
+  color: #fff; /* expect: HARD_CODED_COLOR #fff */
+  background: #11223344; /* expect: HARD_CODED_COLOR #11223344 */
+  border-color: rgb(0 0 0); /* expect: HARD_CODED_COLOR rgb(0 0 0) */
+  outline-color: rgba(0, 0, 0, 0.5); /* expect: HARD_CODED_COLOR rgba(0, 0, 0, 0.5) */
+  fill: hsl(0 0% 0%); /* expect: HARD_CODED_COLOR hsl(0 0% 0%) */
+  stroke: hsla(0, 0%, 0%, 0.5); /* expect: HARD_CODED_COLOR hsla(0, 0%, 0%, 0.5) */
+  caret-color: oklch(50% 0.1 20); /* expect: HARD_CODED_COLOR oklch(50% 0.1 20) */
+  accent-color: Red; /* expect: HARD_CODED_COLOR Red */
+  text-decoration-color: CanvasText; /* expect: HARD_CODED_COLOR CanvasText */
+  --local-color: white; /* expect: HARD_CODED_COLOR white */
+}
+
+.dimensions {
+  border: 1px solid transparent; /* expect: HARD_CODED_DIMENSION 1px */
+  padding: 1.5rem 0 -2em; /* expect: HARD_CODED_DIMENSION 1.5rem | HARD_CODED_DIMENSION -2em */
+  margin: 0.5rem; /* expect: HARD_CODED_DIMENSION 0.5rem */
+  gap: var(--local-gap, 16px); /* expect: HARD_CODED_DIMENSION 16px */
+  width: calc(100% - 12px); /* expect: HARD_CODED_DIMENSION 12px */
+  height: 12pt; /* expect: HARD_CODED_DIMENSION 12pt */
+  max-width: 60ch; /* expect: HARD_CODED_DIMENSION 60ch */
+  min-width: 50vw; /* expect: HARD_CODED_DIMENSION 50vw */
+  padding-top: 56.25%; /* expect: HARD_CODED_DIMENSION 56.25% */
+}
+
+.durations {
+  transition: opacity 200ms; /* expect: HARD_CODED_DURATION 200ms */
+  animation:
+    spin 1s linear infinite,
+    fade 0.5s; /* expect: HARD_CODED_DURATION 0.5s */ /* expect-previous: HARD_CODED_DURATION 1s */
+}
+
+.weights {
+  font-weight: 400; /* expect: HARD_CODED_FONT_WEIGHT 400 */
+  --local-font-weight: 500; /* expect: HARD_CODED_FONT_WEIGHT 500 */
+}
+
+.weight-fallback {
+  font-weight: var(--local-font-weight, 600); /* expect: HARD_CODED_FONT_WEIGHT 600 */
+}
+
+.weight-shorthand {
+  /* expect-next: HARD_CODED_FONT_WEIGHT 700 */
+  font: 700 var(--lufa-semantic-typography-body-default) / 1.5 inherit;
+}
+
+.tokens {
+  padding: var(--lufa-primitive-spacing-4); /* expect: PRIMITIVE_TOKEN --lufa-primitive-spacing-4 */
+  /* expect-next: CORE_TOKEN --lufa-core-typography-body-font-family */
+  font-family: var(--lufa-core-typography-body-font-family);
+  --lufa-primitive-spacing-8: 0; /* expect: PRIMITIVE_TOKEN --lufa-primitive-spacing-8 */
+}
+
+/* 1px is only allowed when the whole visually-hidden pattern is there. */
+.not-visually-hidden {
+  position: absolute;
+  width: 1px; /* expect: HARD_CODED_DIMENSION 1px */
+}
+
+@media not (forced-colors: active) {
+  .system-color {
+    color: CanvasText; /* expect: HARD_CODED_COLOR CanvasText */
+  }
+}
+
+@media (forced-colors: active) {
+  .named-color {
+    color: black; /* expect: HARD_CODED_COLOR black */
+  }
+}
+
+/* expect-next: HARD_CODED_BREAKPOINT 700px */
+@media (min-width: 700px) {
+  .breakpoint {
+    display: block;
+  }
+}

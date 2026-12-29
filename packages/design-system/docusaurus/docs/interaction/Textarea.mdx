@@ -1,0 +1,104 @@
+---
+id: textarea
+title: Textarea
+sidebar_label: Textarea
+description: Multi-line text field with label, description, error, and optional auto-grow.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { AutoGrowDemo, DisabledDemo, ErrorDemo, LiveDemo } from '../../src/dsExamples/interaction/textarea';
+
+# Textarea
+
+<DarkModeCompatible />
+
+## Overview
+
+**Textarea** is a multi-line text field for messages, notes and other text longer than one line. It is a native `textarea` with Lufa styling, and it takes the same label, description and error composition as [Input](/docs/interaction/input).
+
+## Live Demo
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <LiveDemo /> },
+    { id: 'auto-grow', label: 'Auto-grow', content: <AutoGrowDemo /> },
+    { id: 'error', label: 'Error', content: <ErrorDemo /> },
+    { id: 'disabled', label: 'Disabled', content: <DisabledDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { FormField, Textarea } from '@grasdouble/lufa_design-system';
+
+export function MessageField() {
+  return (
+    <FormField label="Message" description="Sent to our support team." required>
+      <Textarea name="message" />
+    </FormField>
+  );
+}
+```
+
+## Props
+
+| Prop       | Type                   | Default      | Description                                                     |
+| ---------- | ---------------------- | ------------ | --------------------------------------------------------------- |
+| `size`     | `'sm' \| 'md' \| 'lg'` | `'md'`       | Visual size, matching Input                                     |
+| `error`    | `boolean`              | `false`      | Error styling. `FormField` sets it when `errorMessage` is given |
+| `rows`     | `number`               | `3`          | Visible lines. With `autoGrow`, the minimum height              |
+| `resize`   | `'vertical' \| 'none'` | `'vertical'` | User resize handle. `autoGrow` switches the default to `'none'` |
+| `autoGrow` | `boolean`              | `false`      | Grows with its content                                          |
+
+All other native `textarea` attributes (`name`, `value`, `defaultValue`, `onChange`, `maxLength`, `disabled`, `required`, and so on) are passed to the element.
+
+## Attributes and Refs
+
+- `className`, `style`, `dir` and `hidden` go to the `<textarea>` element itself. Textarea has no wrapper element.
+- `ref` is forwarded to the `<textarea>` element.
+
+## Name
+
+Give the textarea a name through one of:
+
+- `FormField` with a `label`. This is the default for forms.
+- A `<Label>` with `htmlFor` matching the textarea `id`.
+- `aria-label`, when no visible label is wanted.
+
+A `placeholder` does not name the field. Do not use it as the only label.
+
+## Keyboard and Assistive Technology
+
+- Tab moves focus into and out of the textarea. Enter inserts a line break. Textarea adds no shortcut keys.
+- It is a native multi-line text field. The name, the description (from `description` and `errorMessage`, linked through `aria-describedby`), the invalid state (`aria-invalid` when `error` or `errorMessage` is set) and the required state are all exposed by the browser from these attributes.
+- A disabled textarea is removed from the tab order by the browser.
+
+## Controlled and Uncontrolled
+
+- Uncontrolled: use `defaultValue`.
+- Controlled: use `value` with `onChange`.
+- Form reset: the browser restores the `defaultValue` on a native form reset.
+
+## Auto-grow
+
+`autoGrow` sets `field-sizing: content`, so the textarea grows with its text. `rows` sets the minimum height. Browsers without `field-sizing` keep the height of `rows` and scroll inside the textarea instead of growing.
+
+## Theming and Tokens
+
+Textarea uses the same input tokens as Input (`--lufa-component-input-*`) for background, text, border, focus and error states. No literal colours are used.
+
+:::tip Do
+Use `autoGrow` for short free-text fields where the content length varies, and set `rows` to the typical length.
+:::
+
+:::warning Don't
+Don't use a single-line Input for multi-line text, and don't use a placeholder as the only label.
+:::
+
+## Related Components
+
+- [Input](/docs/interaction/input) for single-line text.
+- [FormField](/docs/interaction/form-field) for label, description and error.
+- [Label](/docs/interaction/label) for the label element.

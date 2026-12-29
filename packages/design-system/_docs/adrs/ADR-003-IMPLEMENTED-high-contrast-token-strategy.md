@@ -1,6 +1,6 @@
 # ADR-003: High-Contrast Token Strategy
 
-**Status:** Accepted  
+**Status:** Accepted, amended 2026-12-28 (see [Amendment](#amendment-2026-12-28-black-page-and-aaa-values))  
 **Date:** 2026-01-26  
 **Deciders:** Architecture Team  
 **Context:** Phase 2B - Color Token Refinement  
@@ -59,6 +59,9 @@ According to WCAG 2.1 AAA and Windows High Contrast Mode best practices:
 ---
 
 ## Decision
+
+> The polarity and the color values in this section are superseded by the
+> [amendment of 2026-12-28](#amendment-2026-12-28-black-page-and-aaa-values). The layering rules still apply.
 
 We will **complete high-contrast token coverage using a hybrid approach**:
 
@@ -515,13 +518,70 @@ Add HC overrides for tokens that need special handling:
 
 ---
 
+## Amendment (2026-12-28): Black Page and AAA Values
+
+### What changes
+
+High-contrast mode uses a **black page with light text**. The white page, black text and `#0000ff` primary of
+the original decision are withdrawn.
+
+### Why
+
+- The implementation always shipped a black page (`core.color.neutral.background` is `hc.black`), and consumers
+  and the ten themes are built on it. Flipping the page now would change every high-contrast screen.
+- The accent colors were still the ones chosen for a white page. Pure blue on black reaches only 2.44:1, which
+  made links, focus rings, info text and outline or ghost buttons unreadable. White labels on pure yellow and
+  pure green reached 1.07:1 and 1.37:1.
+- A pure color is not automatically a high-contrast color: luminance decides, not saturation. "Pure colors
+  guarantee maximum contrast" above is wrong for blue, red and purple on black.
+
+### Targets
+
+| Content                                                                                                                     | Minimum in high-contrast mode |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Text, links, and icons that carry meaning, on the page, default, raised and hover surfaces, and subtle feedback backgrounds | 7:1 (AAA)                     |
+| Labels on filled controls, in default, hover and active states                                                              | 4.5:1, 7:1 preferred          |
+| Focus rings, control borders and other UI parts                                                                             | 3:1                           |
+
+### Values
+
+Primitives stay immutable (ADR-011). Core tokens reference existing primitives:
+
+| Core token                       | Default      | Hover        | Active       | On background |
+| -------------------------------- | ------------ | ------------ | ------------ | ------------- |
+| `brand.primary`, `feedback.info` | `blue.300`   | `blue.200`   | `blue.100`   | `hc.black`    |
+| `brand.secondary`                | `purple.300` | `purple.200` | `purple.100` | `hc.black`    |
+| `feedback.success`               | `hc.green`   | `green.400`  | `green.500`  | `hc.black`    |
+| `feedback.warning`               | `hc.yellow`  | `yellow.400` | `yellow.500` | `hc.black`    |
+| `feedback.error`                 | `red.300`    | `red.200`    | `red.100`    | `hc.black`    |
+
+- `brand.accent.visited` is `purple.300`, `neutral.text.tertiary` is `gray.300`, and `feedback.info.border` is
+  `blue.300`. `feedback.error.border` stays `hc.red`, which reaches 3:1 as a border on the page, default, raised and hover surfaces.
+- Hover and active differ from the default state. Pastels get lighter; pure green and yellow are already near
+  maximum luminance, so they get darker.
+- `hc.blue` and `hc.purple` remain available as primitives, but no core token uses them on the black page.
+
+### Decorative and control borders
+
+Card, badge and accordion borders, dividers, and the borders of outline buttons once they are filled (hover and
+active) are decorative and exempt from 3:1. Interactive controls use `core.color.neutral.border.control.*` and
+`semantic.interactive.border.*`, which must reach 3:1 in every mode.
+
+### Enforcement
+
+Contrast pairs live in the token metadata (`contrastWith`, `contrastWithByMode`, `contrastType`). The CLI checks
+them for the default theme (`validate:default-theme`) and for every theme (`validate:theme:all`), and both run
+in CI.
+
+---
+
 ## Validation Criteria
 
 This decision will be validated by:
 
 1. **Coverage Metric:** 46/46 semantic tokens have HC values (100%)
 2. **Contrast Ratio:** All text/background pairs meet WCAG AAA (7:1)
-3. **Pure Colors:** All HC colors use pure values (#000, #fff, #0000ff, etc.)
+3. **Pure Colors:** Superseded by the amendment; HC colors are chosen by contrast ratio
 4. **No Hard-Coded Hex:** All HC values reference primitive tokens
 5. **Visual Test:** Storybook shows all components in HC mode correctly
 6. **System Integration:** Works with Windows High Contrast Mode

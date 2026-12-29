@@ -39,7 +39,10 @@ const { execFileSync } = require('child_process');
 
 const FOUNDATION_DIR = path.join(__dirname, '../src/foundation');
 const CONTENT_DIR = path.join(__dirname, '../src/content');
+const FEEDBACK_DIR = path.join(__dirname, '../src/feedback');
 const INTERACTION_DIR = path.join(__dirname, '../src/interaction');
+const OVERLAY_DIR = path.join(__dirname, '../src/overlay');
+const NAVIGATION_DIR = path.join(__dirname, '../src/navigation');
 
 const COMPONENT_CONFIGS = {
   // Foundation components
@@ -60,11 +63,32 @@ const COMPONENT_CONFIGS = {
   Icon: path.join(CONTENT_DIR, 'Icon/icon.utilities.config.cjs'),
   Badge: path.join(CONTENT_DIR, 'Badge/badge.utilities.config.cjs'),
   Link: path.join(CONTENT_DIR, 'Link/link.utilities.config.cjs'),
+  Table: path.join(CONTENT_DIR, 'Table/table.utilities.config.cjs'),
+
+  // Feedback components
+  Spinner: path.join(FEEDBACK_DIR, 'Spinner/spinner.utilities.config.cjs'),
+  Toaster: path.join(FEEDBACK_DIR, 'Toast/toaster.utilities.config.cjs'),
 
   // Interaction components
   Button: path.join(INTERACTION_DIR, 'Button/button.utilities.config.cjs'),
+  IconButton: path.join(INTERACTION_DIR, 'IconButton/icon-button.utilities.config.cjs'),
   Input: path.join(INTERACTION_DIR, 'Input/input.utilities.config.cjs'),
   Label: path.join(INTERACTION_DIR, 'Label/label.utilities.config.cjs'),
+  Textarea: path.join(INTERACTION_DIR, 'Textarea/textarea.utilities.config.cjs'),
+  Select: path.join(INTERACTION_DIR, 'Select/select.utilities.config.cjs'),
+  ChoiceControl: path.join(INTERACTION_DIR, 'ChoiceControl/choice-control.utilities.config.cjs'),
+  RadioGroup: path.join(INTERACTION_DIR, 'RadioGroup/radio-group.utilities.config.cjs'),
+
+  // Overlay components
+  Modal: path.join(OVERLAY_DIR, 'Modal/modal.utilities.config.cjs'),
+  Tooltip: path.join(OVERLAY_DIR, 'Tooltip/tooltip.utilities.config.cjs'),
+  Popover: path.join(OVERLAY_DIR, 'Popover/popover.utilities.config.cjs'),
+  DropdownMenu: path.join(OVERLAY_DIR, 'DropdownMenu/dropdown-menu.utilities.config.cjs'),
+
+  // Navigation components
+  Breadcrumb: path.join(NAVIGATION_DIR, 'Breadcrumb/breadcrumb.utilities.config.cjs'),
+  Pagination: path.join(NAVIGATION_DIR, 'Pagination/pagination.utilities.config.cjs'),
+  Tabs: path.join(NAVIGATION_DIR, 'Tabs/tabs.utilities.config.cjs'),
 };
 
 // ==========================================
@@ -250,6 +274,38 @@ function generateSelectors(selectors) {
 }
 
 /**
+ * Generate the rule that keeps the native `hidden` attribute working
+ *
+ * The browser hides `[hidden]` elements with `display: none`, which any `display` of a class
+ * overrides. The rule covers every class of the config that sets a visible `display`, and comes
+ * after the other rules, so no config has to repeat it.
+ *
+ * @param {object} config - Component configuration
+ * @returns {string} CSS block, empty when no class sets `display`
+ */
+function generateHiddenRule({ component, base, utilities, custom, selectors }) {
+  const isVisible = (display) => display !== undefined && !String(display).startsWith('none');
+  const classes = [];
+
+  if (isVisible(base?.display)) classes.push(`.${component.toLowerCase()}`);
+  for (const [name, { property, properties, values }] of Object.entries(utilities)) {
+    const index = [properties || property].flat().indexOf('display');
+    if (index === -1) continue;
+    for (const [value, css] of Object.entries(values)) {
+      if (isVisible([css].flat()[index] ?? css)) classes.push(value === 'true' ? `.${name}` : `.${name}-${value}`);
+    }
+  }
+  for (const [name, styles] of Object.entries(custom ?? {})) {
+    if (isVisible(styles.display)) classes.push(`.${name}`);
+  }
+  for (const { selector, properties } of selectors ?? []) {
+    if (/^\.[\w-]+$/.test(selector) && isVisible(properties.display)) classes.push(selector);
+  }
+
+  return classes.length > 0 ? `${classes.map((name) => `${name}[hidden]`).join(',\n')} {\n  display: none;\n}` : '';
+}
+
+/**
  * Generate @keyframes blocks
  *
  * Config format:
@@ -341,6 +397,12 @@ function generateCSSFile(config) {
     const selectorBlocks = generateSelectors(selectors);
     const section = `/* ========================================== */\n/* STANDALONE SELECTORS */\n/* ========================================== */\n\n`;
     allSections.push(section + selectorBlocks.join('\n\n'));
+  }
+
+  const hiddenRule = generateHiddenRule(config);
+  if (hiddenRule) {
+    const section = `/* ========================================== */\n/* HIDDEN ATTRIBUTE */\n/* ========================================== */\n\n`;
+    allSections.push(section + hiddenRule);
   }
 
   // Generate @keyframes

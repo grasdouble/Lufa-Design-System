@@ -16,6 +16,22 @@ const sidebars: SidebarsConfig = {
   docs: [
     'intro',
     {
+      type: 'category',
+      label: 'Getting Started',
+      items: [
+        'getting-started/installation',
+        'getting-started/theming',
+        'getting-started/usage',
+        'getting-started/bundlers',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Tokens',
+      items: ['tokens/colors', 'tokens/typography', 'tokens/spacing', 'tokens/shadows'],
+    },
+    'accessibility',
+    {
       type: 'link',
       label: '🎨 Interactive Playground',
       href: '/playground',
@@ -52,13 +68,37 @@ const sidebars: SidebarsConfig = {
           type: 'category',
           label: 'Content',
           collapsed: false,
-          items: ['content/badge', 'content/icon', 'content/link', 'content/text'],
+          items: ['content/badge', 'content/icon', 'content/link', 'content/table', 'content/text'],
         },
         {
           type: 'category',
           label: 'Interaction',
           collapsed: false,
-          items: ['interaction/button', 'interaction/input', 'interaction/label'],
+          items: [
+            'interaction/accordion',
+            'interaction/button',
+            'interaction/checkbox',
+            'interaction/form-field',
+            'interaction/icon-button',
+            'interaction/input',
+            'interaction/label',
+            'interaction/radio-group',
+            'interaction/select',
+            'interaction/switch',
+            'interaction/textarea',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'Feedback',
+          collapsed: false,
+          items: ['feedback/alert', 'feedback/spinner', 'feedback/toaster'],
+        },
+        {
+          type: 'category',
+          label: 'Overlay',
+          collapsed: false,
+          items: ['overlay/dropdown-menu', 'overlay/modal', 'overlay/popover', 'overlay/tooltip'],
         },
         {
           type: 'category',
@@ -70,7 +110,7 @@ const sidebars: SidebarsConfig = {
           type: 'category',
           label: 'Navigation',
           collapsed: false,
-          items: ['navigation/dot-nav'],
+          items: ['navigation/breadcrumb', 'navigation/dot-nav', 'navigation/pagination', 'navigation/tabs'],
         },
         {
           type: 'category',

@@ -16,7 +16,7 @@ import { STORY_COLORS } from '../../constants/storyColors';
  * ## Features
  * - ✅ Two visual variants: underline, plain
  * - ✅ Four functional colors (primary, secondary, tertiary, inverse)
- * - ✅ Animated border-bottom on hover (underline variant)
+ * - ✅ Underlined at rest; the line thickens on hover and keyboard focus (underline variant)
  * - ✅ Auto rel="noopener noreferrer" for target="_blank"
  * - ✅ Accessible: native `<a>` semantics with visible focus ring
  * - ✅ Polymorphic `as` prop for router link integration
@@ -151,19 +151,19 @@ export const Playground: Story = {
  *
  * Controls the visual style of the link.
  *
- * - **`underline`**: colored text + animated border-bottom on hover
- * - **`plain`**: no underline, color only — for use inside buttons or badges
+ * - **`underline`**: colored text, underlined at rest; the line thickens on hover and keyboard focus
+ * - **`plain`**: no underline, color only — only for navigation, breadcrumbs, footers and lists of links, never inside body text (WCAG 1.4.1)
  */
 export const PropVariant: Story = {
   render: () => {
     const variants = [
       {
         value: 'underline' as const,
-        description: 'Colored text with animated border-bottom on hover',
+        description: 'Underlined at rest; the line thickens on hover and keyboard focus',
       },
       {
         value: 'plain' as const,
-        description: 'No underline, color only — for use inside buttons or badges',
+        description: 'No underline, color only — for navigation and lists of links, never inside body text',
       },
     ];
 
@@ -173,13 +173,21 @@ export const PropVariant: Story = {
           {variants.map(({ value, description }) => (
             <div key={value} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <PropCard label="">
-                <Text as="p" variant="body">
-                  Example with{' '}
-                  <Link href="https://example.com" variant={value}>
-                    {value} link
-                  </Link>{' '}
-                  inside a paragraph.
-                </Text>
+                {value === 'plain' ? (
+                  <nav aria-label="Variant example">
+                    <Link href="https://example.com" variant={value}>
+                      {value} link
+                    </Link>
+                  </nav>
+                ) : (
+                  <Text as="p" variant="body">
+                    Example with{' '}
+                    <Link href="https://example.com" variant={value}>
+                      {value} link
+                    </Link>{' '}
+                    inside a paragraph.
+                  </Text>
+                )}
               </PropCard>
               <div style={{ fontSize: '12px', color: STORY_COLORS.themed.text.secondary }}>
                 variant="{value}" — {description}
@@ -188,10 +196,10 @@ export const PropVariant: Story = {
           ))}
 
           <CodeBlock
-            code={`// Underline — animated border-bottom on hover
+            code={`// Underline — underlined at rest, thicker line on hover and focus
 <Link href="https://example.com" variant="underline">Underline link</Link>
 
-// Plain — no underline, color only
+// Plain — no underline, color only; navigation only
 <Link href="https://example.com" variant="plain">Plain link</Link>`}
             language="jsx"
             title="JSX"
@@ -231,9 +239,23 @@ export const PropColor: Story = {
               <div style={{ width: '100px', fontSize: '12px', color: STORY_COLORS.themed.text.secondary }}>
                 color="{value}"
               </div>
-              <Link href="https://example.com" color={value}>
-                {label} link
-              </Link>
+              {value === 'inverse' ? (
+                <div
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    background: 'var(--lufa-semantic-interactive-action-primary-default)',
+                  }}
+                >
+                  <Link href="https://example.com" color={value}>
+                    {label} link on primary
+                  </Link>
+                </div>
+              ) : (
+                <Link href="https://example.com" color={value}>
+                  {label} link
+                </Link>
+              )}
             </div>
           ))}
 
@@ -359,15 +381,7 @@ export const InlineUsage: Story = {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <Text as="p" variant="body-small">
-              Read the{' '}
-              <Link href="/docs" variant="plain">
-                documentation
-              </Link>{' '}
-              or check the{' '}
-              <Link href="/changelog" variant="plain">
-                changelog
-              </Link>
-              .
+              Read the <Link href="/docs">documentation</Link> or check the <Link href="/changelog">changelog</Link>.
             </Text>
           </div>
 
@@ -408,7 +422,7 @@ export const InlineAction: Story = {
           </Text>
           {activated && <Text role="status">Address confirmed.</Text>}
           <Text as="p" variant="body">
-            <Link as="button" variant="plain" disabled>
+            <Link as="button" disabled>
               Unavailable action
             </Link>
           </Text>

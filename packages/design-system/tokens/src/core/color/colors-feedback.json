@@ -60,7 +60,7 @@
           "hover": {
             "$value": "{primitive.color.green.800}",
             "$type": "color",
-            "$description": "Hover state for success interactive elements - one shade darker than default for visible state change",
+            "$description": "Hover state for success interactive elements - darker than the default in light and high-contrast modes, lighter in dark mode",
             "$extensions": {
               "lufa": {
                 "category": "feedback",
@@ -68,7 +68,7 @@
                 "useCase": "Hover state for success buttons and links",
                 "modes": {
                   "dark": "{primitive.color.green.300}",
-                  "high-contrast": "{primitive.color.hc.green}"
+                  "high-contrast": "{primitive.color.green.400}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -78,7 +78,7 @@
           "active": {
             "$value": "{primitive.color.green.900}",
             "$type": "color",
-            "$description": "Active/pressed state for success interactive elements - darkest shade for click feedback",
+            "$description": "Active/pressed state for success interactive elements - one step beyond hover for click feedback",
             "$extensions": {
               "lufa": {
                 "category": "feedback",
@@ -86,7 +86,7 @@
                 "useCase": "Active/pressed state for success buttons",
                 "modes": {
                   "dark": "{primitive.color.green.200}",
-                  "high-contrast": "{primitive.color.hc.green}"
+                  "high-contrast": "{primitive.color.green.500}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -106,7 +106,7 @@
                   "a11y": "Must maintain 4.5:1 contrast ratio with feedback success color",
                   "modes": {
                     "dark": "{primitive.color.gray.900}",
-                    "high-contrast": "{primitive.color.hc.white}"
+                    "high-contrast": "{primitive.color.hc.black}"
                   },
                   "themeable": true,
                   "themeLevel": "starter"
@@ -126,8 +126,8 @@
                 "role": "feedback",
                 "useCase": "Error messages, validation feedback, destructive action buttons, critical icons",
                 "modes": {
-                  "dark": "{primitive.color.red.400}",
-                  "high-contrast": "{primitive.color.hc.red}"
+                  "dark": "{primitive.color.red.300}",
+                  "high-contrast": "{primitive.color.red.300}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -160,7 +160,7 @@
               "lufa": {
                 "category": "feedback",
                 "role": "feedback",
-                "useCase": "Error alert borders, invalid input borders",
+                "useCase": "Error alert borders; invalid inputs use semantic.interactive.border.error",
                 "modes": {
                   "dark": "{primitive.color.red.700}",
                   "high-contrast": "{primitive.color.hc.red}"
@@ -173,15 +173,15 @@
           "hover": {
             "$value": "{primitive.color.red.800}",
             "$type": "color",
-            "$description": "Hover state for error/destructive interactive elements - one shade darker than default for visible state change",
+            "$description": "Hover state for error/destructive interactive elements - darker than the default in light mode, lighter in dark and high-contrast modes",
             "$extensions": {
               "lufa": {
                 "category": "feedback",
                 "role": "feedback",
                 "useCase": "Hover state for destructive buttons and error links",
                 "modes": {
-                  "dark": "{primitive.color.red.300}",
-                  "high-contrast": "{primitive.color.hc.red}"
+                  "dark": "{primitive.color.red.200}",
+                  "high-contrast": "{primitive.color.red.200}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -191,15 +191,15 @@
           "active": {
             "$value": "{primitive.color.red.900}",
             "$type": "color",
-            "$description": "Active/pressed state for error/destructive interactive elements - darkest shade for click feedback",
+            "$description": "Active/pressed state for error/destructive interactive elements - one step beyond hover for click feedback",
             "$extensions": {
               "lufa": {
                 "category": "feedback",
                 "role": "feedback",
                 "useCase": "Active/pressed state for destructive buttons",
                 "modes": {
-                  "dark": "{primitive.color.red.200}",
-                  "high-contrast": "{primitive.color.hc.red}"
+                  "dark": "{primitive.color.red.100}",
+                  "high-contrast": "{primitive.color.red.100}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -219,7 +219,7 @@
                   "a11y": "Must maintain 4.5:1 contrast ratio with feedback error color",
                   "modes": {
                     "dark": "{primitive.color.gray.900}",
-                    "high-contrast": "{primitive.color.hc.white}"
+                    "high-contrast": "{primitive.color.hc.black}"
                   },
                   "themeable": true,
                   "themeLevel": "starter"
@@ -230,7 +230,7 @@
         },
         "warning": {
           "default": {
-            "$value": "{primitive.color.yellow.700}",
+            "$value": "{primitive.color.yellow.750}",
             "$type": "color",
             "$description": "Warning state color - caution messages, important notices, pending actions - meets WCAG AA on page and warning backgrounds",
             "$extensions": {
@@ -286,7 +286,7 @@
           "hover": {
             "$value": "{primitive.color.yellow.800}",
             "$type": "color",
-            "$description": "Hover state for warning interactive elements - one shade darker than default for visible state change",
+            "$description": "Hover state for warning interactive elements - darker than the default in light and high-contrast modes, lighter in dark mode",
             "$extensions": {
               "lufa": {
                 "category": "feedback",
@@ -294,7 +294,7 @@
                 "useCase": "Hover state for warning buttons and links",
                 "modes": {
                   "dark": "{primitive.color.yellow.300}",
-                  "high-contrast": "{primitive.color.hc.yellow}"
+                  "high-contrast": "{primitive.color.yellow.400}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -304,7 +304,7 @@
           "active": {
             "$value": "{primitive.color.yellow.900}",
             "$type": "color",
-            "$description": "Active/pressed state for warning interactive elements - darkest shade for click feedback",
+            "$description": "Active/pressed state for warning interactive elements - one step beyond hover for click feedback",
             "$extensions": {
               "lufa": {
                 "category": "feedback",
@@ -312,7 +312,7 @@
                 "useCase": "Active/pressed state for warning buttons",
                 "modes": {
                   "dark": "{primitive.color.yellow.200}",
-                  "high-contrast": "{primitive.color.hc.yellow}"
+                  "high-contrast": "{primitive.color.yellow.500}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -332,7 +332,7 @@
                   "a11y": "Must maintain 4.5:1 contrast ratio with feedback warning color",
                   "modes": {
                     "dark": "{primitive.color.gray.900}",
-                    "high-contrast": "{primitive.color.hc.white}"
+                    "high-contrast": "{primitive.color.hc.black}"
                   },
                   "themeable": true,
                   "themeLevel": "starter"
@@ -353,7 +353,7 @@
                 "useCase": "Info messages, help icons, informational badges, neutral notifications",
                 "modes": {
                   "dark": "{primitive.color.blue.300}",
-                  "high-contrast": "{primitive.color.hc.blue}"
+                  "high-contrast": "{primitive.color.blue.300}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -389,7 +389,7 @@
                 "useCase": "Info alert borders, informational element borders",
                 "modes": {
                   "dark": "{primitive.color.blue.700}",
-                  "high-contrast": "{primitive.color.hc.blue}"
+                  "high-contrast": "{primitive.color.blue.300}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -399,15 +399,15 @@
           "hover": {
             "$value": "{primitive.color.blue.800}",
             "$type": "color",
-            "$description": "Hover state for info interactive elements - one shade darker than default for visible state change",
+            "$description": "Hover state for info interactive elements - darker than the default in light mode, lighter in dark and high-contrast modes",
             "$extensions": {
               "lufa": {
                 "category": "feedback",
                 "role": "feedback",
                 "useCase": "Hover state for info buttons and links",
                 "modes": {
-                  "dark": "{primitive.color.blue.300}",
-                  "high-contrast": "{primitive.color.hc.blue}"
+                  "dark": "{primitive.color.blue.200}",
+                  "high-contrast": "{primitive.color.blue.200}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -417,15 +417,15 @@
           "active": {
             "$value": "{primitive.color.blue.900}",
             "$type": "color",
-            "$description": "Active/pressed state for info interactive elements - darkest shade for click feedback",
+            "$description": "Active/pressed state for info interactive elements - one step beyond hover for click feedback",
             "$extensions": {
               "lufa": {
                 "category": "feedback",
                 "role": "feedback",
                 "useCase": "Active/pressed state for info buttons",
                 "modes": {
-                  "dark": "{primitive.color.blue.200}",
-                  "high-contrast": "{primitive.color.hc.blue}"
+                  "dark": "{primitive.color.blue.100}",
+                  "high-contrast": "{primitive.color.blue.100}"
                 },
                 "themeable": true,
                 "themeLevel": "starter"
@@ -445,7 +445,7 @@
                   "a11y": "Must maintain 4.5:1 contrast ratio with feedback info color",
                   "modes": {
                     "dark": "{primitive.color.gray.900}",
-                    "high-contrast": "{primitive.color.hc.white}"
+                    "high-contrast": "{primitive.color.hc.black}"
                   },
                   "themeable": true,
                   "themeLevel": "starter"

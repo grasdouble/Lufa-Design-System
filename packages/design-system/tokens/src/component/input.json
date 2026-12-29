@@ -258,6 +258,8 @@
             "lufa": {
               "category": "input",
               "useCase": "Default resting border for input field",
+              "contrastWith": ["component.input.background.default"],
+              "contrastType": "ui",
               "themeable": true,
               "themeLevel": "advanced"
             }
@@ -271,7 +273,7 @@
             "lufa": {
               "category": "input",
               "useCase": "Hover border feedback on input field",
-              "contrastWith": ["component.input.background.default"],
+              "contrastWith": ["component.input.background.default", "component.input.background.hover"],
               "contrastType": "ui",
               "themeable": true,
               "themeLevel": "advanced"
@@ -294,14 +296,14 @@
           }
         },
         "error": {
-          "$value": "{semantic.ui.border.error}",
+          "$value": "{semantic.interactive.border.error}",
           "$type": "color",
           "$description": "Input border color (error/invalid state)",
           "$extensions": {
             "lufa": {
               "category": "input",
               "useCase": "Error border indicating invalid or failed validation",
-              "contrastWith": ["component.input.background.default"],
+              "contrastWith": ["component.input.background.default", "component.input.background.error"],
               "contrastType": "ui",
               "themeable": true,
               "themeLevel": "advanced"
@@ -344,19 +346,21 @@
             "lufa": {
               "category": "input",
               "useCase": "Placeholder text",
+              "contrastWith": ["component.input.background.default", "component.input.background.error"],
+              "contrastType": "text",
               "themeable": true,
               "themeLevel": "advanced"
             }
           }
         },
         "disabled": {
-          "$value": "{semantic.interactive.text.disabled}",
+          "$value": "{semantic.ui.text.tertiary}",
           "$type": "color",
           "$description": "Input text color (disabled state)",
           "$extensions": {
             "lufa": {
               "category": "input",
-              "useCase": "Dimmed text for disabled input field",
+              "useCase": "Text of a disabled input field, dimmed but still readable",
               "themeable": true,
               "themeLevel": "advanced"
             }
@@ -385,6 +389,8 @@
             "lufa": {
               "category": "input",
               "useCase": "Form field labels",
+              "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+              "contrastType": "text",
               "themeable": true,
               "themeLevel": "advanced"
             }
@@ -454,6 +460,8 @@
                 "lufa": {
                   "category": "input",
                   "useCase": "Helper text",
+                  "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                  "contrastType": "text",
                   "themeable": true,
                   "themeLevel": "advanced"
                 }
@@ -467,6 +475,8 @@
                 "lufa": {
                   "category": "input",
                   "useCase": "Error message text color below invalid input",
+                  "contrastWith": ["semantic.ui.background.page", "semantic.ui.background.surface.default"],
+                  "contrastType": "text",
                   "themeable": true,
                   "themeLevel": "advanced"
                 }
@@ -609,13 +619,13 @@
       },
       "focus": {
         "outline": {
-          "$value": "none",
+          "$value": "{component.shared.focus.outline.width} solid transparent",
           "$type": "other",
-          "$description": "Keyboard focus outline; retain a visible outline or shadow in every theme",
+          "$description": "Keyboard focus outline; transparent because the focus shadow is the visible ring, but forced colors replace shadows with this outline",
           "$extensions": {
             "lufa": {
               "category": "input",
-              "useCase": "Keyboard focus outline; retain a visible outline or shadow in every theme",
+              "useCase": "Keyboard focus outline; keep a solid style in every theme so focus stays visible in forced colors",
               "themeable": true,
               "themeLevel": "advanced"
             }
@@ -655,6 +665,8 @@
             "lufa": {
               "category": "input",
               "useCase": "Invalid input border while keyboard focused",
+              "contrastWith": ["component.input.background.error"],
+              "contrastType": "ui",
               "themeable": true,
               "themeLevel": "advanced"
             }

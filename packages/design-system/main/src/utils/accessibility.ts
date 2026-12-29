@@ -20,10 +20,12 @@ export const WCAG_STANDARDS = {
 } as const;
 
 /**
- * Convert hex color to RGB
+ * Convert a hex color to RGB. Accepts `#RRGGBB` and `#RGB`, in any case, with or without the hash.
+ * Returns `null` for any other value.
  */
 export function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  const sixDigits = hex.replace(/^#?([a-f\d])([a-f\d])([a-f\d])$/i, '$1$1$2$2$3$3');
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(sixDigits);
   return result
     ? {
         r: parseInt(result[1], 16),
@@ -36,10 +38,12 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } | nul
 /**
  * Calculate relative luminance according to WCAG 2.1
  * https://www.w3.org/WAI/GL/wiki/Relative_luminance
+ *
+ * Returns `NaN` for a color that `hexToRgb` cannot read.
  */
 export function getRelativeLuminance(hex: string): number {
   const rgb = hexToRgb(hex);
-  if (!rgb) return 0;
+  if (!rgb) return NaN;
 
   const rsRGB = rgb.r / 255;
   const gsRGB = rgb.g / 255;
@@ -55,6 +59,9 @@ export function getRelativeLuminance(hex: string): number {
 /**
  * Calculate contrast ratio between two colors
  * https://www.w3.org/WAI/GL/wiki/Contrast_ratio
+ *
+ * Returns `NaN` when either color is not a hex color, so that no comparison with a
+ * requirement can pass. Check the result with `Number.isNaN` before displaying it.
  */
 export function getContrastRatio(foreground: string, background: string): number {
   const l1 = getRelativeLuminance(foreground);
@@ -67,7 +74,7 @@ export function getContrastRatio(foreground: string, background: string): number
 }
 
 /**
- * Check if color combination meets WCAG standards
+ * Check if color combination meets WCAG standards. Returns `false` when either color is not a hex color.
  */
 export function meetsWCAG(
   foreground: string,
@@ -82,7 +89,8 @@ export function meetsWCAG(
 }
 
 /**
- * Check if UI component color combination meets WCAG AA standards
+ * Check if UI component color combination meets WCAG AA standards. Returns `false` when either
+ * color is not a hex color.
  */
 export function meetsWCAGForUI(foreground: string, background: string): boolean {
   const ratio = getContrastRatio(foreground, background);
@@ -90,7 +98,7 @@ export function meetsWCAGForUI(foreground: string, background: string): boolean 
 }
 
 /**
- * Get the contrast ratio level description
+ * Get the contrast ratio level description. An invalid ratio (`NaN`) is a `Fail`.
  */
 export function getContrastLevel(ratio: number): string {
   if (ratio >= WCAG_STANDARDS.AAA.normalText) return 'AAA (Normal Text)';
@@ -101,17 +109,18 @@ export function getContrastLevel(ratio: number): string {
 }
 
 /**
- * Get suggested text color (black or white) based on background
+ * Get suggested text color: black or white, whichever has the higher contrast with the background.
+ * Returns white when the background is not a hex color.
  */
 export function getSuggestedTextColor(background: string): string {
-  const luminance = getRelativeLuminance(background);
-  // Use white text on dark backgrounds, black on light backgrounds
-  return luminance > 0.5 ? '#000000' : '#FFFFFF';
+  const black = '#000000';
+  const white = '#FFFFFF';
+  return getContrastRatio(black, background) > getContrastRatio(white, background) ? black : white;
 }
 
 /**
- * Validate if a color is in valid hex format
+ * Validate if a color is in valid hex format: `#RRGGBB` or `#RGB`, with the hash
  */
 export function isValidHex(color: string): boolean {
-  return /^#[0-9A-F]{6}$/i.test(color);
+  return /^#(?:[0-9A-F]{3}){1,2}$/i.test(color);
 }

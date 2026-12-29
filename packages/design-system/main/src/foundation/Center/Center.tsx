@@ -4,6 +4,7 @@ import type { BoxComponentProps, BoxProps } from '@foundation/Box/Box';
 import { Box } from '@foundation/Box/Box';
 import { clsx } from 'clsx';
 
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Center.module.css';
 
 export type CenterProps<T extends ElementType = 'div'> = BoxProps<T> & {
@@ -22,6 +23,10 @@ type CenterComponentProps<T extends ElementType> = CenterProps<T> &
  * A layout primitive that centers its content horizontally and vertically.
  * It is a shorthand for <Flex align="center" justify="center">.
  * Inherits all Box props including responsive visibility controls.
+ *
+ * Accessibility contract: Center adds no role or keyboard behavior; choose a semantic `as`
+ * element matching the content. Centering does not change the reading order. Content larger than
+ * the container overflows on both sides, and a scrolling ancestor cannot reach the start of it.
  *
  * @example
  * ```tsx
@@ -49,6 +54,6 @@ const CenterImpl = <T extends ElementType = 'div'>(
 };
 
 export const Center = forwardRef(CenterImpl) as (<T extends ElementType = 'div'>(
-  props: CenterComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, CenterComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Center.displayName = 'Center';

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import type { ColorPair } from '../../utils/contrast.js';
 import type { CSSCustomProperty } from '../../utils/parse-css.js';
 import { validateA11yContent } from '../a11y.js';
 
-const pairs: [string, string, 'text' | 'ui'][] = [['semantic-text', 'semantic-background', 'text']];
+const pairs: ColorPair[] = [['semantic-text', 'semantic-background', 'text']];
 
 describe('A11y Validator', () => {
   it('parses nested theme rules and validates functional colors', () => {
@@ -273,5 +274,55 @@ describe('A11y Validator', () => {
 
     expect(result.valid).toBe(false);
     expect(result.errors).toEqual(['No supported [data-theme] rules found']);
+  });
+
+  it.each([
+    { type: 'text', light: 4.5, highContrast: 7 },
+    { type: 'control-text', light: 4.5, highContrast: 4.5 },
+    { type: 'ui', light: 3, highContrast: 3 },
+  ] as const)('requires $highContrast:1 for $type in high-contrast mode', ({ type, light, highContrast }) => {
+    const content = `[data-theme='test'] { --lufa-semantic-text: #777; --lufa-semantic-background: #777; }`;
+
+    const result = validateA11yContent(content, new Map(), [['semantic-text', 'semantic-background', type]]);
+
+    expect(result.modes.map(({ mode, violations }) => [mode, violations[0].required])).toEqual([
+      ['light', light],
+      ['dark', light],
+      ['high-contrast', highContrast],
+    ]);
+  });
+
+  it('checks a mode-specific pair in that mode only', () => {
+    const content = `[data-theme='test'] { --lufa-semantic-text: #777; --lufa-semantic-background: #777; }`;
+
+    const result = validateA11yContent(content, new Map(), [
+      ['semantic-text', 'semantic-background', 'text', 'high-contrast'],
+    ]);
+
+    expect(result.modes.map(({ mode, totalChecks }) => [mode, totalChecks])).toEqual([
+      ['light', 0],
+      ['dark', 0],
+      ['high-contrast', 1],
+    ]);
+  });
+
+  it('warns about disabled text under the legibility floor, without failing', () => {
+    const disabledTokens = (text: string) => `
+      --lufa-semantic-interactive-text-disabled: ${text};
+      --lufa-semantic-interactive-background-disabled: #fff;`;
+    const content = `
+      [data-theme='test'] { ${disabledTokens('#ddd')} }
+      [data-theme='test'][data-mode='dark'] { ${disabledTokens('#949494')} }
+      [data-theme='test'][data-mode='high-contrast'] { ${disabledTokens('#949494')} }
+    `;
+
+    const result = validateA11yContent(content, new Map(), []);
+
+    expect(result.valid).toBe(true);
+    expect(result.modes.map(({ mode, faintDisabledText }) => [mode, faintDisabledText])).toEqual([
+      ['light', [expect.objectContaining({ ratio: 1.36, recommended: 3 })]],
+      ['dark', []],
+      ['high-contrast', [expect.objectContaining({ ratio: 3.03, recommended: 4.5 })]],
+    ]);
   });
 });

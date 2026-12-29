@@ -1,0 +1,52 @@
+/* A comment may mention #fff, 16px or 200ms. */
+.allowed {
+  padding: 0;
+  margin: 0px auto;
+  width: 100%;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg) scale(1.6);
+  color: currentColor;
+  background: transparent;
+  font: inherit;
+  line-height: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(-1 * var(--lufa-semantic-ui-spacing-compact)); /* 8px */
+  border: var(--lufa-semantic-ui-border-width-thin) solid var(--lufa-semantic-ui-border-default);
+  transition: color var(--lufa-semantic-ui-transition-duration-fast);
+  content: 'red 16px #fff';
+  background-image: url('#fff');
+  --local-gap: var(--lufa-component-badge-dot-size);
+}
+
+.weights {
+  font-weight: var(--lufa-component-accordion-summary-font-weight);
+  opacity: 1;
+  z-index: 400;
+}
+
+.weight-inherited {
+  font: var(--lufa-semantic-typography-body-default) / 1.5 inherit;
+  font-weight: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (forced-colors: active) {
+  .allowed {
+    color: CanvasText;
+    background: Highlight;
+  }
+}
+
+@media (640px <= width < 1024px) {
+  .allowed {
+    display: none;
+  }
+}

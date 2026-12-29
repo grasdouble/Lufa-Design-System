@@ -91,6 +91,10 @@
   justify-content: space-around;
 }
 
+.justify-space-evenly {
+  justify-content: space-evenly;
+}
+
 /* ========================================== */
 /* GROW */
 /* ========================================== */
@@ -100,4 +104,12 @@
   height: 100%;
   min-height: 0;
   min-width: 0;
+}
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.cluster[hidden] {
+  display: none;
 }

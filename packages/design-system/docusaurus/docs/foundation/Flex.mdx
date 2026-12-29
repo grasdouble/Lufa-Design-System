@@ -42,7 +42,7 @@ import {
 ```tsx
 import { Flex } from '@grasdouble/lufa_design-system';
 
-<Flex justify="between" align="center">
+<Flex justify="space-between" align="center">
   <div>Left</div>
   <div>Right</div>
 </Flex>;
@@ -52,14 +52,16 @@ import { Flex } from '@grasdouble/lufa_design-system';
 
 Flex inherits all **Box** props.
 
-| Prop        | Type                                                                | Default     | Description                  |
-| :---------- | :------------------------------------------------------------------ | :---------- | :--------------------------- |
-| `direction` | `'row' \| 'column' \| 'row-reverse' \| 'column-reverse'`            | `'row'`     | `flex-direction`.            |
-| `wrap`      | `'nowrap' \| 'wrap' \| 'wrap-reverse'`                              | `'nowrap'`  | `flex-wrap`.                 |
-| `justify`   | `'start' \| 'end' \| 'center' \| 'between' \| 'around' \| 'evenly'` | `'start'`   | `justify-content`.           |
-| `align`     | `'start' \| 'end' \| 'center' \| 'baseline' \| 'stretch'`           | `'stretch'` | `align-items`.               |
-| `gap`       | `'tight' \| 'compact' \| 'default' \| 'comfortable' \| 'spacious'`  | -           | Tokenized gap.               |
-| `inline`    | `boolean`                                                           | `false`     | Sets `display: inline-flex`. |
+| Prop        | Type                                                                                  | Default     | Description                  |
+| :---------- | :------------------------------------------------------------------------------------ | :---------- | :--------------------------- |
+| `direction` | `'row' \| 'column' \| 'row-reverse' \| 'column-reverse'`                              | `'row'`     | `flex-direction`.            |
+| `wrap`      | `'nowrap' \| 'wrap' \| 'wrap-reverse'`                                                | `'nowrap'`  | `flex-wrap`.                 |
+| `justify`   | `'start' \| 'center' \| 'end' \| 'space-between' \| 'space-around' \| 'space-evenly'` | `'start'`   | `justify-content`.           |
+| `align`     | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'`                             | `'stretch'` | `align-items`.               |
+| `gap`       | `'tight' \| 'compact' \| 'default' \| 'comfortable' \| 'spacious'`                    | -           | Tokenized gap.               |
+| `inline`    | `boolean`                                                                             | `false`     | Sets `display: inline-flex`. |
+
+`align` and `justify` take the same words as in Stack and Cluster. The previous words `between`, `around` and `evenly` still work until the next major version.
 
 ## Accessibility
 

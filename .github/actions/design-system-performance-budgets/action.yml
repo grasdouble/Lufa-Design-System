@@ -43,43 +43,8 @@ runs:
       id: bundle-size
       shell: bash
       run: |
-        echo "::group::Bundle size measurement"
-        DIST="packages/design-system/main/dist"
-
-        if [ -f "${DIST}/lufa-ui.mjs" ]; then
-          JS_BYTES=$(stat -c%s "${DIST}/lufa-ui.mjs" 2>/dev/null || stat -f%z "${DIST}/lufa-ui.mjs")
-          JS_KB=$(echo "scale=2; $JS_BYTES / 1024" | bc)
-        else
-          echo "::error::lufa-ui.mjs not found"
-          exit 1
-        fi
-
-        if [ -f "${DIST}/style.css" ]; then
-          CSS_BYTES=$(stat -c%s "${DIST}/style.css" 2>/dev/null || stat -f%z "${DIST}/style.css")
-          CSS_KB=$(echo "scale=2; $CSS_BYTES / 1024" | bc)
-        else
-          echo "::error::style.css not found"
-          exit 1
-        fi
-
-        TOTAL_KB=$(echo "${JS_KB} + ${CSS_KB}" | bc)
-
-        if command -v gzip &> /dev/null && [ -f "${DIST}/lufa-ui.mjs" ]; then
-          GZIP_JS=$(gzip -c "${DIST}/lufa-ui.mjs" | wc -c)
-          GZIP_CSS=0
-          [ -f "${DIST}/style.css" ] && GZIP_CSS=$(gzip -c "${DIST}/style.css" | wc -c)
-          GZIP_KB=$(echo "scale=2; ($GZIP_JS + $GZIP_CSS) / 1024" | bc)
-        else
-          GZIP_KB="N/A"
-        fi
-
-        echo "js_kb=${JS_KB}"       >> $GITHUB_OUTPUT
-        echo "css_kb=${CSS_KB}"     >> $GITHUB_OUTPUT
-        echo "total_kb=${TOTAL_KB}" >> $GITHUB_OUTPUT
-        echo "gzip_kb=${GZIP_KB}"   >> $GITHUB_OUTPUT
-
-        echo "JS: ${JS_KB} KB | CSS: ${CSS_KB} KB | Total: ${TOTAL_KB} KB | Gzipped: ${GZIP_KB} KB"
-        echo "::endgroup::"
+        node --test "$GITHUB_ACTION_PATH/measure-bundle-size.test.mjs"
+        node "$GITHUB_ACTION_PATH/measure-bundle-size.mjs"
 
     - name: 🎨 Measure CSS cascade validation time
       id: css-cascade
@@ -97,6 +62,7 @@ runs:
         BUILD_TIME_SEC: ${{ steps.build-time.outputs.value_sec }}
         TOTAL_KB: ${{ steps.bundle-size.outputs.total_kb }}
         GZIP_KB: ${{ steps.bundle-size.outputs.gzip_kb }}
+        BUTTON_GZIP_KB: ${{ steps.bundle-size.outputs.button_gzip_kb }}
         CASCADE_MS: ${{ steps.css-cascade.outputs.value_ms }}
       run: |
         echo "::group::Budget checks"
@@ -104,6 +70,7 @@ runs:
 
         BUNDLE_BUDGET=$(jq -r '.budgets.bundle.totalSize.max' "$CONFIG")
         GZIP_BUDGET=$(jq -r '.budgets.bundle.gzipped.max' "$CONFIG")
+        BUTTON_BUDGET=$(jq -r '.budgets.bundle.buttonGzipped.max' "$CONFIG")
         BUILD_BUDGET=$(jq -r '.budgets.timing.build.max' "$CONFIG")
         CASCADE_BUDGET=$(jq -r '.budgets.timing.cssCascade.max' "$CONFIG")
 
@@ -120,18 +87,23 @@ runs:
         fi
 
         # Gzipped size
-        if [ "${GZIP_KB}" != "N/A" ]; then
-          if (( $(echo "$GZIP_KB > $GZIP_BUDGET" | bc -l) )); then
-            echo "gzip_pass=false" >> $GITHUB_OUTPUT
-            FAILURES=$((FAILURES + 1))
-            echo "❌ Gzipped: ${GZIP_KB} KB > ${GZIP_BUDGET} KB"
-          else
-            echo "gzip_pass=true" >> $GITHUB_OUTPUT
-            echo "✅ Gzipped: ${GZIP_KB} KB <= ${GZIP_BUDGET} KB"
-          fi
+        if (( $(echo "$GZIP_KB > $GZIP_BUDGET" | bc -l) )); then
+          echo "gzip_pass=false" >> $GITHUB_OUTPUT
+          FAILURES=$((FAILURES + 1))
+          echo "❌ Gzipped: ${GZIP_KB} KB > ${GZIP_BUDGET} KB"
         else
-          echo "gzip_pass=N/A" >> $GITHUB_OUTPUT
-          echo "ℹ️ Gzip not available"
+          echo "gzip_pass=true" >> $GITHUB_OUTPUT
+          echo "✅ Gzipped: ${GZIP_KB} KB <= ${GZIP_BUDGET} KB"
+        fi
+
+        # Only Button, gzipped
+        if (( $(echo "$BUTTON_GZIP_KB > $BUTTON_BUDGET" | bc -l) )); then
+          echo "button_pass=false" >> $GITHUB_OUTPUT
+          FAILURES=$((FAILURES + 1))
+          echo "❌ Only Button: ${BUTTON_GZIP_KB} KB > ${BUTTON_BUDGET} KB"
+        else
+          echo "button_pass=true" >> $GITHUB_OUTPUT
+          echo "✅ Only Button: ${BUTTON_GZIP_KB} KB <= ${BUTTON_BUDGET} KB"
         fi
 
         # Build time
@@ -180,9 +152,12 @@ runs:
         CSS_KB: ${{ steps.bundle-size.outputs.css_kb }}
         TOTAL_KB: ${{ steps.bundle-size.outputs.total_kb }}
         GZIP_KB: ${{ steps.bundle-size.outputs.gzip_kb }}
+        BUTTON_GZIP_KB: ${{ steps.bundle-size.outputs.button_gzip_kb }}
+        PUBLISHED_KB: ${{ steps.bundle-size.outputs.published_kb }}
         CASCADE_MS: ${{ steps.css-cascade.outputs.value_ms }}
         BUNDLE_PASS: ${{ steps.budget-check.outputs.bundle_pass }}
         GZIP_PASS: ${{ steps.budget-check.outputs.gzip_pass }}
+        BUTTON_PASS: ${{ steps.budget-check.outputs.button_pass }}
         BUILD_PASS: ${{ steps.budget-check.outputs.build_pass }}
         CASCADE_PASS: ${{ steps.budget-check.outputs.cascade_pass }}
         RUN_URL: ${{ inputs.run-url }}
@@ -190,6 +165,7 @@ runs:
         CONFIG="${GITHUB_ACTION_PATH}/budgets.json"
         BUNDLE_BUDGET=$(jq -r '.budgets.bundle.totalSize.max' "$CONFIG")
         GZIP_BUDGET=$(jq -r '.budgets.bundle.gzipped.max' "$CONFIG")
+        BUTTON_BUDGET=$(jq -r '.budgets.bundle.buttonGzipped.max' "$CONFIG")
         BUILD_BUDGET=$(jq -r '.budgets.timing.build.max' "$CONFIG")
         CASCADE_BUDGET=$(jq -r '.budgets.timing.cssCascade.max' "$CONFIG")
 
@@ -202,11 +178,7 @@ runs:
           esac
         }
 
-        if [ "${GZIP_KB}" != "N/A" ] && [ "${TOTAL_KB}" != "0" ]; then
-          GZIP_RATIO=$(echo "scale=0; (${GZIP_KB} * 100) / ${TOTAL_KB}" | bc)
-        else
-          GZIP_RATIO="N/A"
-        fi
+        GZIP_RATIO=$(echo "scale=0; (${GZIP_KB} * 100) / ${TOTAL_KB}" | bc)
 
         {
           echo "<!-- performance-budget-comment -->"
@@ -228,14 +200,12 @@ runs:
           echo ""
           echo "| Metric | Current | Budget | Status |"
           echo "|--------|---------|--------|--------|"
-          echo "| **Bundle Size** | ${TOTAL_KB} KB | ${BUNDLE_BUDGET} KB | $(sp "$BUNDLE_PASS") |"
-          echo "| **JS Size** | ${JS_KB} KB | — | ℹ️ Info |"
-          echo "| **CSS Size** | ${CSS_KB} KB | — | ℹ️ Info |"
-
-          if [ "${GZIP_KB}" != "N/A" ]; then
-            echo "| **Gzipped Size** | ${GZIP_KB} KB | ${GZIP_BUDGET} KB | $(sp "$GZIP_PASS") |"
-          fi
-
+          echo "| **Minified Bundle Size** | ${TOTAL_KB} KB | ${BUNDLE_BUDGET} KB | $(sp "$BUNDLE_PASS") |"
+          echo "| **Minified JS Size** | ${JS_KB} KB | — | ℹ️ Info |"
+          echo "| **Minified CSS Size** | ${CSS_KB} KB | — | ℹ️ Info |"
+          echo "| **Published Size** (published JS + CSS) | ${PUBLISHED_KB} KB | — | ℹ️ Info |"
+          echo "| **Gzipped Size** (minified) | ${GZIP_KB} KB | ${GZIP_BUDGET} KB | $(sp "$GZIP_PASS") |"
+          echo "| **Only Button, Gzipped** (JS) | ${BUTTON_GZIP_KB} KB | ${BUTTON_BUDGET} KB | $(sp "$BUTTON_PASS") |"
           echo "| **Build Time** | ${BUILD_TIME_SEC}s | ${BUILD_BUDGET}s | $(sp "$BUILD_PASS") |"
           echo "| **CSS Cascade** | ${CASCADE_MS}ms | ${CASCADE_BUDGET}ms | $(sp "$CASCADE_PASS") |"
 
@@ -243,13 +213,15 @@ runs:
           echo "### 📦 Size Breakdown"
           echo ""
           echo '```'
+          echo "Minified (what consumers download after their own minification)"
           echo "JavaScript : ${JS_KB} KB"
           echo "CSS        : ${CSS_KB} KB"
           echo "─────────────────────"
           echo "Total      : ${TOTAL_KB} KB"
-          if [ "${GZIP_KB}" != "N/A" ]; then
-            echo "Gzipped    : ${GZIP_KB} KB (${GZIP_RATIO}% of uncompressed)"
-          fi
+          echo "Gzipped    : ${GZIP_KB} KB (${GZIP_RATIO}% of uncompressed)"
+          echo "Only Button: ${BUTTON_GZIP_KB} KB (JavaScript, gzipped)"
+          echo ""
+          echo "Published  : ${PUBLISHED_KB} KB (published JS + CSS, information only)"
           echo '```'
 
           echo ""
@@ -273,9 +245,14 @@ runs:
             fi
             if [[ "$GZIP_PASS" == "false" ]]; then
               echo "**Gzipped Size Exceeded:**"
-              echo "- Ensure minification is working correctly"
-              echo "- Remove comments and debug code"
               echo "- Check for repetitive code patterns"
+              echo "- Review large inlined data or assets"
+              echo ""
+            fi
+            if [[ "$BUTTON_PASS" == "false" ]]; then
+              echo "**Only Button Exceeded:**"
+              echo "- About 21 KB means that consumers can no longer drop the unused components: check \`sideEffects\` in main/package.json and \`preserveModules\` in main/vite.config.ts"
+              echo "- Otherwise, check the new imports of Button, Icon and Spinner"
               echo ""
             fi
             if [[ "$BUILD_PASS" == "false" ]]; then

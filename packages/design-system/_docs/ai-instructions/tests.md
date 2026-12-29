@@ -6,7 +6,7 @@ You are writing automated tests for the Lufa Design System components. We use Pl
 
 ## File Structure
 
-- **Location**: `packages/design-system/playwright/src/{foundation,content,interaction,composition,utility}/[ComponentName]/`
+- **Location**: `packages/design-system/playwright/src/[category]/`, with the categories of `main/src/`
 - **Naming**: `[ComponentName].spec.tsx`
 
 ## Rules for Testing
@@ -17,8 +17,8 @@ Every component MUST have:
 
 - **Mount Tests**: Verify the component renders without errors.
 - **Interaction Tests**: Verify clicks, keyboard navigation, and state changes.
-- **Visual Regression**: Snapshots for different variants and viewports.
-- **Accessibility**: Automated AXE checks.
+- **Visual Regression**: One snapshot with all the variants, in a `Visual Regression` block.
+- **Accessibility**: Automated axe checks, in the light, dark and high-contrast modes.
 
 ### 2. Implementation Standards
 
@@ -39,28 +39,34 @@ test.describe('Component', () => {
 
 #### Visual Regression
 
-Use `toHaveScreenshot` for visual validation. Ensure you test strictly defined states.
+Keep one snapshot for each component, with all its variants. Add another one only for a state that this overview cannot show (`playwright/AGENTS.md`).
+
+Put it in a block named `Visual Regression`: the `chromium-dark` project runs only the tests with this name.
 
 ```tsx
-test('should match snapshot', async ({ mount }) => {
-  const component = await mount(<Component variant="primary" />);
-  await expect(component).toHaveScreenshot();
+test.describe('Visual Regression', () => {
+  test('should match snapshot for all variants', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ padding: '32px', background: 'var(--lufa-semantic-ui-background-page)' }}>
+        <Component variant="primary" />
+        <Component variant="secondary" />
+      </div>
+    );
+    await expect(component).toHaveScreenshot('component-all-variants.png');
+  });
 });
 ```
 
 #### Accessibility (A11y)
 
-Use the `@axe-core/playwright` integration to verify WCAG compliance.
+Use the helper of `playwright/src/support/contrast.ts`. It runs axe in every mode of the default theme.
 
 ```tsx
-import AxeBuilder from '@axe-core/playwright';
+import { expectAccessibleInEveryMode } from '../support/contrast';
 
-test('should not have a11y violations', async ({ mount, page }) => {
-  await mount(<Component />);
-  const accessibilityScanResults = await new AxeBuilder({ page })
-    .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-    .analyze();
-  expect(accessibilityScanResults.violations).toEqual([]);
+test('should have no axe violation in any mode', async ({ mount, page }) => {
+  await mount(<Component>Content</Component>);
+  await expectAccessibleInEveryMode(page);
 });
 ```
 
@@ -77,6 +83,6 @@ For standard test structures (Visual Regression, Axe A11y, Interaction), **READ 
 ## Checklist for Validation
 
 - [ ] Is the test file located in the `playwright/src` directory (NOT inside the component folder)?
-- [ ] Are visual snapshots included for all major variants?
+- [ ] Is there one snapshot with all the variants, in a `Visual Regression` block?
 - [ ] Is an accessibility check included?
 - [ ] Are interactions (click, focus) tested?

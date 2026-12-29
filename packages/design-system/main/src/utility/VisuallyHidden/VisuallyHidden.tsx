@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './VisuallyHidden.module.css';
 
 export type VisuallyHiddenProps<T extends ElementType = 'span'> = {
@@ -26,6 +27,10 @@ export type VisuallyHiddenProps<T extends ElementType = 'span'> = {
  * Hides content from the screen but keeps it accessible to screen readers.
  * Useful for accessibility labels, descriptions, and other non-visual content.
  *
+ * Accessibility contract: the content stays in the accessibility tree and in the tab order;
+ * VisuallyHidden adds no role or keyboard behavior. Do not place focusable content in it: it
+ * stays hidden when focused, so keyboard users would lose sight of their position.
+ *
  * @example
  * ```tsx
  * // Hide a label for a button with an icon
@@ -49,6 +54,6 @@ const VisuallyHiddenImpl = <T extends ElementType = 'span'>(
 };
 
 export const VisuallyHidden = forwardRef(VisuallyHiddenImpl) as (<T extends ElementType = 'span'>(
-  props: VisuallyHiddenProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, VisuallyHiddenProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 VisuallyHidden.displayName = 'VisuallyHidden';

@@ -771,6 +771,8 @@ All major UI libraries treat zero/none as explicitly 0px, not minimal spacing.
 4. Add visual regression tests to catch impacts
 5. Document in changelog with migration examples
 
+**Update (2026-12-28):** `"none"` still means 0px, but is written as the literal `0` instead of `spacing-0`. Components do not reference primitive tokens (enforced by `validate:components`), and zero is not a design value that a theme may change. This replaces key decision 1; the computed value is the same.
+
 **Next Steps:**
 
 1. Locate Box component utility configuration file

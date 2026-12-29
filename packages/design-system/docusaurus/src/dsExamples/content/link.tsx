@@ -31,13 +31,13 @@ export function AllVariants() {
     {
       value: 'underline',
       label: 'Underline',
-      description: 'Colored text with animated border-bottom on hover',
+      description: 'Underlined at rest; the line thickens on hover and keyboard focus',
       color: 'primary',
     },
     {
       value: 'plain',
       label: 'Plain',
-      description: 'No underline, color only — for use inside buttons or badges',
+      description: 'No underline, color only — for navigation and lists of links, never inside body text',
       color: 'primary',
     },
   ];
@@ -67,11 +67,19 @@ export function AllVariants() {
           }}
         >
           <div style={{ minWidth: '140px' }}>
-            <Text as="p" variant="body">
-              <Link href="https://example.com" variant={value} color={color}>
-                {label} link
-              </Link>
-            </Text>
+            {value === 'plain' ? (
+              <nav aria-label="Variant example">
+                <Link href="https://example.com" variant={value} color={color}>
+                  {label} link
+                </Link>
+              </nav>
+            ) : (
+              <Text as="p" variant="body">
+                <Link href="https://example.com" variant={value} color={color}>
+                  {label} link
+                </Link>
+              </Text>
+            )}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span
@@ -139,14 +147,56 @@ export function InlineUsage() {
 
       <Text as="p" variant="body-small">
         Read the{' '}
-        <Link href="#" variant="plain">
+        <Link href="#" variant="underline">
           documentation
         </Link>{' '}
         or check the{' '}
-        <Link href="#" variant="plain">
+        <Link href="#" variant="underline">
           changelog
         </Link>
         .
+      </Text>
+    </div>
+  );
+}
+
+/**
+ * Plain links are for navigation: position and structure identify them
+ */
+export function NavigationLinks() {
+  return (
+    <nav aria-label="Documentation" style={{ display: 'flex', gap: 'var(--lufa-semantic-ui-spacing-default)' }}>
+      <Link href="#" variant="plain">
+        Home
+      </Link>
+      <Link href="#" variant="plain">
+        Documentation
+      </Link>
+      <Link href="#" variant="plain">
+        Changelog
+      </Link>
+    </nav>
+  );
+}
+
+/**
+ * Inverse links on a primary-colored fill
+ */
+export function InverseOnPrimary() {
+  return (
+    <div
+      style={{
+        padding: 'var(--lufa-semantic-ui-spacing-default)',
+        borderRadius: 'var(--lufa-primitive-radius-scale-base)',
+        backgroundColor: 'var(--lufa-semantic-interactive-action-primary-default)',
+      }}
+    >
+      <Text as="p" variant="body" color="inverse">
+        Read the{' '}
+        <Link href="/terms" color="inverse">
+          Terms of Service
+        </Link>{' '}
+        before continuing.
       </Text>
     </div>
   );

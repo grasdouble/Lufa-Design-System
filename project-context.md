@@ -20,11 +20,10 @@
 - **Package Manager**: `pnpm` (Workspaces)
 - **Structure**:
   - `packages/`: All workspaces (libraries, apps, services).
-  - `_bmad/`: AI Agent configurations and workflows.
   - `docs/`: Global documentation (if applicable).
 
 ## 🚨 Global Standards
 
-1.  **Context Awareness**: Always check the specific package's `project-context.md` before generating code. The Design System has very specific strict rules (No Back-Compat) that do not necessarily apply to other parts.
+1.  **Context Awareness**: Always check the specific package's `project-context.md` before generating code. The Design System has very specific strict rules that do not necessarily apply to other parts.
 2.  **Dependency Management**: Use `pnpm add -w` for root dependencies, or filter for specific packages.
 3.  **Git Operations**: proper commit messages are required.

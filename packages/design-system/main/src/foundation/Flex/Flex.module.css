@@ -141,3 +141,12 @@
 .inline {
   display: inline-flex;
 }
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.flex[hidden],
+.inline[hidden] {
+  display: none;
+}

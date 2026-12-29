@@ -1,0 +1,150 @@
+---
+id: table
+title: Table
+sidebar_label: Table
+description: Native table with a caption, sortable column headers, and a scrolling region for wide tables.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { LiveDemo, WideDemo } from '../../src/dsExamples/content/table';
+
+# Table
+
+<DarkModeCompatible />
+
+## Overview
+
+**Table** renders a native `table` with a required caption. You write the rows with the native `thead`, `tbody` and `tfoot` elements. **TableSortHeader** is a column header that sorts the rows.
+
+<LiveDemoSection
+  tabs={[
+    {
+      id: 'sorting',
+      label: 'Sorting',
+      content: <LiveDemo />,
+    },
+    {
+      id: 'wide',
+      label: 'Wide',
+      content: <WideDemo />,
+    },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { useState } from 'react';
+
+import { Table, TableSortHeader } from '@grasdouble/lufa_design-system';
+
+type Invoice = { number: string; amount: number };
+
+const invoices: Invoice[] = [
+  { number: 'INV-101', amount: 1200 },
+  { number: 'INV-102', amount: 850 },
+];
+
+export function InvoiceTable() {
+  const [sort, setSort] = useState<'none' | 'ascending' | 'descending'>('none');
+
+  // The consumer sorts the rows; Table only shows them.
+  const rows = [...invoices].sort((a, b) => {
+    if (sort === 'none') return 0;
+    return sort === 'ascending' ? a.amount - b.amount : b.amount - a.amount;
+  });
+
+  return (
+    <Table caption="Invoices">
+      <thead>
+        <tr>
+          <th scope="col">Number</th>
+          <TableSortHeader sort={sort} onSortChange={setSort} style={{ textAlign: 'end' }}>
+            Amount
+          </TableSortHeader>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((invoice) => (
+          <tr key={invoice.number}>
+            <th scope="row">{invoice.number}</th>
+            <td style={{ textAlign: 'end' }}>{invoice.amount}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+```
+
+Table does not sort the rows. `onSortChange` is required on each TableSortHeader: it receives the next order, and you sort the rows you pass in. The `sort` prop is yours too: pass the state of the column, or `'none'` when another column is sorted.
+
+## Caption
+
+The `caption` names the table, and it is visible. To hide it, pass `hideCaption`. The caption is still in the table for assistive technology.
+
+## Cells
+
+- Give each column header `scope="col"`, and each row header `scope="row"`.
+- Align numbers with `textAlign: 'end'`, on the header and on the cells.
+
+## Scrolling
+
+When the table is wider than its container, the container scrolls. The scrolling region is then a tab stop, so the keyboard can reach it, and it is named by the caption. While the table fits, the region is not a tab stop. When the keyboard reaches a control inside the scrolling region, the table scrolls so that the control is fully in view.
+
+Row headers (`th` in `tbody`) are semibold, like column headers.
+
+## Props
+
+### Table
+
+| Prop          | Type                      | Default  | Description                                                                |
+| ------------- | ------------------------- | -------- | -------------------------------------------------------------------------- |
+| `caption`     | `VisibleLabel`            | required | Name of the table. Visible unless `hideCaption` is set                     |
+| `hideCaption` | `boolean`                 | `false`  | Hides the caption visually. It stays in the table for assistive technology |
+| `size`        | `'sm' \| 'md' \| 'lg'`    | `'md'`   | Size of the text and the cell padding                                      |
+| `children`    | `thead`, `tbody`, `tfoot` | required | Native table sections                                                      |
+
+`className`, `style`, `dir` and `hidden` go to the wrapper that scrolls. The ref and the other props go to the `table` element. `aria-label` and `aria-labelledby` are not available, since the caption names the table.
+
+### TableSortHeader
+
+| Prop           | Type                                          | Default  | Description                                                                                          |
+| -------------- | --------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `children`     | `VisibleLabel`                                | required | Visible text of the header, which is also the button's name                                          |
+| `sort`         | `'none' \| 'ascending' \| 'descending'`       | `'none'` | Sort of this column                                                                                  |
+| `onSortChange` | `(sort: 'ascending' \| 'descending') => void` | required | Called with the next sort. The first click asks for ascending, then the opposite of the current sort |
+
+The header is a `th` with `scope="col"`. It sets `aria-sort` only while the column is sorted. The sort icon is hidden from assistive technology.
+
+## Accessibility
+
+- The caption names the table.
+- Column headers have `scope="col"`, and row headers have `scope="row"`.
+- A sortable header is a native button inside the `th`. Its `aria-sort` tells the state of the column.
+- The scrolling region is a tab stop only while the table overflows.
+
+## What Table does not do
+
+Table does not provide:
+
+- row selection,
+- a sticky header,
+- virtualisation of long tables,
+- an empty state or a loading state.
+
+Build these in your own code, around the table.
+
+:::tip Do
+Give every table a caption that says what it lists, and sort the rows yourself.
+:::
+
+:::warning Don't
+Don't use a Table for the layout of a page, and don't leave a column header without `scope`.
+:::
+
+## Related Components
+
+- [Pagination](/docs/navigation/pagination) for the pages of a long list.
+- [Text](/docs/content/text) for text outside the table.

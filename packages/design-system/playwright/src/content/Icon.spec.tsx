@@ -1,499 +1,198 @@
 /**
  * Icon Component - Playwright Component Tests
  *
- * Comprehensive behavioral test suite for the Icon component.
- * Tests cover rendering, all prop variants, user interactions, accessibility,
- * and visual regression in both light and dark modes.
- *
- * Icon is a primitive component for displaying SVG icons with semantic sizing
- * and coloring. It provides uniform rendering with Lucide React integration.
- *
- * Test Categories (following official Playwright CT guidelines):
- * 1. Basic Rendering - Default behavior and core functionality
- * 2. Variants - All prop combinations (name, size, color, title, polymorphic)
- * 3. User Interactions - Event handlers and interactive behavior
- * 4. Accessibility - ARIA attributes, title support, decorative handling
- * 5. Visual Regression - Comprehensive snapshots in light and dark modes
- *
- * @see .github/instructions/lufa-design-system-playwright-ct.instructions.md
+ * Every prop value is compared with the styles its token resolves to. The element contract
+ * (tag, ref, HTML attributes, class name) is covered in ElementContract.spec.tsx.
  */
 
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { IconProps } from '@grasdouble/lufa_design-system';
 import { Icon } from '@grasdouble/lufa_design-system';
 
-// ============================================
-// TEST SUITE: Basic Rendering
-// ============================================
+import type { PropCase } from '../support/styles';
+import {
+  expectAccessibleInEveryMode,
+  paintedContrast,
+  setThemeMode,
+  textContrast,
+  THEME_MODES,
+} from '../support/contrast';
+import { casesFor, expectStyles, token } from '../support/styles';
+
+const iconCases = casesFor<IconProps>();
+const square = (size: string) => ({ width: size, height: size });
+
+const SIZE_CASES: PropCase<IconProps>[] = [
+  { id: 'default', props: {}, styles: square(token('component-shared-icon-size-md')) },
+  ...iconCases(
+    'size',
+    {
+      xs: token('component-shared-icon-size-xs'),
+      sm: token('component-shared-icon-size-sm'),
+      md: token('component-shared-icon-size-md'),
+      lg: token('component-shared-icon-size-lg'),
+      xl: token('component-shared-icon-size-xl'),
+    },
+    square
+  ),
+];
+
+const COLOR_CASES: PropCase<IconProps>[] = [
+  { id: 'default', props: {}, styles: { color: 'inherit' } },
+  ...iconCases(
+    'color',
+    {
+      currentColor: 'inherit',
+      primary: token('semantic-ui-text-primary'),
+      secondary: token('semantic-ui-text-secondary'),
+      success: token('semantic-ui-text-success'),
+      error: token('semantic-ui-text-error'),
+      warning: token('semantic-ui-text-warning'),
+      info: token('semantic-ui-text-info'),
+      muted: token('semantic-ui-text-tertiary'),
+    },
+    'color'
+  ),
+];
+
+/** Typed as a record, so an icon added to the component does not go untested. */
+const NAMES = Object.keys({
+  user: true,
+  home: true,
+  settings: true,
+  menu: true,
+  search: true,
+  check: true,
+  x: true,
+  plus: true,
+  minus: true,
+  edit: true,
+  trash: true,
+  save: true,
+  download: true,
+  upload: true,
+  'chevron-down': true,
+  'chevron-up': true,
+  'chevron-left': true,
+  'chevron-right': true,
+  'chevrons-up-down': true,
+  'arrow-left': true,
+  'arrow-right': true,
+  'alert-circle': true,
+  info: true,
+  'check-circle': true,
+  'x-circle': true,
+  'external-link': true,
+  eye: true,
+  'eye-off': true,
+  heart: true,
+  star: true,
+  loader: true,
+} satisfies Record<IconProps['name'], true>) as IconProps['name'][];
 
 test.describe('Icon Component', () => {
-  test.describe('Basic Rendering', () => {
-    test('should render with default props', async ({ mount }) => {
-      const component = await mount(<Icon name="user" />);
-      await expect(component).toBeVisible();
-    });
-
-    test('should render as span element by default', async ({ mount }) => {
-      const component = await mount(<Icon name="user" />);
-      const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('span');
-    });
-
-    test('should render the specified icon', async ({ mount }) => {
-      const component = await mount(<Icon name="check" />);
-      const svg = component.locator('svg');
-      await expect(svg).toBeVisible();
-    });
-
-    test('should apply custom className', async ({ mount }) => {
-      const component = await mount(<Icon name="user" className="custom-icon-class" />);
-      await expect(component).toHaveClass(/custom-icon-class/);
-    });
-
-    test('should apply custom style prop', async ({ mount }) => {
-      const component = await mount(<Icon name="user" style={{ marginTop: '10px' }} />);
-      await expect(component).toHaveCSS('margin-top', '10px');
-    });
-
-    test('should combine custom className with utility classes', async ({ mount }) => {
-      const component = await mount(<Icon name="user" size="lg" color="primary" className="custom-class" />);
-      await expect(component).toHaveClass(/size-lg/);
-      await expect(component).toHaveClass(/color-primary/);
-      await expect(component).toHaveClass(/custom-class/);
-    });
-
-    test('should contain SVG element', async ({ mount }) => {
-      const component = await mount(<Icon name="heart" />);
-      const svg = component.locator('svg');
-      await expect(svg).toBeVisible();
-    });
+  test('should draw a different glyph for every name', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        {NAMES.map((name) => (
+          <Icon key={name} name={name} data-testid={name} />
+        ))}
+      </div>
+    );
+    const glyphs = await component.locator('svg').evaluateAll((svgs) => svgs.map((svg) => svg.innerHTML));
+    expect(glyphs).toHaveLength(NAMES.length);
+    expect(glyphs).not.toContain('');
+    expect(new Set(glyphs).size).toBe(NAMES.length);
   });
 
-  // ============================================
-  // TEST SUITE: Variants
-  // ============================================
-
-  test.describe('Variants', () => {
-    test.describe('Name Prop (Icon Selection)', () => {
-      const iconNames = [
-        'user',
-        'home',
-        'settings',
-        'menu',
-        'search',
-        'check',
-        'x',
-        'plus',
-        'minus',
-        'edit',
-        'trash',
-        'save',
-        'download',
-        'upload',
-        'chevron-down',
-        'chevron-up',
-        'chevron-left',
-        'chevron-right',
-        'arrow-left',
-        'arrow-right',
-        'alert-circle',
-        'info',
-        'check-circle',
-        'x-circle',
-        'external-link',
-        'eye',
-        'eye-off',
-        'heart',
-        'star',
-      ] as const;
-
-      iconNames.forEach((iconName) => {
-        test(`should render icon "${iconName}"`, async ({ mount }) => {
-          const component = await mount(<Icon name={iconName} />);
-          await expect(component).toBeVisible();
-          const svg = component.locator('svg');
-          await expect(svg).toBeVisible();
-        });
-      });
-    });
-
-    test.describe('Size Variants', () => {
-      const sizeValues = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
-
-      sizeValues.forEach((value) => {
-        test(`should apply size="${value}" class`, async ({ mount }) => {
-          const component = await mount(<Icon name="star" size={value} />);
-          await expect(component).toBeVisible();
-          await expect(component).toHaveClass(new RegExp(`size-${value}`));
-        });
-      });
-
-      test('should default to size="md"', async ({ mount }) => {
-        const component = await mount(<Icon name="star" />);
-        await expect(component).toHaveClass(/size-md/);
-      });
-
-      test('should have correct dimensions for xs', async ({ mount }) => {
-        const component = await mount(<Icon name="star" size="xs" />);
-        await expect(component).toHaveCSS('width', '16px');
-        await expect(component).toHaveCSS('height', '16px');
-      });
-
-      test('should have correct dimensions for sm', async ({ mount }) => {
-        const component = await mount(<Icon name="star" size="sm" />);
-        await expect(component).toHaveCSS('width', '20px');
-        await expect(component).toHaveCSS('height', '20px');
-      });
-
-      test('should have correct dimensions for md', async ({ mount }) => {
-        const component = await mount(<Icon name="star" size="md" />);
-        await expect(component).toHaveCSS('width', '24px');
-        await expect(component).toHaveCSS('height', '24px');
-      });
-
-      test('should have correct dimensions for lg', async ({ mount }) => {
-        const component = await mount(<Icon name="star" size="lg" />);
-        await expect(component).toHaveCSS('width', '32px');
-        await expect(component).toHaveCSS('height', '32px');
-      });
-
-      test('should have correct dimensions for xl', async ({ mount }) => {
-        const component = await mount(<Icon name="star" size="xl" />);
-        await expect(component).toHaveCSS('width', '40px');
-        await expect(component).toHaveCSS('height', '40px');
-      });
-    });
-
-    test.describe('Color Variants', () => {
-      const colorValues = [
-        'currentColor',
-        'primary',
-        'secondary',
-        'success',
-        'error',
-        'warning',
-        'info',
-        'muted',
-      ] as const;
-
-      colorValues.forEach((value) => {
-        test(`should apply color="${value}" class`, async ({ mount }) => {
-          const component = await mount(<Icon name="heart" color={value} />);
-          await expect(component).toBeVisible();
-          await expect(component).toHaveClass(new RegExp(`color-${value}`));
-        });
-      });
-
-      test('should default to color="currentColor"', async ({ mount }) => {
-        const component = await mount(<Icon name="heart" />);
-        await expect(component).toHaveClass(/color-currentColor/);
-      });
-    });
-
-    test.describe('Title Prop (Accessibility)', () => {
-      test('should add title as aria-label when provided', async ({ mount }) => {
-        const component = await mount(<Icon name="check" title="Success" />);
-        await expect(component).toHaveAttribute('aria-label', 'Success');
-      });
-
-      test('should expose accessible text only once', async ({ mount }) => {
-        const component = await mount(<Icon name="check" title="Success" />);
-        await expect(component).toHaveAccessibleName('Success');
-        await expect(component.locator('span')).toHaveCount(0);
-      });
-
-      test('should add role="img" when title provided', async ({ mount }) => {
-        const component = await mount(<Icon name="check" title="Success" />);
-        await expect(component).toHaveAttribute('role', 'img');
-      });
-
-      test('should be decorative (aria-hidden) when title not provided', async ({ mount }) => {
-        const component = await mount(<Icon name="check" />);
-        await expect(component).toHaveAttribute('aria-hidden', 'true');
-      });
-
-      test('should not have role when decorative', async ({ mount }) => {
-        const component = await mount(<Icon name="check" />);
-        await expect(component).not.toHaveAttribute('role');
-      });
-
-      test('should not have aria-label when decorative', async ({ mount }) => {
-        const component = await mount(<Icon name="check" />);
-        await expect(component).not.toHaveAttribute('aria-label');
-      });
-
-      test('should render visually hidden span with title', async ({ mount }) => {
-        const component = await mount(<Icon name="check" title="Success" />);
-        // Check that the component has role="img" and aria-label when title is provided
-        await expect(component).toHaveAttribute('role', 'img');
-        await expect(component).toHaveAttribute('aria-label', 'Success');
-        // The visually hidden span exists but isn't needed for testing accessibility
-        // The title is correctly applied via aria-label
-      });
-    });
-
-    test.describe('Polymorphic Variants (as prop)', () => {
-      test('should render as span element', async ({ mount }) => {
-        const component = await mount(<Icon as="span" name="star" />);
-        await expect(component).toBeVisible();
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('span');
-      });
-
-      test('should render as div element', async ({ mount }) => {
-        const component = await mount(<Icon as="div" name="star" />);
-        await expect(component).toBeVisible();
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('div');
-      });
-
-      test('should render as i element', async ({ mount }) => {
-        const component = await mount(<Icon as="i" name="star" />);
-        await expect(component).toBeVisible();
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('i');
-      });
-
-      test('should preserve props when polymorphic', async ({ mount }) => {
-        const component = await mount(<Icon as="div" name="heart" size="lg" color="error" title="Favorite" />);
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('div');
-
-        await expect(component).toHaveClass(/size-lg/);
-        await expect(component).toHaveClass(/color-error/);
-        await expect(component).toHaveAttribute('aria-label', 'Favorite');
-      });
-
-      test('should support HTML attributes when polymorphic', async ({ mount }) => {
-        const component = await mount(<Icon as="div" name="star" id="test-icon" data-testid="icon-element" />);
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('div');
-
-        await expect(component).toHaveAttribute('id', 'test-icon');
-        await expect(component).toHaveAttribute('data-testid', 'icon-element');
-      });
-    });
-
-    test.describe('Combined Variants', () => {
-      test('should combine name and size', async ({ mount }) => {
-        const component = await mount(<Icon name="check" size="lg" />);
-        await expect(component).toHaveClass(/size-lg/);
-        const svg = component.locator('svg');
-        await expect(svg).toBeVisible();
-      });
-
-      test('should combine name, size, and color', async ({ mount }) => {
-        const component = await mount(<Icon name="heart" size="xl" color="error" />);
-        await expect(component).toHaveClass(/size-xl/);
-        await expect(component).toHaveClass(/color-error/);
-      });
-
-      test('should combine all props', async ({ mount }) => {
-        const component = await mount(
-          <Icon as="div" name="star" size="lg" color="warning" title="Favorite" className="custom-icon" />
-        );
-
-        const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-        expect(tagName).toBe('div');
-
-        await expect(component).toHaveClass(/size-lg/);
-        await expect(component).toHaveClass(/color-warning/);
-        await expect(component).toHaveClass(/custom-icon/);
-        await expect(component).toHaveAttribute('aria-label', 'Favorite');
-        await expect(component).toHaveAttribute('role', 'img');
-      });
-
-      // Test different icons with different sizes
-      ['xs', 'sm', 'md', 'lg', 'xl'].forEach((size) => {
-        ['check', 'heart', 'star'].forEach((iconName) => {
-          test(`should combine name="${iconName}" with size="${size}"`, async ({ mount }) => {
-            const component = await mount(<Icon name={iconName as any} size={size as any} />);
-            await expect(component).toHaveClass(new RegExp(`size-${size}`));
-            const svg = component.locator('svg');
-            await expect(svg).toBeVisible();
-          });
-        });
-      });
-
-      // Test different icons with different colors
-      ['primary', 'secondary', 'success', 'error', 'warning', 'info'].forEach((color) => {
-        test(`should combine color="${color}" with name="check"`, async ({ mount }) => {
-          const component = await mount(<Icon name="check" color={color as any} />);
-          await expect(component).toHaveClass(new RegExp(`color-${color}`));
-        });
-      });
-    });
+  test('should draw the glyph at the token size of every size', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        {SIZE_CASES.map(({ id, props }) => (
+          <Icon key={id} name="star" data-testid={id} {...props} />
+        ))}
+      </div>
+    );
+    await expectStyles(component, SIZE_CASES);
+    for (const { id } of SIZE_CASES) {
+      const icon = component.getByTestId(id);
+      expect(await icon.locator('svg').boundingBox(), id).toEqual(await icon.boundingBox());
+    }
   });
 
-  // ============================================
-  // TEST SUITE: User Interactions
-  // ============================================
-
-  test.describe('User Interactions', () => {
-    test('should handle click events', async ({ mount }) => {
-      let clicked = false;
-      const component = await mount(
-        <Icon
-          name="user"
-          onClick={() => {
-            clicked = true;
-          }}
-        />
-      );
-
-      await component.click();
-      expect(clicked).toBe(true);
-    });
-
-    test('should be focusable with tabIndex', async ({ mount }) => {
-      const component = await mount(<Icon name="user" tabIndex={0} />);
-
-      await component.focus();
-      await expect(component).toBeFocused();
-    });
-
-    test('should handle keyboard events', async ({ mount }) => {
-      let keyPressed = false;
-      const component = await mount(
-        <Icon
-          name="user"
-          tabIndex={0}
-          onKeyDown={() => {
-            keyPressed = true;
-          }}
-        />
-      );
-
-      await component.focus();
-      await component.press('Enter');
-      expect(keyPressed).toBe(true);
-    });
-
-    test('should handle mouse events', async ({ mount }) => {
-      let hovered = false;
-      const component = await mount(
-        <Icon
-          name="user"
-          onMouseEnter={() => {
-            hovered = true;
-          }}
-        />
-      );
-
-      await component.hover();
-      expect(hovered).toBe(true);
-    });
-
-    test('should work inside interactive elements', async ({ mount }) => {
-      let clicked = false;
-      const component = await mount(
-        <button
-          onClick={() => {
-            clicked = true;
-          }}
-        >
-          <Icon name="trash" size="sm" color="error" title="Delete" />
-        </button>
-      );
-
-      await component.click();
-      expect(clicked).toBe(true);
-    });
+  test('should draw the glyph in every color', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ color: 'rgb(1, 2, 3)' }}>
+        {COLOR_CASES.map(({ id, props }) => (
+          <Icon key={id} name="star" data-testid={id} {...props} />
+        ))}
+      </div>
+    );
+    await expectStyles(component, COLOR_CASES);
+    for (const { id } of COLOR_CASES) {
+      const icon = component.getByTestId(id);
+      const color = await icon.evaluate((element) => getComputedStyle(element).color);
+      await expect(icon.locator('svg'), id).toHaveCSS('stroke', color);
+    }
   });
-
-  // ============================================
-  // TEST SUITE: Accessibility
-  // ============================================
 
   test.describe('Accessibility', () => {
-    test('should pass a11y checks', async ({ mount, page }) => {
-      await mount(<Icon name="check" title="Accessible icon" />);
-      const accessibilityScanResults = await new AxeBuilder({ page })
-        .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-        .analyze();
-      expect(accessibilityScanResults.violations).toEqual([]);
-    });
-
-    test('should be decorative by default (no title)', async ({ mount }) => {
-      const component = await mount(<Icon name="chevron-right" />);
-      await expect(component).toHaveAttribute('aria-hidden', 'true');
-      await expect(component).not.toHaveAttribute('role');
-      await expect(component).not.toHaveAttribute('aria-label');
-    });
-
-    test('should be accessible when title provided', async ({ mount }) => {
-      const component = await mount(<Icon name="check" title="Success" />);
-      await expect(component).toHaveAttribute('role', 'img');
-      await expect(component).toHaveAttribute('aria-label', 'Success');
-      await expect(component).not.toHaveAttribute('aria-hidden');
-    });
-
-    test('should support custom ARIA attributes', async ({ mount }) => {
-      const component = await mount(<Icon name="info" aria-describedby="info-text" />);
-
-      await expect(component).toHaveAttribute('aria-describedby', 'info-text');
-    });
-
-    test('should work in accessible buttons', async ({ mount }) => {
-      const component = await mount(
-        <button aria-label="Delete item">
-          <Icon name="trash" size="sm" color="error" />
-        </button>
-      );
-
-      await expect(component).toHaveAttribute('aria-label', 'Delete item');
-    });
-
-    test('should hide SVG from screen readers', async ({ mount }) => {
-      const component = await mount(<Icon name="check" title="Success" />);
-      const svg = component.locator('svg');
-      await expect(svg).toHaveAttribute('aria-hidden', 'true');
-    });
-
-    test('should support icon-only button pattern', async ({ mount }) => {
+    test('should be an image named by its title', async ({ mount }) => {
       const component = await mount(
         <button>
           <Icon name="settings" title="Settings" />
         </button>
       );
-
-      const icon = component.locator('[role="img"]');
-      await expect(icon).toHaveAttribute('aria-label', 'Settings');
+      await expect(component).toHaveAccessibleName('Settings');
+      await expect(component.getByRole('img')).toHaveCount(1);
+      await expect(component.getByRole('img')).toHaveAccessibleName('Settings');
+      await expect(component).toHaveText('');
     });
 
-    test('should provide accessible text alternative', async ({ mount }) => {
-      const component = await mount(<Icon name="check-circle" title="Operation successful" />);
-
-      await expect(component).toMatchAriaSnapshot(`
-        - img "Operation successful"
-      `);
-    });
-
-    test('should work with decorative icon in button with text', async ({ mount }) => {
+    test('should be hidden from assistive technologies without a title', async ({ mount }) => {
       const component = await mount(
         <button>
-          <Icon name="plus" size="sm" />
-          <span>Add Item</span>
+          <Icon name="plus" /> Add item
         </button>
       );
+      await expect(component).toHaveAccessibleName('Add item');
+      await expect(component.locator('span')).toHaveAttribute('aria-hidden', 'true');
+      await expect(component.getByRole('img')).toHaveCount(0);
+    });
 
-      // Icon is decorative (no title), so it should have aria-hidden
-      // We can't easily select by CSS class due to CSS Modules hashing
-      // Instead, verify the button itself is accessible
-      await expect(component).toHaveRole('button');
-      await expect(component).toContainText('Add Item');
+    test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
+      await mount(<Icon name="check" title="Accessible icon" />);
+      await expectAccessibleInEveryMode(page);
+    });
+
+    THEME_MODES.forEach((mode) => {
+      test(`should give every color the contrast of text in ${mode} mode`, async ({ mount, page }) => {
+        const colors = [
+          'currentColor',
+          'primary',
+          'secondary',
+          'success',
+          'error',
+          'warning',
+          'info',
+          'muted',
+        ] as const;
+        await setThemeMode(page, mode);
+        const component = await mount(
+          <div>
+            {colors.map((color) => (
+              <Icon key={color} name="check" color={color} title={color} />
+            ))}
+          </div>
+        );
+        for (const color of colors) {
+          const ratio = await paintedContrast(component.getByRole('img', { name: color }), 'color', 'own');
+          expect.soft(ratio, color).toBeGreaterThanOrEqual(textContrast(mode));
+        }
+      });
     });
   });
-
-  // ============================================
-  // TEST SUITE: Visual Regression
-  // ============================================
 
   test.describe('Visual Regression', () => {
     test('should match snapshot for all variants', async ({ mount }) => {

@@ -1,305 +1,89 @@
 /**
  * Bleed Component - Playwright Component Tests
  *
- * Tests cover:
- * - Basic rendering
- * - Inline bleed (numeric and "full" values)
- * - Block bleed (vertical)
- * - Polymorphic rendering
- * - Accessibility
- * - Visual regression
- * - Content-focused use cases
+ * Every prop value is compared with the styles its token resolves to. The element contract
+ * (tag, ref, HTML attributes, class name) is covered in ElementContract.spec.tsx.
  */
 
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { BleedProps } from '@grasdouble/lufa_design-system';
 import { Bleed, Container } from '@grasdouble/lufa_design-system';
 
-// Spacing scale type for tests
+import { expectAccessibleInEveryMode } from '../support/contrast';
+import { casesFor, expectStyles, token } from '../support/styles';
+
 type SpacingValue = 0 | 4 | 8 | 12 | 16 | 24 | 32 | 40 | 48 | 64 | 80 | 96;
 
+const bleedCases = casesFor<BleedProps>();
+const NEGATIVE_SPACING: Record<SpacingValue, string> = {
+  0: '0px',
+  4: `calc(${token('primitive-spacing-4')} * -1)`,
+  8: `calc(${token('primitive-spacing-8')} * -1)`,
+  12: `calc(${token('primitive-spacing-12')} * -1)`,
+  16: `calc(${token('primitive-spacing-16')} * -1)`,
+  24: `calc(${token('primitive-spacing-24')} * -1)`,
+  32: `calc(${token('primitive-spacing-32')} * -1)`,
+  40: `calc(${token('primitive-spacing-40')} * -1)`,
+  48: `calc(${token('primitive-spacing-48')} * -1)`,
+  64: `calc(${token('primitive-spacing-64')} * -1)`,
+  80: `calc(${token('primitive-spacing-80')} * -1)`,
+  96: `calc(${token('primitive-spacing-96')} * -1)`,
+};
+
+const CASES = [
+  ...bleedCases('inline', { ...NEGATIVE_SPACING, full: 'calc(50% - 50vw)' }, (value) => ({ margin: `0px ${value}` })),
+  ...bleedCases('block', NEGATIVE_SPACING, (value) => ({ margin: `${value} 0px` })),
+  {
+    id: 'both',
+    props: { inline: 16, block: 8 } as const,
+    styles: { margin: `${NEGATIVE_SPACING[8]} ${NEGATIVE_SPACING[16]}` },
+  },
+];
+
 test.describe('Bleed Component', () => {
-  // ==========================================
-  // BASIC RENDERING
-  // ==========================================
-
-  test.describe('Basic Rendering', () => {
-    test('renders with children', async ({ mount }) => {
-      const component = await mount(
-        <Bleed inline={8}>
-          <div data-testid="child">Bleeding content</div>
-        </Bleed>
-      );
-      await expect(component).toBeVisible();
-      const child = component.getByTestId('child');
-      await expect(child).toHaveText('Bleeding content');
-    });
-
-    test('renders as div by default', async ({ mount, page }) => {
-      await mount(<Bleed inline={8} data-testid="bleed" />);
-      const element = page.getByTestId('bleed');
-      const tagName = await element.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('div');
-    });
-
-    test('applies base bleed class', async ({ mount }) => {
-      const component = await mount(<Bleed inline={8} />);
-      await expect(component).toHaveClass(/bleed/);
-    });
+  test('should apply every inline and block value', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ width: '400px' }}>
+        {CASES.map(({ id, props }) => (
+          <Bleed key={id} inline={0} data-testid={id} {...props} />
+        ))}
+      </div>
+    );
+    await expectStyles(component, CASES);
   });
 
-  // ==========================================
-  // INLINE BLEED (HORIZONTAL)
-  // ==========================================
-
-  test.describe('Inline Bleed', () => {
-    test('applies inline numeric bleed', async ({ mount }) => {
-      const component = await mount(
-        <Bleed inline={16} data-testid="bleed">
-          <div>Content</div>
+  test('should cover the padding of its container, and the whole viewport when full', async ({ mount, page }) => {
+    const component = await mount(
+      <Container size="xs" paddingInline="default">
+        <Bleed inline={16} data-testid="partial">
+          Callout
         </Bleed>
-      );
-      await expect(component).toBeVisible();
-      await expect(component).toHaveClass(/inline-16/);
-    });
+        <Bleed inline="full" data-testid="full">
+          Hero
+        </Bleed>
+      </Container>
+    );
+    const container = (await component.boundingBox())!;
+    const partial = (await component.getByTestId('partial').boundingBox())!;
+    const full = (await component.getByTestId('full').boundingBox())!;
+    const viewport = page.viewportSize()!.width;
 
-    test('applies full-width inline bleed', async ({ mount }) => {
-      const component = await mount(
-        <Container size="md">
-          <Bleed inline="full" data-testid="bleed">
-            <div style={{ backgroundColor: '#aaffaa', padding: '16px' }}>Full-width content</div>
-          </Bleed>
-        </Container>
-      );
-      const bleed = component.getByTestId('bleed');
-      await expect(bleed).toBeVisible();
-      await expect(bleed).toHaveClass(/inline-full/);
-    });
-
-    test('supports multiple inline numeric values', async ({ mount }) => {
-      const values: SpacingValue[] = [0, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96];
-
-      const component = await mount(
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {values.map((value) => (
-            <Bleed key={value} inline={value} data-testid={`bleed-${value}`}>
-              Content
-            </Bleed>
-          ))}
-        </div>
-      );
-
-      for (const value of values) {
-        const bleed = component.getByTestId(`bleed-${value}`);
-        await expect(bleed).toHaveClass(new RegExp(`inline-${value}`));
-      }
-    });
+    expect(container.width).toBeLessThan(viewport);
+    expect(partial.x).toBeCloseTo(container.x, 1);
+    expect(partial.width).toBeCloseTo(container.width, 1);
+    expect(full.x).toBeCloseTo(0, 1);
+    expect(full.width).toBeCloseTo(viewport, 1);
   });
 
-  // ==========================================
-  // BLOCK BLEED (VERTICAL)
-  // ==========================================
-
-  test.describe('Block Bleed', () => {
-    test('applies block bleed', async ({ mount }) => {
-      const component = await mount(
-        <Bleed inline={8} block={4} data-testid="bleed">
-          <div>Content with vertical bleed</div>
-        </Bleed>
-      );
-      await expect(component).toBeVisible();
-      await expect(component).toHaveClass(/block-4/);
-    });
-
-    test('supports multiple block numeric values', async ({ mount }) => {
-      const values: SpacingValue[] = [0, 4, 8, 12, 16, 24, 32];
-
-      const component = await mount(
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {values.map((value) => (
-            <Bleed key={value} inline={8} block={value} data-testid={`bleed-${value}`}>
-              Content
-            </Bleed>
-          ))}
-        </div>
-      );
-
-      for (const value of values) {
-        const bleed = component.getByTestId(`bleed-${value}`);
-        await expect(bleed).toHaveClass(new RegExp(`block-${value}`));
-      }
-    });
-
-    test('works with inline and block combined', async ({ mount }) => {
-      const component = await mount(
-        <Bleed inline={16} block={8} data-testid="bleed">
-          Content
-        </Bleed>
-      );
-      await expect(component).toHaveClass(/inline-16/);
-      await expect(component).toHaveClass(/block-8/);
-    });
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
+    await mount(
+      <Container paddingInline="default">
+        <Bleed inline={16}>Accessible content</Bleed>
+      </Container>
+    );
+    await expectAccessibleInEveryMode(page);
   });
-
-  // ==========================================
-  // POLYMORPHIC RENDERING
-  // ==========================================
-
-  test.describe('Polymorphic Rendering', () => {
-    test('renders as section when specified', async ({ mount, page }) => {
-      await mount(
-        <Bleed inline={16} as="section" data-testid="bleed">
-          Content
-        </Bleed>
-      );
-      const element = page.getByTestId('bleed');
-      const tagName = await element.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('section');
-    });
-
-    test('renders as article when specified', async ({ mount, page }) => {
-      await mount(
-        <Bleed inline={8} as="article" data-testid="bleed">
-          Content
-        </Bleed>
-      );
-      const element = page.getByTestId('bleed');
-      const tagName = await element.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('article');
-    });
-
-    test('renders as figure when specified', async ({ mount, page }) => {
-      await mount(
-        <Bleed inline="full" as="figure" data-testid="bleed">
-          Content
-        </Bleed>
-      );
-      const element = page.getByTestId('bleed');
-      const tagName = await element.evaluate((el) => el.tagName.toLowerCase());
-      expect(tagName).toBe('figure');
-    });
-  });
-
-  // ==========================================
-  // ACCESSIBILITY
-  // ==========================================
-
-  test.describe('Accessibility', () => {
-    test('should pass a11y checks', async ({ mount, page }) => {
-      await mount(
-        <Bleed inline={8}>
-          <div>Accessible Content</div>
-        </Bleed>
-      );
-
-      const accessibilityScanResults = await new AxeBuilder({ page })
-        .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-        .analyze();
-      expect(accessibilityScanResults.violations).toEqual([]);
-    });
-
-    test('supports custom aria attributes', async ({ mount }) => {
-      const component = await mount(<Bleed inline={8} aria-label="Full-width section" data-testid="bleed" />);
-      await expect(component).toHaveAttribute('aria-label', 'Full-width section');
-    });
-
-    test('supports custom id attribute', async ({ mount }) => {
-      const component = await mount(<Bleed inline={8} id="custom-bleed" data-testid="bleed" />);
-      await expect(component).toHaveAttribute('id', 'custom-bleed');
-    });
-
-    test('accepts ref prop', async ({ mount }) => {
-      const component = await mount(
-        <Bleed inline={8} ref={() => {}} data-testid="bleed">
-          <div>Content</div>
-        </Bleed>
-      );
-      await expect(component).toBeVisible();
-    });
-  });
-
-  // ==========================================
-  // CUSTOM CLASS NAMES
-  // ==========================================
-
-  test.describe('Custom Classes', () => {
-    test('accepts custom className', async ({ mount }) => {
-      const component = await mount(
-        <Bleed inline={8} className="custom-class" data-testid="bleed">
-          Content
-        </Bleed>
-      );
-      await expect(component).toHaveClass(/custom-class/);
-    });
-
-    test('merges custom className with component classes', async ({ mount }) => {
-      const component = await mount(
-        <Bleed inline={16} className="custom-bleed" data-testid="bleed">
-          Content
-        </Bleed>
-      );
-      await expect(component).toHaveClass(/custom-bleed/);
-      await expect(component).toHaveClass(/bleed/);
-      await expect(component).toHaveClass(/inline-16/);
-    });
-  });
-
-  // ==========================================
-  // PRACTICAL USE CASES
-  // ==========================================
-
-  test.describe('Practical Use Cases', () => {
-    test('works in narrow container (content-focused)', async ({ mount }) => {
-      const component = await mount(
-        <Container size="md">
-          <p>Article content with narrow reading width</p>
-          <Bleed inline="full" data-testid="bleed">
-            <div style={{ backgroundColor: '#4a90e2', padding: '32px', color: 'white' }}>Full-width hero section</div>
-          </Bleed>
-          <p>More article content</p>
-        </Container>
-      );
-      const bleed = component.getByTestId('bleed');
-      await expect(bleed).toBeVisible();
-    });
-
-    test('works with partial bleed for callouts', async ({ mount }) => {
-      const component = await mount(
-        <Container size="md">
-          <p>Article content</p>
-          <Bleed inline={24} data-testid="bleed">
-            <div style={{ backgroundColor: '#fff3cd', border: '2px solid #ffc107', padding: '16px' }}>
-              Important callout that bleeds slightly
-            </div>
-          </Bleed>
-          <p>More content</p>
-        </Container>
-      );
-      const bleed = component.getByTestId('bleed');
-      await expect(bleed).toBeVisible();
-    });
-
-    test('works for marketing sections', async ({ mount }) => {
-      const component = await mount(
-        <Container size="lg">
-          <Bleed inline="full" data-testid="bleed">
-            <div style={{ backgroundColor: '#f0f0f0', padding: '48px' }}>
-              <Container size="lg">
-                <h2>Special Offer</h2>
-              </Container>
-            </div>
-          </Bleed>
-        </Container>
-      );
-      const bleed = component.getByTestId('bleed');
-      await expect(bleed).toBeVisible();
-    });
-  });
-
-  // ==========================================
-  // VISUAL REGRESSION
-  // ==========================================
 
   test.describe('Visual Regression', () => {
     test('should match snapshot for all variants', async ({ mount }) => {
@@ -520,7 +304,7 @@ test.describe('Bleed Component', () => {
                             fontSize: '10px',
                             margin: 0,
                             color: 'var(--lufa-semantic-ui-text-secondary)',
-                            fontFamily: 'monospace',
+                            fontFamily: 'Menlo, monospace',
                           }}
                         >
                           inline={typeof inlineVal === 'string' ? `"${inlineVal}"` : inlineVal}, block={blockVal}

@@ -53,10 +53,10 @@
   --lufa-core-color-neutral-text-primary: #330033;
   --lufa-core-color-neutral-text-secondary: #660066;
   --lufa-core-color-neutral-text-tertiary: #990099;
-  --lufa-core-color-neutral-text-disabled: #ffccff;
+  --lufa-core-color-neutral-text-disabled: #c35fc3;
 
   /* Feedback */
-  --lufa-core-color-feedback-success-default: #008052;
+  --lufa-core-color-feedback-success-default: #007b4f;
   --lufa-core-color-feedback-success-subtle: #e6fff6;
   --lufa-core-color-feedback-success-active: #006400;
   --lufa-core-color-feedback-success-border: #008052;
@@ -66,7 +66,7 @@
   --lufa-core-color-feedback-error-active: #990030;
   --lufa-core-color-feedback-error-border: #cc003e;
   --lufa-core-color-feedback-error-hover: #b30036;
-  --lufa-core-color-feedback-warning-default: #6a7500;
+  --lufa-core-color-feedback-warning-default: #687200;
   --lufa-core-color-feedback-warning-subtle: #fdffe6;
   --lufa-core-color-feedback-warning-active: #4a5200;
   --lufa-core-color-feedback-warning-border: #6a7500;
@@ -131,12 +131,15 @@
   --lufa-core-color-neutral-surface-default: #1a0033;
   --lufa-core-color-neutral-surface-hover: #26004d;
   --lufa-core-color-neutral-surface-raised: var(--lufa-core-color-neutral-surface-hover);
+  --lufa-core-color-neutral-surface-active: #1a0033;
   --lufa-core-color-neutral-border-default: #cc00ff;
   --lufa-core-color-neutral-border-strong: #ff00ff;
+  --lufa-core-color-neutral-border-control-default: var(--lufa-core-color-neutral-border-default);
+  --lufa-core-color-neutral-border-control-hover: var(--lufa-core-color-neutral-border-strong);
   --lufa-core-color-neutral-text-primary: #00ffff;
-  --lufa-core-color-neutral-text-secondary: #ff00ff;
+  --lufa-core-color-neutral-text-secondary: #ffabff;
   --lufa-core-color-neutral-text-tertiary: #b366ff;
-  --lufa-core-color-neutral-text-disabled: #1a0033;
+  --lufa-core-color-neutral-text-disabled: #7e43b9;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #00ff9f;
@@ -191,7 +194,7 @@
   --lufa-component-button-type-outline-variant-destructive-border-active: #000000;
   --lufa-component-button-type-outline-variant-warning-border-active: #000000;
   --lufa-component-button-type-outline-variant-info-border-active: #000000;
-  --lufa-component-button-type-outline-variant-neutral-border-active: #00ffff; /* neutral-text-primary on #4b5563 = 6.03:1 */
+  --lufa-component-button-type-outline-variant-neutral-border-active: #00ffff; /* neutral-text-primary on #1a0033 = 15.34:1 */
   --lufa-component-button-type-outline-variant-neutral-background-active: #1a0033; /* override HC gray-300 fallback; #00ffff on #1a0033 = 15.34:1 */
   /* Interactive: fix text-active (#00ffff on #dd00dd = 3.77) — use dark bg + white text (both pairs pass) */
   --lufa-semantic-interactive-background-active: #660066;
@@ -202,15 +205,15 @@
 
 [data-theme='cyberpunk'][data-mode='high-contrast'] {
   /* Brand */
-  --lufa-core-color-brand-primary-default: #ff00ff;
-  --lufa-core-color-brand-primary-hover: #ff66ff;
-  --lufa-core-color-brand-primary-active: #cc00cc;
+  --lufa-core-color-brand-primary-default: #ff4aff;
+  --lufa-core-color-brand-primary-hover: #ff8cff;
+  --lufa-core-color-brand-primary-active: #ffccff;
   --lufa-core-color-brand-primary-on-background: #000000;
   --lufa-core-color-brand-secondary-default: #00ffff;
   --lufa-core-color-brand-secondary-hover: #66ffff;
   --lufa-core-color-brand-secondary-active: #00cccc;
   --lufa-core-color-brand-secondary-on-background: #000000;
-  --lufa-core-color-brand-accent-visited: #ff00ff;
+  --lufa-core-color-brand-accent-visited: #ff4aff;
 
   /* Neutral */
   --lufa-core-color-neutral-background: #000000;
@@ -222,24 +225,27 @@
   --lufa-core-color-neutral-border-strong: #ff00ff;
   --lufa-core-color-neutral-text-primary: #ffffff;
   --lufa-core-color-neutral-text-secondary: #00ffff;
-  --lufa-core-color-neutral-text-tertiary: #ff00ff;
-  --lufa-core-color-neutral-text-disabled: #330066;
+  --lufa-core-color-neutral-text-tertiary: #ff4aff;
+  --lufa-core-color-neutral-text-disabled: #c138c1;
 
   /* Feedback */
   --lufa-core-color-feedback-success-default: #00ff9f;
   --lufa-core-color-feedback-success-subtle: #000000;
   --lufa-core-color-feedback-success-border: #00ff9f;
   --lufa-core-color-feedback-success-hover: #7fffbf;
+  --lufa-core-color-feedback-success-active: #00ff9f;
   --lufa-core-color-feedback-success-on-background: #000000;
-  --lufa-core-color-feedback-error-default: #ff006e;
+  --lufa-core-color-feedback-error-default: #ff66a8;
   --lufa-core-color-feedback-error-subtle: #000000;
   --lufa-core-color-feedback-error-border: #ff006e;
   --lufa-core-color-feedback-error-hover: #ff4499;
+  --lufa-core-color-feedback-error-active: #ff006e;
   --lufa-core-color-feedback-error-on-background: #000000;
   --lufa-core-color-feedback-warning-default: #ffd700;
   --lufa-core-color-feedback-warning-subtle: #000000;
   --lufa-core-color-feedback-warning-border: #ffd700;
   --lufa-core-color-feedback-warning-hover: #ffe44d;
+  --lufa-core-color-feedback-warning-active: #ffd700;
   --lufa-core-color-feedback-warning-on-background: #000000;
   --lufa-core-color-feedback-info-default: #00f5ff;
   --lufa-core-color-feedback-info-subtle: #000000;
@@ -262,14 +268,14 @@
   --lufa-component-button-type-solid-variant-success-background-active: #00ff9f;
   --lufa-component-button-type-solid-variant-destructive-background-active: #ff006e;
   --lufa-component-button-type-solid-variant-warning-background-active: #ffd700;
-  /* Solid primary: bg-active = #cc00cc, black text = 4.44:1 — fix by upgrading bg-active */
+  /* Solid primary active: pure magenta, black text = 6.7:1 */
   --lufa-component-button-type-solid-variant-primary-background-active: #ff00ff;
   /* Solid neutral: override bg-active to fix #ffffff text on #d1d5db (HC leak) */
   --lufa-component-button-type-solid-variant-neutral-background-active: #000000;
   /* Ghost active: override bg to dark page surface instead of neutral_surface_active (HC leak = #d1d5db) */
   --lufa-component-button-type-ghost-background-active: #000000;
   --lufa-component-button-type-ghost-text-hover: #00ffff;
-  /* Ghost primary text-active = brand_primary_active = #cc00cc on #000000 = 4.44 (just under 4.5) — use #ff00ff */
+  /* Ghost primary active: pure magenta on #000000 = 6.7:1 */
   --lufa-component-button-type-ghost-variant-primary-text-active: #ff00ff;
   --lufa-component-button-type-ghost-variant-success-text-active: #00ff9f;
   --lufa-component-button-type-ghost-variant-destructive-text-active: #ff006e;

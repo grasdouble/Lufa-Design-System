@@ -9,7 +9,7 @@ Arguments:
   theme-file                   Path to the theme CSS file to validate
 
 Options:
-  --a11y                       Run WCAG AA contrast check only
+  --a11y                       Run WCAG contrast check only (AA, AAA text in high-contrast)
   --format                     Run format check only
   --completeness               Run completeness check only
   -d, --dir <directory>        Validate all *.css files in a directory

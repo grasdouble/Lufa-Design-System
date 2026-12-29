@@ -1,3 +1,8 @@
+/**
+ * Input: theme tokens, native attributes and width. Its states and sizes are those of every
+ * text-like field, so FormControls.spec.tsx covers them.
+ */
+
 import type { CSSProperties } from 'react';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
@@ -61,6 +66,16 @@ test.describe('Input theme customization', () => {
     await expect(input).toHaveCSS('border-top-color', 'rgb(185, 28, 28)');
   });
 
+  test('keeps the focus outline invisible outside forced colors, where the shadow is the indicator', async ({
+    mount,
+    page,
+  }) => {
+    const component = await mount(<Input aria-label="Field" />);
+    await page.keyboard.press('Tab');
+    await expect(component).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+    await expect(component).not.toHaveCSS('box-shadow', 'none');
+  });
+
   test('themes FormField spacing, label, and feedback without nested Text components', async ({ mount }) => {
     const component = await mount(
       <div
@@ -98,30 +113,11 @@ test.describe('Input theme customization', () => {
 });
 
 test.describe('Input', () => {
-  test('should pass a11y checks', async ({ mount, page }) => {
-    await mount(<Input placeholder="Accessible Input" />);
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test('should render correctly', async ({ mount }) => {
-    const component = await mount(<Input placeholder="Enter text" />);
-    await expect(component).toBeVisible();
+  test('should accept typing and forward native attributes', async ({ mount }) => {
+    const component = await mount(<Input placeholder="Enter text" maxLength={5} />);
     await expect(component).toHaveAttribute('placeholder', 'Enter text');
-  });
-
-  test('should handle value changes', async ({ mount }) => {
-    const component = await mount(<Input />);
-    await component.fill('Hello World');
-    await expect(component).toHaveValue('Hello World');
-  });
-
-  test('should apply error state', async ({ mount }) => {
-    const component = await mount(<Input error placeholder="Error" />);
-    await expect(component).toHaveClass(/error/);
-    await expect(component).toHaveAttribute('aria-invalid', 'true');
+    await component.pressSequentially('Hello World');
+    await expect(component).toHaveValue('Hello');
   });
 
   test('should preserve an explicit aria-describedby value', async ({ mount }) => {
@@ -153,15 +149,20 @@ test.describe('Input', () => {
     expect(accessibilityScanResults.violations).toEqual([]);
   });
 
-  test('should apply disabled state', async ({ mount }) => {
-    const component = await mount(<Input disabled placeholder="Disabled" />);
-    await expect(component).toBeDisabled();
-    await expect(component).toHaveClass(/disabled/);
+  test('should not look read-only for a type that has no read-only state', async ({ mount }) => {
+    const component = await mount(<Input type="color" aria-label="Accent" />);
+    await expect(component).toHaveCSS('border-top-style', 'solid');
   });
 
-  test('should apply fullWidth state', async ({ mount }) => {
-    const component = await mount(<Input fullWidth />);
-    await expect(component).toHaveClass(/fullWidth/);
+  test('should fill its container as a block when fullWidth', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ width: '400px' }}>
+        <Input fullWidth aria-label="Full width" />
+      </div>
+    );
+    const input = component.getByRole('textbox');
+    expect((await input.boundingBox())!.width).toBe(400);
+    await expect(input).toHaveCSS('display', 'block');
   });
 });
 
@@ -222,7 +223,10 @@ test.describe('Visual Regression', () => {
           >
             Error State
           </h2>
-          <Input error placeholder="Error input" />
+          <div style={{ display: 'grid', gap: '8px' }}>
+            <Input error placeholder="Error input" />
+            <Input error readOnly value="Read-only error" />
+          </div>
         </section>
 
         {/* Section 4: Disabled State */}
@@ -237,7 +241,10 @@ test.describe('Visual Regression', () => {
           >
             Disabled
           </h2>
-          <Input disabled placeholder="Disabled input" />
+          <div style={{ display: 'grid', gap: '8px' }}>
+            <Input disabled placeholder="Disabled input" />
+            <Input disabled defaultValue="Disabled value" />
+          </div>
         </section>
 
         {/* Section 5: Full Width */}

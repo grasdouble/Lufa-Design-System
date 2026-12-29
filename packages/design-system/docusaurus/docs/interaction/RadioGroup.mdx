@@ -1,0 +1,118 @@
+---
+id: radio-group
+title: RadioGroup
+sidebar_label: RadioGroup
+description: Group of radio buttons with one shared label, description, and error. Radio is used only inside RadioGroup.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { ControlledDemo, LiveDemo, SubmitDemo } from '../../src/dsExamples/interaction/radio-group';
+
+# RadioGroup
+
+<DarkModeCompatible />
+
+## Overview
+
+**RadioGroup** is a set of options where exactly one can be selected. It renders a `fieldset` with `role="radiogroup"` and its own `legend`. Each option is a **Radio**, which must be placed inside a RadioGroup. Radio on its own throws an error.
+
+## Live Demo
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <LiveDemo /> },
+    { id: 'controlled', label: 'Controlled', content: <ControlledDemo /> },
+    { id: 'submit', label: 'Submit with error', content: <SubmitDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { Radio, RadioGroup } from '@grasdouble/lufa_design-system';
+
+export function DeliveryChoice() {
+  return (
+    <RadioGroup label="Delivery" name="delivery" defaultValue="standard">
+      <Radio value="standard" label="Standard" description="3 to 5 days" />
+      <Radio value="express" label="Express" />
+    </RadioGroup>
+  );
+}
+```
+
+## Props
+
+### RadioGroup
+
+| Prop            | Type                         | Default      | Description                                            |
+| --------------- | ---------------------------- | ------------ | ------------------------------------------------------ |
+| `label`         | `ReactNode`                  | required     | Visible question or title. Names the group             |
+| `description`   | `ReactNode`                  | none         | Supporting text, linked to the group                   |
+| `errorMessage`  | `ReactNode`                  | none         | Error text. Implies `error`                            |
+| `error`         | `boolean`                    | `false`      | Error styling                                          |
+| `name`          | `string`                     | generated    | Shared name of the radios. Generated if omitted        |
+| `value`         | `string`                     | none         | Selected value, for a controlled group                 |
+| `defaultValue`  | `string`                     | none         | Initially selected value, for an uncontrolled group    |
+| `onValueChange` | `(value: string) => void`    | none         | Called with the new value when the selection changes   |
+| `orientation`   | `'vertical' \| 'horizontal'` | `'vertical'` | Direction of the options                               |
+| `size`          | `'sm' \| 'md' \| 'lg'`       | `'md'`       | Visual size of the radios, unless a Radio sets its own |
+| `disabled`      | `boolean`                    | `false`      | Disables every radio, through the native fieldset      |
+| `required`      | `boolean`                    | `false`      | Marks the group as required                            |
+
+### Radio
+
+| Prop          | Type                   | Default      | Description                                                                  |
+| ------------- | ---------------------- | ------------ | ---------------------------------------------------------------------------- |
+| `value`       | `string`               | required     | Value of this option                                                         |
+| `label`       | `ReactNode`            | none         | Visible label. One of `label`, `aria-label` or `aria-labelledby` is required |
+| `description` | `ReactNode`            | none         | Supporting text below the label                                              |
+| `size`        | `'sm' \| 'md' \| 'lg'` | group `size` | Overrides the group size for this radio only when set                        |
+
+## Name
+
+The group is named by its own `label`, which is rendered as the `legend`. Each Radio needs a `label`, `aria-label` or `aria-labelledby` of its own. A `label` on the group or a Radio must render something: the type rejects `null`, `undefined` and booleans.
+
+## Attributes and Refs
+
+- `className`, `style`, `dir`, `hidden` and all other native fieldset attributes go to the `fieldset`.
+- `ref` is forwarded to the `fieldset`. To focus an option, put a ref on a `Radio`; its `ref` goes to the `<input>` element.
+- Radio's `className`, `style` and `ref` go to its own wrapper and input respectively, following Checkbox.
+
+## Keyboard and Assistive Technology
+
+- Tab moves focus into the group to the selected option, or to the first option when none is selected.
+- Arrow keys move the selection among the radios that share the same `name`, as the browser does for native radios.
+- The group is a `radiogroup` named by its legend. `aria-required` is set when `required` is given. `description` and `errorMessage` are linked to the group, not repeated on each radio.
+- Each radio carries its own label and description.
+
+## Failed Submit
+
+When a form submission fails validation, move focus to the first invalid control. For a RadioGroup, that is the first Radio, so give it a `ref`. The example below does this with `noValidate` and a custom check, and shows the `errorMessage` on the group.
+
+## Controlled and Uncontrolled
+
+- Uncontrolled: use `defaultValue`.
+- Controlled: use `value` with `onValueChange`. `onValueChange` is called from each radio's change event.
+- `onChange` on the group receives the native change event that bubbles from the radios to the fieldset.
+- A `value` that matches no Radio, including `""`, selects nothing.
+- Form reset: the browser restores the checked radio to `defaultValue` on a native form reset.
+
+## Theming and Tokens
+
+RadioGroup and Radio use the shared choice styles and have no component tokens of their own. Their families are: interactive border (`--lufa-semantic-interactive-border-default`, `-hover`, `-error`, `-disabled`); action primary fill (`--lufa-semantic-interactive-action-primary-default`, `-hover`); UI text (`--lufa-semantic-ui-text-primary`, `--lufa-semantic-ui-text-tertiary`); UI background (`--lufa-semantic-ui-background-surface-default`, `--lufa-semantic-ui-background-on-primary`, `--lufa-semantic-interactive-background-disabled`); border width (`--lufa-semantic-ui-border-width-thin`, `--lufa-semantic-ui-border-width-medium`); border radius (`--lufa-semantic-ui-border-radius-small`, `--lufa-semantic-ui-border-radius-full`); shared icon size (`--lufa-component-shared-icon-size-xs`, `-sm`, `-md`); shared focus outline (`--lufa-component-shared-focus-outline-width`, `-color`, `-offset`); and input font (`--lufa-component-input-font-family`, `--lufa-component-input-line-height`, `--lufa-component-input-font-size-sm`, `-md`, `-lg`). The group gap uses `--lufa-component-form-field-gap` and `--lufa-semantic-ui-spacing-comfortable`; the selected dot is `currentColor`. No literal colours are used.
+
+:::tip Do
+Keep the group `label` a question or a short title, and give each option its own clear label.
+:::
+
+:::warning Don't
+Don't put a Radio outside a RadioGroup. Don't use RadioGroup for several answers at once; use [Checkbox](/docs/interaction/checkbox).
+:::
+
+## Related Components
+
+- [Checkbox](/docs/interaction/checkbox) for independent on/off choices.
+- [Select](/docs/interaction/select) for one choice from a long list.
+- [FormField](/docs/interaction/form-field) for custom controls.

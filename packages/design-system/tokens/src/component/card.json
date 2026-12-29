@@ -158,6 +158,7 @@
           "lufa": {
             "category": "card",
             "useCase": "Outlined cards, bordered card variant",
+            "contrastType": "decorative",
             "themeable": true,
             "themeLevel": "advanced"
           }
@@ -185,8 +186,7 @@
             "lufa": {
               "category": "card",
               "useCase": "Separator between card header and body",
-              "contrastWith": ["component.card.background"],
-              "contrastType": "ui",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "advanced"
             }
@@ -215,8 +215,7 @@
             "lufa": {
               "category": "card",
               "useCase": "Separator between card body and footer",
-              "contrastWith": ["component.card.background"],
-              "contrastType": "ui",
+              "contrastType": "decorative",
               "themeable": true,
               "themeLevel": "advanced"
             }

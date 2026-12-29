@@ -9,21 +9,6 @@
 
 This router will direct you to the specific rules for your task (Tokens, Components, Stories, Tests, Docs). **The technical details previously found in this file have been moved to those specific instruction files.**
 
-## Strategic Context (The "Why")
-
-### Development Phase
-
-- **Status:** Major refactoring (Pre-v1.0.0).
-- **Users:** Zero production users.
-- **Focus:** API and Architecture quality.
-
-### Critical Policy: No Backward Compatibility
-
-- **Rule:** Do NOT maintain backward compatibility. Clean breaks are encouraged.
-- **No:** Deprecation warnings, migration guides, changelogs.
-- **Yes:** Remove old code, implement new API, update tests/stories.
-- **Reference**: See `_docs/development-policies.md` for full details.
-
 ## Quick Commands
 
 ```bash
@@ -36,20 +21,20 @@ pnpm ds:tokens:build           # 1. Tokens first
 pnpm ds:main:build             # 2. Then components
 
 # Testing
-pnpm ds:test                   # Run all component tests
+pnpm ds:playwright:ci          # Run all component tests
 
 # Quality
-pnpm all:lint && pnpm all:prettier
+pnpm all:lint && pnpm all:prettier:check
 ```
 
 ## Documentation Structure
 
-| File                             | Purpose                                  |
-| :------------------------------- | :--------------------------------------- |
-| `_docs/index.md`                 | Master documentation index               |
-| `_docs/ai-instructions/index.md` | **AI Technical Instructions** (Router)   |
-| `_docs/development-policies.md`  | Policies for this phase (No Back-Compat) |
-| `_docs/architecture.md`          | System architecture                      |
+| File                             | Purpose                                |
+| :------------------------------- | :------------------------------------- |
+| `_docs/index.md`                 | Master documentation index             |
+| `_docs/ai-instructions/index.md` | **AI Technical Instructions** (Router) |
+| `_docs/development-policies.md`  | Rules for changes, tests and tokens    |
+| `_docs/architecture.md`          | System architecture                    |
 
 ---
 

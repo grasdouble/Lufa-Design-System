@@ -1,6 +1,6 @@
 # ADR-011: Clarify Token Architecture - Primitives as Immutable Constants
 
-**Status:** Proposed  
+**Status:** Implemented, amended 2026-12-29 (see [Amendment](#amendment-2026-12-29-current-levels-theming-and-metadata))  
 **Date:** 2026-01-27  
 **Deciders:** Architecture Team  
 **Context:** Token System Clarification - Phase 2A Extension
@@ -114,6 +114,9 @@ The Lufa Design System v0.7.1 currently has a confused token architecture where 
 ---
 
 ## Decision
+
+> The `layout` level, the limits on theming and the metadata schema in this document are superseded by the
+> [amendment of 2026-12-29](#amendment-2026-12-29-current-levels-theming-and-metadata). Primitives stay immutable.
 
 We will **clarify the token architecture** by introducing explicit metadata that distinguishes immutable primitives from mode-aware semantic tokens.
 
@@ -1008,6 +1011,47 @@ primitives/
 - ❌ Hard to ensure parity (did we add the same token to both files?)
 - ❌ Complicates token references (which file to reference?)
 - ❌ Doesn't support arbitrary modes (what about high-contrast?)
+
+---
+
+## Amendment (2026-12-29): Current Levels, Theming and Metadata
+
+### What does not change
+
+Primitives are immutable. The validator (`tokens/build/validators/token-consistency.js`) rejects a primitive that has
+`modes`, that has a `themeable` property, or that references another primitive. No bundled theme overrides a primitive.
+
+### Levels
+
+The four levels are `primitive`, `core`, `semantic` and `component`. The level comes from the first segment of the
+path. There is no `layout` level: the layout tokens are core tokens, in `tokens/src/core/layout/`, with names such as
+`core.layout.page.padding.base`. They have `themeable: false` and no `modes`.
+
+The validator still recognizes a path that starts with `layout`, but no token has one.
+
+### Theming
+
+Themes override core, semantic and component tokens, not only semantic and component tokens. Most overrides of the
+bundled themes are core tokens: `themes/src/ocean.css` sets `--lufa-core-color-brand-primary-default`, for example.
+The semantic and component tokens that reference a core token then follow it.
+
+A theme is a CSS file with `[data-theme]` selectors. The `themes` object described above for Phase 6 was not added to
+the tokens.
+
+### Metadata
+
+The metadata follows [ADR-013](./ADR-013-IMPLEMENTED-token-metadata-simplification.md) and its amendment:
+
+- `level` and `modeAware` are forbidden. The validator rejects them.
+- A primitive has no `themeable` property, not even `themeable: false`.
+- On the other levels, `themeable: true` marks a token that a theme can change, and requires a `themeLevel`.
+- A token changes by mode when it has a `modes` object, or when it references a token that does.
+
+### High-contrast example
+
+The examples in this document use `primitive.color.hc.blue` as the high-contrast primary color; the
+[amendment of ADR-003](./ADR-003-IMPLEMENTED-high-contrast-token-strategy.md#amendment-2026-12-28-black-page-and-aaa-values)
+replaced it with `primitive.color.blue.300`.
 
 ---
 

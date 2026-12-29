@@ -83,9 +83,9 @@ export function SpacingVariants() {
  */
 export function AlignVariants() {
   const alignments = [
-    { value: 'flex-start', label: 'flex-start' },
+    { value: 'start', label: 'start' },
     { value: 'center', label: 'center (default)' },
-    { value: 'flex-end', label: 'flex-end' },
+    { value: 'end', label: 'end' },
     { value: 'baseline', label: 'baseline' },
     { value: 'stretch', label: 'stretch' },
   ] as const;
@@ -122,11 +122,12 @@ export function AlignVariants() {
  */
 export function JustifyVariants() {
   const justifications = [
-    { value: 'flex-start', label: 'flex-start (default)' },
+    { value: 'start', label: 'start (default)' },
     { value: 'center', label: 'center' },
-    { value: 'flex-end', label: 'flex-end' },
+    { value: 'end', label: 'end' },
     { value: 'space-between', label: 'space-between' },
     { value: 'space-around', label: 'space-around' },
+    { value: 'space-evenly', label: 'space-evenly' },
   ] as const;
 
   return (

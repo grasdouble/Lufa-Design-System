@@ -58,6 +58,8 @@ export type ResponsiveValue<T> =
 
 /**
  * Props for responsive visibility control
+ *
+ * Combined props are intersected: the element is visible only where all of them allow it.
  */
 export type ResponsiveVisibilityProps = {
   /**
@@ -100,7 +102,8 @@ export type ResponsiveVisibilityProps = {
   hideFrom?: Breakpoint;
 
   /**
-   * Show element from this breakpoint and up (hidden below)
+   * Show element from this breakpoint and up (hidden below).
+   * Combine with `hideFrom` to limit visibility to the range between both breakpoints.
    *
    * @example
    * ```tsx
@@ -111,152 +114,49 @@ export type ResponsiveVisibilityProps = {
   showFrom?: Breakpoint;
 };
 
+/** Viewport ranges in ascending order; each one ends where the next begins. */
+const VIEWPORT_RANGES = ['base', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
+
 /**
- * Check if a responsive value is a simple value or responsive object
+ * Resolve a responsive boolean for every viewport range, carrying each value
+ * forward until a wider breakpoint overrides it.
  */
-function isResponsiveValue<T>(value: ResponsiveValue<T>): value is Exclude<ResponsiveValue<T>, T> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+function resolveAcrossRanges(value: ResponsiveValue<boolean>, fallback: boolean): boolean[] {
+  if (typeof value !== 'object') return VIEWPORT_RANGES.map(() => value);
+
+  let current = fallback;
+  return VIEWPORT_RANGES.map((range) => (current = value[range] ?? current));
 }
 
 /**
  * Generate CSS class names for responsive visibility
  *
- * This function handles the logic for combining show/hide props and generating
- * appropriate CSS utility classes.
+ * An element is visible in a viewport range only when every provided prop allows
+ * it: `show`, `hide`, `showFrom`, and `hideFrom` are intersected. Responsive
+ * objects cascade upwards, so `show={{ base: true, md: false }}` hides the
+ * element from md onwards.
  *
- * For responsive objects like show={{ base: true, md: false }}, we interpret this as:
- * - "show by default, then hide from md onwards"
- *
- * The key insight: when base is true (or implicitly true), we don't hide the element by default.
- * We only add hide-from classes for breakpoints where the value changes to false.
- *
- * When combining hide and show at different breakpoints (e.g., show={{ base: true, md: false, lg: true }}),
- * we use the -override variant of show-from classes to avoid conflicting base display: none rules.
+ * Only hiding classes are returned. A visible element therefore keeps the
+ * display type of its own component.
  *
  * @param props - Responsive visibility props
  * @returns Array of CSS class names to apply
  */
 export function getResponsiveVisibilityClasses(props: ResponsiveVisibilityProps): string[] {
-  const classes: string[] = [];
+  const { show, hide, showFrom, hideFrom } = props;
+  if (show === undefined && hide === undefined && !showFrom && !hideFrom) return [];
 
-  // Handle hideFrom prop
-  if (props.hideFrom) {
-    classes.push(`lufa-hide-from-${props.hideFrom}`);
-    return classes; // Early return - hideFrom is standalone
-  }
+  const shown = resolveAcrossRanges(show ?? true, true);
+  const hidden = resolveAcrossRanges(hide ?? false, false);
+  const firstVisible = showFrom ? VIEWPORT_RANGES.indexOf(showFrom) : 0;
+  const firstHidden = hideFrom ? VIEWPORT_RANGES.indexOf(hideFrom) : VIEWPORT_RANGES.length;
 
-  // Handle showFrom prop
-  if (props.showFrom) {
-    classes.push(`lufa-show-from-${props.showFrom}`);
-    return classes; // Early return - showFrom is standalone
-  }
+  const hiddenRanges = VIEWPORT_RANGES.filter(
+    (_, index) => !shown[index] || hidden[index] || index < firstVisible || index >= firstHidden
+  );
 
-  // Handle show prop (responsive object or boolean)
-  if (props.show !== undefined) {
-    if (isResponsiveValue(props.show)) {
-      // Responsive object: { base: true, md: false, lg: true }
-      // Strategy: Determine visibility at each breakpoint by checking the cascade
-      const showValue = props.show;
-
-      // Determine base visibility (default to true if not specified)
-      const baseVisible = showValue.base !== false;
-
-      // Track current visibility state as we go through breakpoints
-      let currentlyVisible = baseVisible;
-
-      // Track if we've added any hide classes (to know if we need override variant)
-      let hasHideClass = false;
-
-      // If base is false, start hidden
-      if (!baseVisible) {
-        classes.push('lufa-hide');
-        hasHideClass = true;
-      }
-
-      // Process breakpoints in order
-      (['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const).forEach((bp) => {
-        const value = showValue[bp];
-
-        if (value !== undefined) {
-          // Visibility changes at this breakpoint
-          if (value === true && !currentlyVisible) {
-            // Was hidden, now show from this breakpoint
-            // Use override variant if we previously added hide classes
-            if (hasHideClass) {
-              classes.push(`lufa-show-from-${bp}-override`);
-            } else {
-              classes.push(`lufa-show-from-${bp}`);
-            }
-            currentlyVisible = true;
-          } else if (value === false && currentlyVisible) {
-            // Was visible, now hide from this breakpoint
-            classes.push(`lufa-hide-from-${bp}`);
-            hasHideClass = true;
-            currentlyVisible = false;
-          }
-        }
-      });
-    } else {
-      // Simple boolean: show={false}
-      if (props.show === false) {
-        classes.push('lufa-hide');
-      }
-    }
-  }
-
-  // Handle hide prop (responsive object or boolean)
-  if (props.hide !== undefined) {
-    if (isResponsiveValue(props.hide)) {
-      // Responsive object: { base: false, md: true }
-      const hideValue = props.hide;
-
-      // Determine base visibility (default to true/visible if base not specified)
-      const baseVisible = hideValue.base !== true;
-
-      // Track current visibility state
-      let currentlyVisible = baseVisible;
-
-      // Track if we've added any hide classes (to know if we need override variant)
-      let hasHideClass = false;
-
-      // If base is true (hidden), start hidden
-      if (!baseVisible) {
-        classes.push('lufa-hide');
-        hasHideClass = true;
-      }
-
-      // Process breakpoints in order
-      (['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const).forEach((bp) => {
-        const value = hideValue[bp];
-
-        if (value !== undefined) {
-          // Visibility changes at this breakpoint
-          if (value === true && currentlyVisible) {
-            // Was visible, now hide from this breakpoint
-            classes.push(`lufa-hide-from-${bp}`);
-            hasHideClass = true;
-            currentlyVisible = false;
-          } else if (value === false && !currentlyVisible) {
-            // Was hidden, now show from this breakpoint
-            // Use override variant if we previously added hide classes
-            if (hasHideClass) {
-              classes.push(`lufa-show-from-${bp}-override`);
-            } else {
-              classes.push(`lufa-show-from-${bp}`);
-            }
-            currentlyVisible = true;
-          }
-        }
-      });
-    } else {
-      // Simple boolean: hide={true}
-      if (props.hide === true) {
-        classes.push('lufa-hide');
-      }
-    }
-  }
-
-  return classes;
+  if (hiddenRanges.length === VIEWPORT_RANGES.length) return ['lufa-hide'];
+  return hiddenRanges.map((range) => `lufa-hide-at-${range}`);
 }
 
 /**

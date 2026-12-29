@@ -1,7 +1,11 @@
+import { useEffect, useRef, useState } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+
+import type { UseThemeOptions } from '@grasdouble/lufa_design-system';
 import { useTheme, useThemeMode } from '@grasdouble/lufa_design-system';
 
-export function ThemeHarness() {
-  const theme = useTheme();
+export function ThemeHarness({ options }: { options?: UseThemeOptions }) {
+  const theme = useTheme(options);
 
   return (
     <div>
@@ -73,6 +77,34 @@ export function OrderedThemeNameStorageHarness() {
     <div>
       <output data-testid="primary-theme">{primaryTheme.theme}</output>
       <output data-testid="secondary-theme">{secondaryTheme.theme}</output>
+    </div>
+  );
+}
+
+function ThemeOutput() {
+  const { theme, mode, effectiveMode } = useTheme({ defaultTheme: 'ocean', defaultMode: 'light' });
+  return <output data-testid="hydrated">{`${theme} ${mode} ${effectiveMode}`}</output>;
+}
+
+/** Hydrates server markup in its own root and reports what React had to repair. */
+export function ThemeHydrationHarness({ serverHtml }: { serverHtml: string }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    const host = hostRef.current!;
+    host.innerHTML = serverHtml;
+    const root = hydrateRoot(host, <ThemeOutput />, {
+      onRecoverableError: (error) =>
+        setErrors((current) => [...current, error instanceof Error ? error.message : String(error)]),
+    });
+    return () => root.unmount();
+  }, [serverHtml]);
+
+  return (
+    <div>
+      <div ref={hostRef} />
+      <output data-testid="hydration-errors">{errors.length === 0 ? 'none' : errors.join(' | ')}</output>
     </div>
   );
 }

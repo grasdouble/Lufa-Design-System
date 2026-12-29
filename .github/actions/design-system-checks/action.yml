@@ -150,6 +150,7 @@ runs:
       shell: bash
       run: |
         echo "::group::Main — validate:components:strict"
+        pnpm --filter @grasdouble/lufa_design-system run test:validate-components
         pnpm --filter @grasdouble/lufa_design-system run validate:components:strict
         echo "::endgroup::"
       continue-on-error: true

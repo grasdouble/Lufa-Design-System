@@ -18,7 +18,7 @@ const PRIMARY = STORY_COLORS.primary;
  * - ✅ Typography scale (h1-h6, body variants, caption, label)
  * - ✅ Semantic color values (8 colors)
  * - ✅ Font weight control (4 weights)
- * - ✅ Text alignment (4 alignments)
+ * - ✅ Text alignment (5 alignments, `start` by default)
  * - ✅ Text transformation (4 transforms)
  * - ✅ Polymorphic `as` prop for semantic HTML
  * - ✅ Performance-optimized (CSS classes, not inline styles)
@@ -85,8 +85,8 @@ const meta = {
     },
     align: {
       control: 'select',
-      options: ['left', 'center', 'right', 'justify'],
-      description: 'Text alignment',
+      options: ['start', 'left', 'center', 'right', 'justify'],
+      description: 'Text alignment; start follows the writing direction',
       table: {
         category: 'Typography',
         type: { summary: 'AlignValue' },
@@ -133,7 +133,7 @@ export const Playground: Story = {
     variant: 'body',
     color: 'primary',
     weight: 'normal',
-    align: 'left',
+    align: 'start',
     transform: 'none',
     children: 'The quick brown fox jumps over the lazy dog.',
   },
@@ -357,7 +357,7 @@ export const PropWeight: Story = {
  */
 export const PropAlign: Story = {
   render: () => {
-    const alignValues = ['left', 'center', 'right', 'justify'] as const;
+    const alignValues = ['start', 'left', 'center', 'right', 'justify'] as const;
 
     const generateCode = (align: string): string => {
       return `<Text align="${align}">

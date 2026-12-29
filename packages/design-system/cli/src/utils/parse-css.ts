@@ -154,7 +154,7 @@ export function parseCSSContent(content: string): CSSCustomProperty[] {
   return properties;
 }
 
-function compareSpecificity(left: CSSSpecificity, right: CSSSpecificity): number {
+export function compareSpecificity(left: CSSSpecificity, right: CSSSpecificity): number {
   for (let index = 0; index < left.length; index++) {
     if (left[index] !== right[index]) return left[index] - right[index];
   }

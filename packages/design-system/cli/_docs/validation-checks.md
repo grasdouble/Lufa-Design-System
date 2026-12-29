@@ -33,7 +33,7 @@ Validates that every token value uses an accepted CSS format.
 ✗ --lufa-core-color-brand-primary-default (line 12): Invalid format — expected hex or var()
 ```
 
-## A11y (WCAG AA)
+## A11y (WCAG AA, AAA text in high-contrast)
 
 Validates color contrast ratios across every mode defined in the theme
 (`light`, `dark`, `high-contrast`). Color pairs are derived entirely from
@@ -41,8 +41,20 @@ token metadata — no hardcoded lists.
 
 **Standards:**
 
-- Normal text: minimum **4.5:1**
-- UI components and borders: minimum **3:1**
+- Text: minimum **4.5:1** (AA), and **7:1** (AAA) in `high-contrast` mode
+- Labels on filled controls, in default, hover, and active states: minimum **4.5:1** in every mode
+- UI components, control borders, and focus rings: minimum **3:1**
+- Decorative borders and dividers (cards, badges, dividers) are exempt and not checked
+
+**Token metadata** (`$extensions.lufa` in the token sources) defines the pairs:
+
+- `contrastWith` — backgrounds checked in every mode
+- `contrastWithByMode` — extra backgrounds checked in one mode, for example the wider set of
+  surfaces required in `high-contrast`
+- `contrastType` — `text` (default), `control-text`, `ui`, or `decorative`
+
+A `-text` or `-border` token without these annotations is checked against the `-background`
+token of the same name.
 
 CSS is parsed with PostCSS, including declarations nested in at-rules. The DS
 base tokens (`tokens.css`) are loaded first; shared theme declarations,
@@ -51,7 +63,7 @@ then applied per mode. All `var()` chains (including whitespace and fallbacks)
 are resolved before the contrast ratio is calculated.
 
 ```
-  A11y (WCAG AA):
+  A11y (WCAG AA, AAA text in high-contrast):
   ⚠ [light] 99 checks passed, 3 skipped
       --lufa-component-button-text on --lufa-component-button-background — skipped: unsupported contrast colors: "#fff" on "transparent"
   ✗ [dark] 1 violation(s), 0 unresolved check(s)
@@ -63,3 +75,19 @@ Every skipped pair includes its reason, such as a missing token, an unresolved
 `var()` chain, or an unsupported/translucent background whose final rendered
 color depends on page context. Skips are reported as warnings and do not change
 the validation exit code; actual WCAG violations still exit with code `1`.
+
+## Warnings
+
+Warnings are printed but do not change the exit code.
+
+- **Override with no effect**: printed by the completeness check (full run and `--completeness`). A theme declaration in `light`, `dark`, or `high-contrast` that the default theme sets for the same mode is reported with its line:
+
+  ```text
+  ⚠ [dark] --lufa-semantic-ui-text-primary (line 14) has no effect: the default theme sets it for this mode
+  ```
+
+- **Faint disabled text**: printed by the A11y check. Disabled text pairs (`--lufa-semantic-interactive-text-disabled` on its background, and `--lufa-component-input-text-disabled` on `--lufa-component-input-background-disabled`) are reported when they fall below 3:1 in `light` and `dark`, or 4.5:1 in `high-contrast`:
+
+  ```text
+  ⚠ --lufa-component-input-text-disabled on --lufa-component-input-background-disabled — 2.4:1 (disabled text is hard to read under 3:1)
+  ```

@@ -12,7 +12,7 @@ import { STORY_COLORS } from '../../constants/storyColors';
  * Supports various states including error, disabled, and full width layouts.
  *
  * ## Features
- * - ✅ States: Default, Focus, Error, Disabled
+ * - ✅ States: Default, Focus, Error, Read-only, Disabled
  * - ✅ Semantic token usage for borders and backgrounds
  * - ✅ Layout options: Full width or default
  * - ✅ Accessible focus rings
@@ -182,6 +182,18 @@ export const Sizes: Story = {
         ))}
       </div>
       <CodeBlock code={'<Input size="sm" />\n<Input size="md" />\n<Input size="lg" />'} language="jsx" title="JSX" />
+    </StoryContainer>
+  ),
+};
+
+export const ReadOnly: Story = {
+  name: 'State: readOnly',
+  render: () => (
+    <StoryContainer>
+      <FormField label="Order number" description="Read-only values can be selected and copied but not edited.">
+        <Input readOnly defaultValue="LF-2048" />
+      </FormField>
+      <CodeBlock code='<Input readOnly defaultValue="LF-2048" />' language="jsx" title="JSX" />
     </StoryContainer>
   ),
 };

@@ -18,7 +18,7 @@ type ContainerOwnProps = {
    */
   fluid?: boolean;
   /**
-   * The maximum size of the container, matching a breakpoint.
+   * The maximum size of the container, padding included, matching a breakpoint.
    * Useful to constrain the container to a smaller size than the viewport.
    */
   size?: Breakpoint;

@@ -70,7 +70,7 @@ module.exports = {
     },
 
     // For custom ratios using CSS variable
-    'aspect-ratio:has([style*="--aspect-ratio-padding"])': {
+    'aspect-ratio[style*="--aspect-ratio-padding"]': {
       'padding-top': 'var(--aspect-ratio-padding)',
     },
   },

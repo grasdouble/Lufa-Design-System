@@ -18,8 +18,8 @@ Lufa uses a **three-layer token architecture** (ADR-011) that separates immutabl
 ┌──────────────────────────────────────────────────────┐
 │         Layer 3: Component Tokens                    │
 │    Component-specific styling (themeable)            │
-│    --lufa-component-button-primary-background        │
-│    --lufa-component-badge-padding-md                 │
+│    Button, badge and other component tokens          │
+│    --lufa-component-badge-border-radius              │
 └─────────────────────┬────────────────────────────────┘
                       │ references
 ┌─────────────────────▼────────────────────────────────┐
@@ -27,7 +27,7 @@ Lufa uses a **three-layer token architecture** (ADR-011) that separates immutabl
 │    Meaningful, mode-aware tokens (themeable)         │
 │    --lufa-semantic-ui-background-page                │
 │    --lufa-semantic-ui-text-primary                   │
-│    --lufa-semantic-button-primary-background         │
+│    Semantic tokens (ui, interactive, layout, etc.)   │
 └─────────────────────┬────────────────────────────────┘
                       │ references
 ┌─────────────────────▼────────────────────────────────┐
@@ -59,7 +59,7 @@ Lufa uses a **three-layer token architecture** (ADR-011) that separates immutabl
 
 - Specific styling for individual components
 - Also **mode-aware** and can be customized
-- Examples: `--lufa-component-button-primary-background`, `--lufa-component-badge-padding-md`
+- Examples: `--lufa-component-button-type-solid-variant-primary-background-default`, `--lufa-component-badge-border-radius`
 - Reference semantic tokens for consistency
 
 ## Using Built-in Modes
@@ -112,19 +112,27 @@ You can customize the design system by overriding **semantic** and **component**
 
 ### Override Semantic Tokens
 
+Put structural tokens (radius, shadow, motion, font) in the bare `[data-theme]` block: they apply in every mode. Put colours in one block per mode, light included. In the bare block, a colour would either have no effect, because the base sets it per mode, or show in every mode, high contrast included.
+
 ```css title="src/custom-theme.css"
-:root {
-  /* ✅ CORRECT: Override semantic tokens for light mode */
-  --lufa-semantic-ui-background-page: #f0f9ff;
-  --lufa-semantic-ui-text-primary: #0c4a6e;
-  --lufa-semantic-button-primary-background: #0284c7;
+/* Load after the Lufa stylesheet. */
+[data-theme] {
+  /* Structural tokens apply in every mode */
+  --lufa-semantic-ui-border-radius-small: 0.75rem;
 }
 
-[data-mode='dark'] {
+[data-theme][data-mode='light'] {
+  /* ✅ CORRECT: Override colours for light mode. Applies when data-mode is set (useTheme always sets it) */
+  --lufa-semantic-ui-background-page: #f0f9ff;
+  --lufa-semantic-ui-text-primary: #0c4a6e;
+  --lufa-component-button-type-solid-variant-primary-background-default: #0284c7;
+}
+
+[data-theme][data-mode='dark'] {
   /* ✅ CORRECT: Override semantic tokens for dark mode */
   --lufa-semantic-ui-background-page: #0c4a6e;
   --lufa-semantic-ui-text-primary: #f0f9ff;
-  --lufa-semantic-button-primary-background: #0ea5e9;
+  --lufa-component-button-type-solid-variant-primary-background-default: #0ea5e9;
 }
 
 /* ❌ WRONG: Don't override primitives - they are constants */
@@ -153,13 +161,13 @@ import './custom-theme.css'; // Your overrides
 
 ```css
 /* Light mode */
-[data-mode='light'] {
+[data-theme][data-mode='light'] {
   --lufa-semantic-ui-text-primary: var(--lufa-primitive-color-gray-900);
   --lufa-semantic-ui-background-page: var(--lufa-primitive-color-gray-50);
 }
 
 /* Dark mode - same token name, different primitive mapping */
-[data-mode='dark'] {
+[data-theme][data-mode='dark'] {
   --lufa-semantic-ui-text-primary: var(--lufa-primitive-color-gray-50);
   --lufa-semantic-ui-background-page: var(--lufa-primitive-color-gray-900);
 }
@@ -168,9 +176,9 @@ import './custom-theme.css'; // Your overrides
 **Component Tokens (Component-Specific)**
 
 ```css
-/* Component tokens reference semantic tokens */
---lufa-component-button-primary-background: var(--lufa-semantic-button-primary-background);
---lufa-component-badge-padding-md: 4px 8px;
+/* Component tokens (examples) */
+--lufa-component-button-type-solid-variant-primary-background-default
+--lufa-component-badge-border-radius
 ```
 
 ## Available Token Categories
@@ -180,7 +188,7 @@ import './custom-theme.css'; // Your overrides
 ```css
 /* Page and Surface Backgrounds */
 --lufa-semantic-ui-background-page          /* Main page background */
---lufa-semantic-ui-background-surface       /* Card/panel backgrounds */
+--lufa-semantic-ui-background-surface-default /* Card/panel backgrounds */
 
 /* Text Colors */
 --lufa-semantic-ui-text-primary             /* Primary text */
@@ -204,24 +212,24 @@ import './custom-theme.css'; // Your overrides
 --lufa-semantic-ui-border-info              /* Info borders */
 ```
 
-### Semantic Button Tokens
+### Component Button Tokens
 
 ```css
 /* Primary Button */
---lufa-semantic-button-primary-background
---lufa-semantic-button-primary-background-hover
---lufa-semantic-button-primary-background-active
---lufa-semantic-button-primary-text
+--lufa-component-button-type-solid-variant-primary-background-default
+--lufa-component-button-type-solid-variant-primary-background-hover
+--lufa-component-button-type-solid-variant-primary-background-active
+--lufa-component-button-type-solid-variant-primary-text
 
 /* Secondary Button */
---lufa-semantic-button-secondary-background
---lufa-semantic-button-secondary-background-hover
---lufa-semantic-button-secondary-text
+--lufa-component-button-type-solid-variant-secondary-background-default
+--lufa-component-button-type-solid-variant-secondary-background-hover
+--lufa-component-button-type-solid-variant-secondary-text
 
 /* Destructive Button */
---lufa-semantic-button-destructive-background
---lufa-semantic-button-destructive-background-hover
---lufa-semantic-button-destructive-text
+--lufa-component-button-type-solid-variant-destructive-background-default
+--lufa-component-button-type-solid-variant-destructive-background-hover
+--lufa-component-button-type-solid-variant-destructive-text
 ```
 
 ### Semantic Spacing & Layout
@@ -278,42 +286,43 @@ Always use **semantic tokens** (e.g., `--lufa-semantic-ui-text-primary`) instead
 Create a complete theme by overriding semantic and component tokens:
 
 ```css title="src/themes/brand-theme.css"
-:root,
-[data-mode='light'] {
+[data-theme][data-mode='light'] {
   /* Brand Colors - Light Mode */
-  --lufa-semantic-button-primary-background: #6366f1;
-  --lufa-semantic-button-primary-background-hover: #4f46e5;
-  --lufa-semantic-button-primary-text: #ffffff;
+  --lufa-component-button-type-solid-variant-primary-background-default: #6366f1;
+  --lufa-component-button-type-solid-variant-primary-background-hover: #4f46e5;
+  --lufa-component-button-type-solid-variant-primary-text: #ffffff;
 
   /* Surface Colors - Light Mode */
   --lufa-semantic-ui-background-page: #ffffff;
-  --lufa-semantic-ui-background-surface: #f9fafb;
+  --lufa-semantic-ui-background-surface-default: #f9fafb;
 
   /* Text Colors - Light Mode */
   --lufa-semantic-ui-text-primary: #111827;
   --lufa-semantic-ui-text-secondary: #6b7280;
-  --lufa-semantic-ui-text-tertiary: #9ca3af;
+  --lufa-semantic-ui-text-tertiary: #6b7280;
 
   /* Border Colors - Light Mode */
   --lufa-semantic-ui-border-default: #e5e7eb;
+}
 
-  /* Spacing & Layout (mode-independent) */
+[data-theme] {
+  /* Spacing & Layout (structural: apply in every mode) */
   --lufa-semantic-ui-spacing-default: 16px;
   --lufa-semantic-ui-spacing-comfortable: 24px;
 
-  /* Border Radius (mode-independent) */
+  /* Border Radius (structural: apply in every mode) */
   --lufa-semantic-ui-border-radius-default: 12px;
   --lufa-semantic-ui-border-radius-large: 16px;
 }
 
-[data-mode='dark'] {
+[data-theme][data-mode='dark'] {
   /* Brand Colors - Dark Mode */
-  --lufa-semantic-button-primary-background: #818cf8;
-  --lufa-semantic-button-primary-background-hover: #a5b4fc;
+  --lufa-component-button-type-solid-variant-primary-background-default: #818cf8;
+  --lufa-component-button-type-solid-variant-primary-background-hover: #a5b4fc;
 
   /* Surface Colors - Dark Mode */
   --lufa-semantic-ui-background-page: #111827;
-  --lufa-semantic-ui-background-surface: #1f2937;
+  --lufa-semantic-ui-background-surface-default: #1f2937;
 
   /* Text Colors - Dark Mode */
   --lufa-semantic-ui-text-primary: #f9fafb;
@@ -323,14 +332,17 @@ Create a complete theme by overriding semantic and component tokens:
   --lufa-semantic-ui-border-default: #374151;
 }
 
-[data-mode='high-contrast'] {
+[data-theme][data-mode='high-contrast'] {
   /* High-Contrast Mode Overrides */
-  --lufa-semantic-ui-text-primary: #000000;
-  --lufa-semantic-ui-background-page: #ffffff;
-  --lufa-semantic-ui-border-default: #000000;
-  --lufa-semantic-button-primary-background: #0000ff;
+  --lufa-semantic-ui-text-primary: #ffffff; /* 21:1 on black */
+  --lufa-semantic-ui-background-page: #000000;
+  --lufa-semantic-ui-border-default: #ffffff;
+  --lufa-component-button-type-solid-variant-primary-background-default: #93c5fd; /* blue-300, 11.65:1 on black */
+  --lufa-component-button-type-solid-variant-primary-text: #000000; /* 11.65:1 on blue-300 */
 }
 ```
+
+Control borders (inputs, outline buttons, dot navigation) read `--lufa-core-color-neutral-border-control-default` and `-hover`, not `--lufa-semantic-ui-border-default`. If your theme changes neutral borders, override those two core tokens too.
 
 Import your custom theme:
 
@@ -341,22 +353,19 @@ import './themes/brand-theme.css'; // Your custom theme
 
 ## Using Tokens in JavaScript
 
-Access token values programmatically:
+The package root exports the token values as JSON, keyed by layer (`primitive`, `core`, `semantic`, `component`):
 
 ```tsx
 import tokens from '@grasdouble/lufa_design-system-tokens';
 
-function CustomComponent() {
-  const styles = {
-    // ✅ Use semantic tokens for mode-aware styling
-    backgroundColor: 'var(--lufa-semantic-ui-background-surface)',
-    padding: 'var(--lufa-semantic-ui-spacing-default)',
-    borderRadius: 'var(--lufa-semantic-ui-border-radius-default)',
-    color: 'var(--lufa-semantic-ui-text-primary)',
-  };
+// Static, resolved value (light). Does not change with theme or mode.
+const pageBackground = tokens.semantic.ui.background.page; // "#f9fafb"
+```
 
-  return <div style={styles}>Themed content</div>;
-}
+These are resolved static values. CSS variables follow the active theme and mode, so use `var(--lufa-…)` in styles that must adapt:
+
+```tsx
+const styles = { backgroundColor: 'var(--lufa-semantic-ui-background-page)' };
 ```
 
 :::warning Don't Use Primitives Directly
@@ -367,7 +376,7 @@ Avoid using primitive tokens directly in component code:
 backgroundColor: 'var(--lufa-primitive-color-gray-100)';
 
 // ✅ CORRECT - semantic tokens adapt automatically
-backgroundColor: 'var(--lufa-semantic-ui-background-surface)';
+backgroundColor: 'var(--lufa-semantic-ui-background-surface-default)';
 ```
 
 :::
@@ -410,7 +419,7 @@ The validator checks:
 - **Don't override primitive tokens** - they are immutable constants (like `Math.PI`)
 - **Don't hardcode colors** in component styles - use semantic tokens
 - **Don't skip high-contrast mode** if your app needs to be accessible
-- **Don't use `data-theme`** - use `data-mode` for light/dark/high-contrast switching
+- **Don't omit `data-theme`** - generated token rules match `[data-theme]`; set `data-mode` alongside it only without `useTheme` (with `useTheme`, the hook writes it)
 - **Don't forget to test accessibility** after customization
 - **Don't reference primitives directly** in app code - use semantic tokens
 
@@ -432,11 +441,11 @@ You wouldn't try to change `Math.PI`, and you shouldn't change primitive tokens.
 
 ```css
 /* ✅ Semantic tokens map primitives to meanings */
-[data-mode='light'] {
+[data-theme][data-mode='light'] {
   --lufa-semantic-ui-text-primary: var(--lufa-primitive-color-gray-900);
 }
 
-[data-mode='dark'] {
+[data-theme][data-mode='dark'] {
   /* Same semantic name, different primitive mapping */
   --lufa-semantic-ui-text-primary: var(--lufa-primitive-color-gray-50);
 }

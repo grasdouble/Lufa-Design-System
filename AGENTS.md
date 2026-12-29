@@ -5,7 +5,7 @@ These rules apply to every session, including after a compact or checkpoint. Bef
 ---
 
 <!-- BEGIN:AGENTS.shared -->
-<!-- source: @grasdouble/lufa_config_agents@1.1.9 — DO NOT EDIT this block manually, run `pnpm sync:agents` -->
+<!-- source: @grasdouble/lufa_config_agents@1.1.10 — DO NOT EDIT this block manually, run `pnpm sync:agents` -->
 
 # Shared Agent Rules — Grasdouble Ecosystem
 
@@ -269,7 +269,7 @@ Before saying that a CI secret can be removed, search **every** workflow, includ
 
 ## Build & Validation
 
-Run these commands to validate your changes before presenting them to the user. **Always prefix commands with `rtk`** (e.g. `rtk pnpm all:lint`).
+Run these commands to validate your changes before presenting them to the user. **Always prefix commands with `rtk`** (e.g. `rtk pnpm all:lint`), except package-level typecheck (see the Typecheck section below).
 
 | Scope                          | Command                     | From                                 |
 | ------------------------------ | --------------------------- | ------------------------------------ |
@@ -292,6 +292,15 @@ Run these commands to validate your changes before presenting them to the user. 
 **On failure:** Stop. Fix the error. Re-run the failing command. Do not stage with `git add` or report to the user until the relevant commands pass. Never edit generated files (`dist/`, `node_modules/`, `.pnpm-store/`, `*.map`, `*.d.ts` in build output) to work around a failure.
 
 > The repo is a monorepo. Explore `packages/` to discover available packages — never assume their paths.
+
+---
+
+## Typecheck — Never prefix a package-level typecheck with rtk
+
+`rtk pnpm typecheck` run inside a package folder does not report the result of the project's own `tsc6` script: on `packages/design-system/docusaurus` it fails with TS5102 (`baseUrl`) while the script itself passes. This is the one exception to the rtk prefix rule.
+
+- ✅ `rtk pnpm ds:docusaurus:typecheck` or `rtk pnpm all:typecheck` from the root, or plain `pnpm typecheck` from the package folder
+- ❌ `rtk pnpm typecheck` from a package folder; it can report a failure that does not exist, or lead to a needless tsconfig change
 
 ---
 
@@ -338,7 +347,7 @@ When the Dependabot Changeset workflow needs pnpm for workspace enumeration, its
 
 The release workflow must use an action major compatible with the installed Changesets CLI; a version comment does not prove which release a pinned SHA executes.
 
-- ✅ With `@changesets/cli` v3, pin `changesets/action` to a verified v2 release SHA, pass the custom write token through `github-token`, and explicitly configure `privatePackages` with `version: true` and `tag: false`.
+- ✅ With `@changesets/cli` v3, pin `changesets/action` to a verified v2 release SHA, pass the custom write token through `github-token`, and explicitly configure `privatePackages` with `version: true` and `tag: true`. Private packages are tagged on purpose, matching `.changeset/config.json`.
 - ✅ For future major upgrades, review CLI compatibility, action inputs, authentication, and private-package versioning together; keep action major updates ignored in Dependabot until that review is complete.
 - ❌ Upgrade only the action major, rely on a stale version comment, or pass the custom token only through `env.GITHUB_TOKEN` — the action may reject the CLI or use the wrong authentication identity.
 
@@ -392,7 +401,10 @@ Rules when adding or modifying a component:
 
 - **Props** → all props must have a JSDoc description (enforced by `validate:components`)
 - **Refs** → forward refs to the underlying DOM element using `React.forwardRef`
-- **Tokens** → CSS must use design tokens for all dimensions, colors, spacing — no hard-coded `px`/`rem`/`color` values (enforced by `validate:token-usage`)
+- **Tokens** → CSS must use semantic or component tokens for all dimensions, colors, spacing, durations, and font weights — no hard-coded values and no primitive or core tokens (enforced by `validate:components`); every referenced token must exist (enforced by `validate:token-usage`)
+- **Client directive** → a file starts with `'use client'` only when it uses a client React API (state, effect, ref, context), calls a hook that does, or creates an event handler. Any other file must not have it, so that it stays usable in React Server Components (enforced by `validate:components`)
+  - ✅ `'use client';` as the first statement of `Tabs.tsx`, which calls `useState`
+  - ❌ `'use client';` in `Box.tsx`, which only maps props to classes; every page that uses it would then download its code
 - **Export** → add the component and its types to the package's top-level `index.ts`
 - **Validate** → run `pnpm validate:components` and `pnpm validate:token-usage` from `packages/design-system/main/` after any component change
 

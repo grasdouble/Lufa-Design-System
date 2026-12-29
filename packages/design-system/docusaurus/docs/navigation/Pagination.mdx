@@ -1,0 +1,136 @@
+---
+id: pagination
+title: Pagination
+sidebar_label: Pagination
+description: Moves through the pages of a list, with buttons or with links.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { LinksDemo, LiveDemo } from '../../src/dsExamples/navigation/pagination';
+
+# Pagination
+
+<DarkModeCompatible />
+
+## Overview
+
+**Pagination** moves through the pages of a list. It has previous and next steps and one button or link per page. Pages are buttons when you pass `onPageChange`, and links when you pass `getLinkProps`.
+
+<LiveDemoSection
+  tabs={[
+    {
+      id: 'buttons',
+      label: 'Buttons',
+      content: <LiveDemo />,
+    },
+    {
+      id: 'links',
+      label: 'Links',
+      content: <LinksDemo />,
+    },
+  ]}
+/>
+
+## Usage
+
+### Buttons
+
+The parent holds the page in state, and changes it in `onPageChange`:
+
+```tsx
+import { useState } from 'react';
+
+import { Pagination } from '@grasdouble/lufa_design-system';
+
+export function InvoiceList() {
+  const [page, setPage] = useState(1);
+  return <Pagination page={page} pageCount={12} onPageChange={setPage} />;
+}
+```
+
+### Links
+
+`getLinkProps` returns the props of the link to each page, such as its `href`. A router's link component goes in `linkAs`:
+
+```tsx
+import { Link as RouterLink } from 'react-router-dom';
+
+import { Pagination } from '@grasdouble/lufa_design-system';
+
+<Pagination
+  page={page}
+  pageCount={12}
+  linkAs={RouterLink}
+  getLinkProps={(target) => ({ to: `/invoices?page=${target}` })}
+/>;
+```
+
+`getLinkProps` is a function, so it cannot be passed from a React Server Component. Render the Pagination in a client component.
+
+## Labels
+
+The text of a page is `formatPage(page)`, and its name is `getPageLabel(page)`. The default name is `Page` followed by the text. The name must contain the visible text, so a user who speaks what they see is understood.
+
+Translate every label: `aria-label`, `previousLabel`, `nextLabel` and `getPageLabel`. A second Pagination on the same page needs its own `aria-label`.
+
+## Pages shown
+
+With seven pages or fewer, every page is shown. With more, the first and last pages are shown, with the pages around the current one, and gaps between them. The gaps are `…`, hidden from assistive technology.
+
+## Steps
+
+The previous and next steps are icon buttons. At the first or last page, the step is unavailable:
+
+- With `onPageChange`, the button keeps the focus and has `aria-disabled`.
+- With `getLinkProps`, the step is a link with no destination and `aria-disabled`. It can hold the focus, but it is not a tab stop.
+
+## Focus
+
+When the user follows a step that becomes unavailable on the new page, the focus is kept:
+
+- With buttons and with native links, the step stays in place and keeps the focus.
+- With a router component, the step is replaced by another element. That element receives the focus only if the user had just followed the step, and the component passes its ref to its link. Without the ref, the focus is lost.
+
+Moving focus to the new results after a page change is your choice. An effect that moves focus wins over the focus kept on the step.
+
+## Props
+
+### Pagination
+
+| Prop            | Type                       | Default                    | Description                                                                           |
+| --------------- | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| `page`          | `number`                   | required                   | Current page, from 1. The parent, or the URL, holds it                                |
+| `pageCount`     | `number`                   | required                   | Number of pages                                                                       |
+| `onPageChange`  | `(page: number) => void`   | none                       | Called with the page the user asks for. Pages are buttons. Not with `getLinkProps`    |
+| `getLinkProps`  | `(page: number) => props`  | none                       | Props of the link to a page, such as `href`. Pages are links. Not with `onPageChange` |
+| `linkAs`        | element or component       | `'a'`                      | Element or component of the page links. Used with `getLinkProps`                      |
+| `size`          | `'sm' \| 'md' \| 'lg'`     | `'md'`                     | Size of the steps and pages                                                           |
+| `aria-label`    | `string`                   | `'Pagination'`             | Name of the navigation. Translate it, and give a second Pagination another name       |
+| `previousLabel` | `string`                   | `'Previous page'`          | Name of the previous step                                                             |
+| `nextLabel`     | `string`                   | `'Next page'`              | Name of the next step                                                                 |
+| `formatPage`    | `(page: number) => string` | `String`                   | Visible text of a page                                                                |
+| `getPageLabel`  | `(page: number) => string` | `Page ${formatPage(page)}` | Name of a page. It must contain the visible text                                      |
+
+Other props of a `nav` element are passed to it. The links' own props are not available: `getLinkProps` gives `href` and the other link props, and the component gives the text, the name, and the classes.
+
+## Accessibility
+
+- The navigation is named by `aria-label`, which defaults to `Pagination`.
+- The current page has `aria-current="page"`.
+- The steps and the pages are native buttons or links, so the keyboard works with them.
+- Gaps are hidden from assistive technology.
+
+:::tip Do
+Use buttons when the page changes in place, and links when each page has an address of its own.
+:::
+
+:::warning Don't
+Don't pass both `onPageChange` and `getLinkProps`, and don't leave a Pagination's labels in English for another language.
+:::
+
+## Related Components
+
+- [Breadcrumb](/docs/navigation/breadcrumb) for the path to the current page.
+- [Tabs](/docs/navigation/tabs) for views of one page, not pages of a list.
+- [Table](/docs/content/table) for the rows of a page.

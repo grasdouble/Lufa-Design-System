@@ -19,12 +19,12 @@
   align-items: center;
   gap: var(--lufa-semantic-ui-spacing-tight);
   font-family: inherit;
-  font-weight: var(--lufa-primitive-typography-font-weight-medium);
+  font-weight: var(--lufa-semantic-typography-font-weight-medium);
   line-height: 1;
   text-align: center;
   white-space: nowrap;
   border-radius: var(--lufa-component-badge-border-radius);
-  border: 1px solid transparent;
+  border: var(--lufa-semantic-ui-border-width-thin) solid transparent;
   user-select: none;
 }
 
@@ -102,5 +102,26 @@
 }
 
 .badge-with-dot {
-  padding-left: var(--lufa-semantic-ui-spacing-tight);
+  padding-inline-start: var(--lufa-semantic-ui-spacing-tight);
+}
+
+/* ========================================== */
+/* STANDALONE SELECTORS */
+/* ========================================== */
+
+@media (forced-colors: active) {
+  /* Forced colors remove author backgrounds; a system color keeps the dot visible */
+  .badge-dot {
+    background-color: CanvasText;
+  }
+}
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.badge[hidden],
+.badge-content[hidden],
+.badge-dot[hidden] {
+  display: none;
 }

@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Card.module.css';
 
 /**
@@ -46,6 +47,14 @@ export type CardProps<T extends ElementType = 'div'> = {
 
 type CardComponentProps<T extends ElementType> = CardProps<T> & Omit<ComponentPropsWithoutRef<T>, keyof CardProps<T>>;
 
+/**
+ * Card component with ref forwarding.
+ *
+ * Accessibility contract: Card adds no role, accessible name, or keyboard behavior; choose a
+ * semantic `as` element such as `article` or `section` when the group has a meaning of its own.
+ * Border, radius, and shadow are decorative. Content that overflows is clipped, including the
+ * focus ring of a control moved out to the edge: keep interactive content inside the padding.
+ */
 const CardImpl = <T extends ElementType = 'div'>(
   { as, className, children, padding = 'md', radius = 'md', shadow = 'none', ...props }: CardComponentProps<T>,
   ref: React.ForwardedRef<Element>
@@ -70,6 +79,6 @@ const CardImpl = <T extends ElementType = 'div'>(
 };
 
 export const Card = forwardRef(CardImpl) as (<T extends ElementType = 'div'>(
-  props: CardComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, CardComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Card.displayName = 'Card';

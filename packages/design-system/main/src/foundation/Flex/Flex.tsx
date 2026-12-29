@@ -4,7 +4,8 @@ import type { BoxComponentProps } from '@foundation/Box/Box';
 import { Box } from '@foundation/Box/Box';
 import { clsx } from 'clsx';
 
-import type { SemanticSpacing } from '../../utils/component-values';
+import type { LayoutAlign, LayoutJustify, SemanticSpacing } from '../../utils/component-values';
+import type { WithElementRef } from '../../utils/polymorphic';
 import styles from './Flex.module.css';
 
 export type FlexProps<T extends ElementType = 'div'> = BoxComponentProps<T> & {
@@ -17,13 +18,15 @@ export type FlexProps<T extends ElementType = 'div'> = BoxComponentProps<T> & {
    */
   wrap?: 'nowrap' | 'wrap' | 'wrap-reverse';
   /**
-   * Shorthand for justify-content
+   * Shorthand for justify-content.
+   * The previous words `between`, `around` and `evenly` still work until the next major version: use
+   * `space-between`, `space-around` and `space-evenly`.
    */
-  justify?: 'start' | 'end' | 'center' | 'between' | 'around' | 'evenly';
+  justify?: LayoutJustify | 'between' | 'around' | 'evenly';
   /**
    * Shorthand for align-items
    */
-  align?: 'start' | 'end' | 'center' | 'baseline' | 'stretch';
+  align?: LayoutAlign;
   /**
    * Shorthand for gap (using semantic spacing tokens)
    */
@@ -46,7 +49,7 @@ export type FlexProps<T extends ElementType = 'div'> = BoxComponentProps<T> & {
  *
  * @example
  * ```tsx
- * <Flex justify="between" align="center">
+ * <Flex justify="space-between" align="center">
  *   <div>Left</div>
  *   <div>Right</div>
  * </Flex>
@@ -77,7 +80,8 @@ const FlexImpl = <T extends ElementType = 'div'>(
     styles.flex,
     direction && styles[`direction-${direction}`],
     wrap && styles[`wrap-${wrap}`],
-    justify && styles[`justify-${justify}`],
+    // The classes keep the previous words
+    justify && styles[`justify-${justify.replace('space-', '')}`],
     align && styles[`align-${align}`],
     gap && styles[`gap-${gap}`],
     inline && styles.inline,
@@ -95,6 +99,6 @@ const FlexImpl = <T extends ElementType = 'div'>(
 };
 
 export const Flex = forwardRef(FlexImpl) as (<T extends ElementType = 'div'>(
-  props: FlexProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, FlexProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Flex.displayName = 'Flex';

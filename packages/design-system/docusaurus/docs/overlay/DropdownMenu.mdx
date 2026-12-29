@@ -1,0 +1,149 @@
+---
+id: dropdown-menu
+title: DropdownMenu
+sidebar_label: DropdownMenu
+description: Menu of actions opened by a button, with keyboard navigation, groups, separators and danger items.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { DisabledDemo, LiveDemo, ModalDemo } from '../../src/dsExamples/overlay/dropdown-menu';
+
+# DropdownMenu
+
+<DarkModeCompatible />
+
+## Overview
+
+**DropdownMenu** is a menu of actions on the thing its trigger names, such as an invoice. It opens from a `trigger` button and is built from `DropdownMenuItem`, `DropdownMenuGroup` and `DropdownMenuSeparator`. It is not for site navigation.
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <LiveDemo /> },
+    { id: 'modal', label: 'Opens a Modal', content: <ModalDemo /> },
+    { id: 'disabled', label: 'Disabled item', content: <DisabledDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, IconButton } from '@grasdouble/lufa_design-system';
+
+export function InvoiceActions({ download, confirmDelete }: { download: () => void; confirmDelete: () => void }) {
+  return (
+    <DropdownMenu trigger={<IconButton icon="menu" label="Actions on invoice 42" />}>
+      <DropdownMenuItem icon="download" onSelect={download}>
+        Download
+      </DropdownMenuItem>
+      <DropdownMenuItem as="a" href="/invoices/42">
+        Open
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="danger" onSelect={confirmDelete}>
+        Delete
+      </DropdownMenuItem>
+    </DropdownMenu>
+  );
+}
+```
+
+## Props
+
+### DropdownMenu
+
+| Prop           | Type                     | Default   | Description                                                                     |
+| -------------- | ------------------------ | --------- | ------------------------------------------------------------------------------- |
+| `trigger`      | `ReactElement`           | required  | Button that opens and closes the menu, and names it. Receives the ref and props |
+| `children`     | `ReactNode`              | required  | `DropdownMenuItem`, `DropdownMenuGroup` and `DropdownMenuSeparator` elements    |
+| `align`        | `'start' \| 'end'`       | `'start'` | Edge aligned with the same edge of the trigger, in the reading direction        |
+| `open`         | `boolean`                | none      | Controlled open state                                                           |
+| `defaultOpen`  | `boolean`                | `false`   | Initial open state, for an uncontrolled menu                                    |
+| `onOpenChange` | `(open, reason) => void` | none      | Called with the reason: `'trigger'`, `'dismiss'` or `'select'`                  |
+
+The menu is named by its trigger, so `aria-label` and `aria-labelledby` are not available.
+
+### DropdownMenuItem
+
+| Prop       | Type                       | Default     | Description                                                                                  |
+| ---------- | -------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `children` | `string`                   | required    | Text of the item, which is also its name                                                     |
+| `icon`     | `IconName \| ReactElement` | none        | Decorative icon before the text: a name, or [your own SVG](/docs/content/icon#your-own-icon) |
+| `variant`  | `'default' \| 'danger'`    | `'default'` | `danger` for an action that destroys something                                               |
+| `disabled` | `boolean`                  | `false`     | Prevents the selection. The item can still receive the focus                                 |
+| `onSelect` | `() => void`               | none        | Called when the item is selected, after the menu is closed                                   |
+| `as`       | `'a'` or a component       | `'button'`  | Element of the item. `as="a"` makes a link, with `href`                                      |
+
+### DropdownMenuGroup
+
+| Prop    | Type     | Default  | Description                                |
+| ------- | -------- | -------- | ------------------------------------------ |
+| `label` | `string` | required | Title of the group, which is also its name |
+
+### DropdownMenuSeparator
+
+It has no props of its own. It draws a line between two sets of items.
+
+## Selecting an item
+
+`onSelect` runs after the menu is closed and the focus is back on the trigger.
+
+To keep the menu open after an item is selected, call `preventDefault()` in the item's `onClick`. That also prevents `onSelect`.
+
+```tsx
+<DropdownMenuItem
+  onClick={(event) => {
+    event.preventDefault();
+    toggleFavourite();
+  }}
+>
+  Favourite
+</DropdownMenuItem>
+```
+
+## Links
+
+`as="a"` makes an item a link, with `href`. A link stays a link: Enter follows it, also with a modifier key. A disabled link has no `href`, so it cannot be followed.
+
+## Disabled items
+
+A disabled item can receive the keyboard focus, so a user can find it, but it cannot be selected.
+
+## Keyboard
+
+| Key              | On the trigger                   | In the menu                                                                                                     |
+| ---------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `Enter`, `Space` | Opens the menu on its first item | Selects the focused item                                                                                        |
+| `ArrowDown`      | Opens the menu on its first item | Moves to the next item, and from the last one to the first                                                      |
+| `ArrowUp`        | Opens the menu on its last item  | Moves to the previous item, and from the first one to the last                                                  |
+| `Home`, `End`    | None                             | Moves to the first or the last item                                                                             |
+| Letters          | None                             | Moves to the next item whose text starts with them. A repeated letter goes to the next item that starts with it |
+| `Escape`         | None                             | Closes the menu                                                                                                 |
+| `Tab`            | None                             | Closes the menu and moves on                                                                                    |
+
+A press outside the menu closes it. When the menu closes, the focus returns to the trigger, unless it is already somewhere else.
+
+## Accessibility
+
+- The menu has the `menu` role and is named by its trigger. The trigger has `aria-haspopup="menu"` and `aria-expanded`. While the menu is open, the trigger also has `aria-controls`.
+- Items have the `menuitem` role. Groups have the `group` role, named by `label`. Separators have the `separator` role.
+- The menu is not rendered while it is closed.
+- There are no submenus. Each item is one action.
+
+## Browser Support
+
+DropdownMenu works from Safari 16.4. Below Safari 17, which has no Popover API, a transformed or clipping parent can move or cut the menu.
+
+:::tip Do
+Use it for a short list of actions on the thing the trigger names.
+:::
+
+:::warning Don't
+Don't use a DropdownMenu for site navigation, and don't nest one menu in another.
+:::
+
+## Related Components
+
+- [IconButton](/docs/interaction/icon-button) for a trigger with only an icon.
+- [Modal](/docs/overlay/modal) for a confirmation that opens from an item.
+- [Popover](/docs/overlay/popover) for content that is not a list of actions.

@@ -49,7 +49,7 @@ Render the target elements before the effect runs and keep the IDs in document o
 | `onScroll`       | `(element: HTMLElement) => void` | built-in window scroll | Custom scrolling strategy, such as an overflow element. |
 | `scrollDuration` | `number`                         | `650`                  | Built-in animation duration in milliseconds.            |
 
-Negative, non-finite, and zero durations produce an immediate jump. The built-in animation also jumps immediately when `prefers-reduced-motion: reduce` is active.
+Negative, non-finite, and zero durations produce an immediate jump. The built-in animation also jumps immediately when `prefers-reduced-motion: reduce` is active. The lock lasts `scrollDuration` plus 50 ms; a jump holds it for 50 ms. With `onScroll`, the lock still lasts `scrollDuration` and your handler must respect reduced motion itself.
 
 ## Return value
 
@@ -61,6 +61,13 @@ Negative, non-finite, and zero durations produce an immediate jump. The built-in
 | `scrollTo`    | `(id: string) => void`  | Activates and scrolls to an existing target element.                 |
 
 Calling `scrollTo` with an unknown ID has no effect.
+
+## Lock end, mounted and removed sections
+
+- When the lock ends and the locked section has left the screen, `activeId` moves to the last section the observer reported in the active zone.
+- When the locked section is still on screen but outside the active zone, `activeId` stays. It follows the zone on the next scroll that moves that section.
+- When the active ID is removed from `ids`, the first ID becomes active until the observer reports another section.
+- Sections mounted later are observed as they are added to the document. IDs are looked up when nodes are added or removed, so an `id` attribute changed on an existing element and sections inside a shadow root are not noticed.
 
 ## Custom scroll containers
 

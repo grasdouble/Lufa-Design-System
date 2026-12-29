@@ -11,7 +11,7 @@ gh pr create --title "Add new component"
 # 2. Add the snapshot-update label
 gh pr edit --add-label snapshot-update
 
-# 3. Wait for the workflow to complete (~5-7 minutes)
+# 3. Wait for the workflow to complete
 # 4. Pull the changes
 git pull
 
@@ -33,14 +33,14 @@ sequenceDiagram
 
     User->>GitHub: Add 'snapshot-update' label
     GitHub->>UpdateJob: ✅ Trigger (label detected)
-    GitHub->>TestJob: ⏭️ Skip (label present)
+    GitHub->>TestJob: ⏭️ Skip (event of this label)
 
     UpdateJob->>UpdateJob: Generate Linux snapshots
     UpdateJob->>UpdateJob: Compress with oxipng
     UpdateJob->>GitHub: Push commit
     UpdateJob->>GitHub: Trigger workflow_dispatch
-    UpdateJob->>GitHub: Remove 'snapshot-update' label
     UpdateJob->>GitHub: Comment on PR
+    UpdateJob->>GitHub: Remove 'snapshot-update' label
 
     GitHub->>TestJob: ✅ Trigger (workflow_dispatch)
     TestJob->>TestJob: Run tests with new snapshots
@@ -52,12 +52,11 @@ sequenceDiagram
 1. **Smart Job Orchestration**
    - When label is added: Test job is **skipped**, update job runs
    - After snapshots committed: Test job is **automatically triggered**
-   - No race conditions or failing tests
 
 2. **Automatic Re-triggering**
    - Uses `workflow_dispatch` to trigger tests after commit
    - Requires `actions: write` permission
-   - Falls back gracefully if trigger fails
+   - A failure of the trigger does not fail the job
 
 3. **Label Management**
    - Label is automatically removed after workflow completes
@@ -99,13 +98,13 @@ gh pr edit --add-label snapshot-update
 gh run watch
 
 # List recent runs
-gh run list --workflow="Tools:DS:Playwright:Component-Tests"
+gh run list --workflow="DS:Tools:Playwright:Component-Tests"
 ```
 
 **Via GitHub UI:**
 
 1. Go to the "Actions" tab
-2. Find the "Tools:DS:Playwright:Component-Tests" workflow
+2. Find the "DS:Tools:Playwright:Component-Tests" workflow
 3. Look for runs with your PR number
 
 ### Step 4: Review Results
@@ -131,6 +130,8 @@ The workflow will comment on your PR with the results:
 
 _The `snapshot-update` label has been automatically removed._
 ```
+
+The text of the comment says level 6, but `compress-snapshots-manual.sh` uses level 3.
 
 #### No Changes Comment:
 
@@ -187,7 +188,7 @@ on:
 - PR opened, synchronized, or reopened
 - Push to main branch
 - Workflow manually dispatched
-- **SKIPS** when `snapshot-update` label is added (to avoid race condition)
+- **SKIPS** the event that adds the `snapshot-update` label
 
 **Condition**:
 
@@ -204,7 +205,7 @@ if: |
 
 **Runs when**:
 
-- PR has the `snapshot-update` label
+- PR has the `snapshot-update` label, for each event of the triggers above
 
 **Condition**:
 
@@ -213,23 +214,27 @@ if: github.event_name == 'pull_request' &&
   contains(github.event.pull_request.labels.*.name, 'snapshot-update')
 ```
 
-**Steps**:
+**Timeout**: 60 minutes
 
-1. Checkout PR branch
-2. Install dependencies and Playwright
-3. Build design system packages
-4. Run tests with `--update-snapshots`
-5. Compress snapshots with oxipng
-6. Commit and push changes
-7. **Trigger test workflow via `workflow_dispatch`**
-8. Comment on PR with results
-9. Remove `snapshot-update` label
+**Steps** (see `.github/workflows/ds-tools-playwright-ct.yml` for the exact commands):
+
+1. Checkout PR branch and configure the bot Git user
+2. Set up Node.js and pnpm, then `pnpm install --frozen-lockfile`
+3. Build the design system (storybook and docusaurus skipped)
+4. Install Playwright browsers
+5. Run `test-ct --update-snapshots=all`
+6. Install Rust and `oxipng` if missing, then run `pnpm ds:playwright:compress-snapshots`
+7. Commit and push changes
+8. **Trigger test workflow via `workflow_dispatch`**
+9. Comment on PR with results
+10. Remove `snapshot-update` label
 
 ### Permissions
 
 ```yaml
 permissions:
   contents: write # Push snapshot updates
+  packages: read # Install packages
   pull-requests: write # Comment on PR
   actions: write # Trigger workflow_dispatch
 ```
@@ -257,7 +262,7 @@ gh label create snapshot-update \
   --color "0E8A16"
 
 # Enable workflow if disabled
-gh workflow enable "Tools:DS:Playwright:Component-Tests"
+gh workflow enable "DS:Tools:Playwright:Component-Tests"
 ```
 
 ### Issue: Tests Don't Run After Snapshot Commit
@@ -269,7 +274,7 @@ gh workflow enable "Tools:DS:Playwright:Component-Tests"
 **Check Logs**:
 
 ```bash
-gh run list --workflow="Tools:DS:Playwright:Component-Tests" --limit 5
+gh run list --workflow="DS:Tools:Playwright:Component-Tests" --limit 5
 gh run view <run-id> --log
 ```
 
@@ -277,7 +282,7 @@ gh run view <run-id> --log
 
 ```bash
 # Trigger tests manually
-gh workflow run "Tools:DS:Playwright:Component-Tests" --ref <your-branch>
+gh workflow run "DS:Tools:Playwright:Component-Tests" --ref <your-branch>
 ```
 
 ### Issue: Permission Denied on Push
@@ -314,7 +319,7 @@ git pull
 pnpm ds:playwright:ui
 
 # Check specific test
-pnpm --filter @grasdouble/lufa_design-system-playwright test-ct -- MyComponent.spec.tsx
+pnpm --filter @grasdouble/lufa_design-system-playwright test-ct MyComponent.spec.tsx
 
 # Generate snapshots locally for comparison
 pnpm ds:playwright:update-snapshots
@@ -350,7 +355,7 @@ gh pr edit --remove-label snapshot-update
 Trigger the workflow manually without a label:
 
 ```bash
-gh workflow run "Tools:DS:Playwright:Component-Tests" \
+gh workflow run "DS:Tools:Playwright:Component-Tests" \
   --ref your-branch \
   --field pr_number=123
 ```
@@ -371,10 +376,7 @@ gh run view <run-id> --web
 ### Download Artifacts on Failure
 
 ```bash
-# List artifacts
-gh run view <run-id> --log
-
-# Download test results
+# Download the artifacts of a run
 gh run download <run-id>
 ```
 
@@ -390,38 +392,19 @@ gh run rerun <run-id> --failed
 
 ## Workflow Comparison
 
-### Label Method vs Docker Method vs Pre-commit
+### Label Method vs Docker Method
 
-| Aspect        | Label Method       | Docker Local     | Pre-commit        |
-| ------------- | ------------------ | ---------------- | ----------------- |
-| **Setup**     | None               | Docker + pnpm    | oxipng            |
-| **Speed**     | ~5-7 min           | ~4-6 min         | <3 seconds        |
-| **Where**     | GitHub CI          | Local machine    | Local git hook    |
-| **Snapshots** | Linux only         | Linux only       | Current platform  |
-| **Best For**  | Team collaboration | Local debugging  | Daily development |
-| **Requires**  | PR + label         | Docker installed | Git commits       |
-| **Auto-runs** | On label           | Manual command   | On commit         |
-
-**Recommendation**:
-
-- **Daily work**: Use pre-commit hook (automatic compression)
-- **Linux snapshots**: Use label method (easiest for team)
-- **Debugging**: Use Docker method (local control)
+| Aspect          | Label Method                    | Docker Script                                             |
+| --------------- | ------------------------------- | --------------------------------------------------------- |
+| **Setup**       | None                            | Docker, pnpm, `oxipng`                                    |
+| **Where**       | GitHub Actions                  | Local machine                                             |
+| **Starts**      | When the label is added to a PR | With a command                                            |
+| **Compression** | Done by the job                 | [To run by hand](./docker-linux-snapshots.md#compression) |
+| **Commit**      | Pushed by the job               | Yours                                                     |
 
 ## Best Practices
 
-### 1. Add Label After Initial PR Creation
-
-```bash
-# ✅ Good: Create PR first, then add label
-gh pr create
-gh pr edit --add-label snapshot-update
-
-# ❌ Bad: Create PR with label (tests will skip unnecessarily)
-gh pr create --label snapshot-update
-```
-
-### 2. Don't Add Label for Every Commit
+### 1. Don't Add Label for Every Commit
 
 ```bash
 # ✅ Good: Only when you need Linux snapshots
@@ -434,7 +417,7 @@ gh pr edit --add-label snapshot-update
 git commit && git push && gh pr edit --add-label snapshot-update
 ```
 
-### 3. Review Snapshot Changes
+### 2. Review Snapshot Changes
 
 ```bash
 # Always review what changed
@@ -443,7 +426,7 @@ git log -1 --stat
 git diff HEAD~1 -- packages/design-system/playwright/__snapshots__/
 ```
 
-### 4. Update Local Snapshots First
+### 3. Update Local Snapshots First
 
 ```bash
 # ✅ Good: Update macOS snapshots locally
@@ -455,10 +438,10 @@ git push
 gh pr edit --add-label snapshot-update
 
 # ❌ Bad: Skipping local snapshot updates
-# (Linux snapshots might not match macOS)
+# (the macOS snapshots stay out of date)
 ```
 
-### 5. One Label Per PR Lifecycle
+### 4. Let the Workflow Finish
 
 ```bash
 # ✅ Good: Add label once, let workflow complete
@@ -478,10 +461,11 @@ gh pr edit --add-label snapshot-update  # Confusing!
 The workflow requires specific permissions:
 
 - `contents: write` - Needed to push snapshot commits
+- `packages: read` - Needed to install packages
 - `pull-requests: write` - Needed to comment on PR
 - `actions: write` - Needed to trigger follow-up workflow
 
-These are scoped to the workflow only and don't affect repository permissions.
+These are set on the `update-linux-snapshots` job only and don't affect repository permissions.
 
 ### Automated Commits
 
@@ -491,44 +475,43 @@ Commits are made by `github-actions[bot]`:
 Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
 ```
 
-These commits are signed by GitHub and can be verified.
+The job creates them with `git commit`, without a signature.
 
 ### Token Scope
 
-`GITHUB_TOKEN` is automatically provided by GitHub Actions with minimal required permissions. No manual token configuration needed.
+`GITHUB_TOKEN` is provided by GitHub Actions, with the permissions of the job. No manual token configuration needed.
 
 ## Related Documentation
 
 - [Playwright README](../README.md) - Commands, projects, and focused snapshot guides
 - [Docker Linux Snapshots](./docker-linux-snapshots.md) - Local Docker method
 - [Snapshot compression script](../scripts/compress-snapshots-manual.sh)
-- Playwright CT instructions are maintained internally
 
 ## FAQ
 
 **Q: How long does the workflow take?**  
-A: Typically 5-7 minutes total (3-4 min for snapshots + 2-3 min for tests).
+A: The snapshot job runs first, then the test job runs the whole suite again. The test job took about 12 minutes in the measured run (see `ci-cd.md`).
 
 **Q: Can I cancel the workflow?**  
 A: Yes, use `gh run cancel <run-id>` or cancel in GitHub UI. The label will still be removed.
 
-**Q: Will this work on forks?**  
-A: Yes, but the workflow must be enabled on the fork and permissions must be set correctly.
+**Q: Will this work for a pull request from a fork?**  
+A: No. The job pushes to a branch of this repository, and the token of a fork cannot write.
 
 **Q: Can I use this for multiple PRs simultaneously?**  
 A: Yes, each PR's workflow runs independently.
 
 **Q: What if I push new commits while the workflow is running?**  
-A: The workflow will complete on the original commit. Add the label again if needed.
+A: The push of the job is rejected when the branch has a newer commit. Add the label again.
 
 **Q: Does this use GitHub Actions minutes?**  
-A: Yes, approximately 10-15 minutes per workflow run (two jobs). Check your repository's Actions usage.
+A: Yes, two jobs run per snapshot update. Check your repository's Actions usage.
 
 **Q: Can I customize the commit message?**  
 A: Currently no, but you can modify the workflow file to change it.
 
 **Q: Why skip tests when adding the label?**  
-A: To avoid race conditions. Tests would fail because snapshots don't exist yet. After snapshots are committed, tests run automatically.
+A: They would run on the old snapshots. After snapshots are committed, tests run automatically.
 
 **Q: What if the workflow_dispatch trigger fails?**  
 A: Non-critical - tests will still run on the next push or PR sync. The workflow logs a warning but doesn't fail.

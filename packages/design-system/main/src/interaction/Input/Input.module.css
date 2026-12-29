@@ -69,17 +69,6 @@
 }
 
 /* ========================================== */
-/* DISABLED */
-/* ========================================== */
-
-.disabled {
-  background-color: var(--lufa-component-input-background-disabled);
-  color: var(--lufa-component-input-text-disabled);
-  border-color: var(--lufa-component-input-border-disabled);
-  cursor: var(--lufa-component-input-state-disabled-cursor);
-}
-
-/* ========================================== */
 /* FULLWIDTH */
 /* ========================================== */
 
@@ -91,6 +80,14 @@
 /* ========================================== */
 /* STANDALONE SELECTORS */
 /* ========================================== */
+
+/* Disabled through a native ancestor, e.g. <fieldset disabled> */
+.input:disabled {
+  background-color: var(--lufa-component-input-background-disabled);
+  color: var(--lufa-component-input-text-disabled);
+  border-color: var(--lufa-component-input-border-disabled);
+  cursor: var(--lufa-component-input-state-disabled-cursor);
+}
 
 /* Placeholder text color */
 .input::placeholder {
@@ -108,4 +105,36 @@
 .input.error:focus-visible {
   border-color: var(--lufa-component-input-focus-error-border);
   box-shadow: var(--lufa-component-input-focus-error-shadow);
+}
+
+/* Hover */
+.input:hover:not(:disabled):not(:focus-visible):not(.error) {
+  border-color: var(--lufa-component-input-border-hover);
+}
+
+/* Invalid — a second line inside the border, so that color is not the only cue */
+.input.error:not(:disabled):not(:focus-visible) {
+  outline: var(--lufa-component-input-border-width) solid var(--lufa-component-input-border-error);
+  outline-offset: calc(-2 * var(--lufa-component-input-border-width));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Reduced motion — no state transition */
+  .input {
+    transition: none;
+  }
+}
+
+/* Read-only — a line style, not a color */
+.input[readonly]:not(:disabled) {
+  border-style: dashed;
+}
+
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
+
+.input[hidden],
+.fullWidth[hidden] {
+  display: none;
 }

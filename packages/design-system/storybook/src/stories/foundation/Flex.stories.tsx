@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Flex } from '@grasdouble/lufa_design-system';
@@ -25,7 +25,7 @@ const meta = {
     },
     justify: {
       control: 'select',
-      options: ['start', 'end', 'center', 'between', 'around', 'evenly'],
+      options: ['start', 'center', 'end', 'space-between', 'space-around', 'space-evenly'],
       description: 'The justify-content property',
     },
     wrap: {

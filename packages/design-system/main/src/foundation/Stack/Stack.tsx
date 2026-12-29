@@ -2,7 +2,8 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
-import type { SemanticSpacing } from '../../utils/component-values';
+import type { LayoutAlign, LayoutJustify, SemanticSpacing } from '../../utils/component-values';
+import type { WithElementRef } from '../../utils/polymorphic';
 import type { ResponsiveValue, ResponsiveVisibilityProps } from '../../utils/responsive-visibility';
 import { getResponsiveLayoutClasses } from '../../utils/responsive-layout';
 import { getResponsiveVisibilityClasses } from '../../utils/responsive-visibility';
@@ -70,22 +71,6 @@ import styles from './Stack.module.css';
 type DirectionValue = 'vertical' | 'horizontal';
 
 /**
- * Spacing values based on semantic tokens
- * Maps to: gap using --semantic-ui-spacing-{value}
- */
-/**
- * Alignment of children on cross-axis
- * Maps to: align-items
- */
-type AlignValue = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
-
-/**
- * Justification of children on main-axis
- * Maps to: justify-content
- */
-type JustifyValue = 'start' | 'center' | 'end' | 'space-between' | 'space-around' | 'space-evenly';
-
-/**
  * Stack component props
  *
  * Generic type T allows proper typing when using `as` prop
@@ -115,13 +100,13 @@ export type StackProps<T extends ElementType = 'div'> = {
    * Alignment of children on cross-axis
    * @default 'stretch'
    */
-  align?: AlignValue;
+  align?: LayoutAlign;
 
   /**
    * Justification of children on main-axis
    * @default 'start'
    */
-  justify?: JustifyValue;
+  justify?: LayoutJustify;
 
   /**
    * Whether to wrap children when they overflow
@@ -253,6 +238,6 @@ const StackImpl = <T extends ElementType = 'div'>(
 
 // Forward ref with generic type support and displayName
 export const Stack = forwardRef(StackImpl) as (<T extends ElementType = 'div'>(
-  props: StackComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, StackComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Stack.displayName = 'Stack';

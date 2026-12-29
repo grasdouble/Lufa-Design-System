@@ -31,7 +31,7 @@ export default function DemoSite() {
       {/* Header / Navigation */}
       <Box as="header" className={styles.demoHeader}>
         <Container size="xl">
-          <Flex justify="between" align="center">
+          <Flex justify="space-between" align="center">
             <Text as="h1" variant="h3" weight="bold">
               ⚡ Lufa Platform
             </Text>
@@ -85,7 +85,7 @@ export default function DemoSite() {
               </Cluster>
               <Cluster spacing="compact">
                 <Text variant="body-small" color="secondary">
-                  ✓ 50+ Components
+                  ✓ 40+ Components
                 </Text>
                 <Text variant="body-small" color="secondary">
                   ✓ 11 Themes
@@ -239,7 +239,7 @@ export default function DemoSite() {
                 <Box padding="comfortable">
                   <Stack direction="vertical" spacing="comfortable">
                     <Stack direction="vertical" spacing="compact">
-                      <Flex justify="between" align="center">
+                      <Flex justify="space-between" align="center">
                         <Text variant="h3" weight="bold">
                           Pro
                         </Text>
@@ -419,7 +419,7 @@ export default function DemoSite() {
 
             <Divider />
 
-            <Flex justify="between" align="center">
+            <Flex justify="space-between" align="center">
               <Text variant="body-small" color="secondary">
                 © 2026 Lufa Design System. All rights reserved.
               </Text>

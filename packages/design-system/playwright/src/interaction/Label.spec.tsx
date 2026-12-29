@@ -1,37 +1,53 @@
-import AxeBuilder from '@axe-core/playwright';
+/**
+ * Label Component - Playwright Component Tests
+ *
+ * The element contract (tag, ref, HTML attributes, class name) is covered in ElementContract.spec.tsx.
+ */
+
 import { expect, test } from '@playwright/experimental-ct-react';
 
 import { Input, Label } from '@grasdouble/lufa_design-system';
 
+import { expectAccessibleInEveryMode } from '../support/contrast';
+import { expectStyle, token } from '../support/styles';
+
 test.describe('Label', () => {
-  test('should pass a11y checks', async ({ mount, page }) => {
-    await mount(<Label>Accessible Label</Label>);
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test('should render correctly', async ({ mount }) => {
-    const component = await mount(<Label>Label Text</Label>);
-    await expect(component).toBeVisible();
-    await expect(component).toHaveText('Label Text');
-  });
-
-  test('should associate with input via htmlFor', async ({ mount }) => {
+  test('should use the label tokens', async ({ mount }) => {
     const component = await mount(
-      <>
-        <Label htmlFor="test-input">Test Label</Label>
-        <Input id="test-input" />
-      </>
+      <div>
+        <Label>Email</Label>
+      </div>
     );
-    await expect(component.getByText('Test Label')).toBeVisible();
-    await expect(component.getByLabel('Test Label')).toBeVisible();
+    await expectStyle(component.locator('label'), {
+      display: 'block',
+      'font-size': token('component-input-label-font-size'),
+      'font-weight': token('component-input-label-font-weight'),
+      color: token('component-input-label-color'),
+      'margin-bottom': token('component-input-label-spacing'),
+    });
   });
 
-  test('should support polymorphism', async ({ mount }) => {
-    const component = await mount(<Label as="span">Span Label</Label>);
-    await expect(component).toHaveText('Span Label');
+  test('should name its control and focus it when clicked', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        <Label htmlFor="email">Email</Label>
+        <Input id="email" />
+      </div>
+    );
+    const input = component.getByRole('textbox', { name: 'Email', exact: true });
+    await expect(input).not.toBeFocused();
+    await component.getByText('Email').click();
+    await expect(input).toBeFocused();
+  });
+
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
+    await mount(
+      <div>
+        <Label htmlFor="email">Email</Label>
+        <Input id="email" />
+      </div>
+    );
+    await expectAccessibleInEveryMode(page);
   });
 });
 

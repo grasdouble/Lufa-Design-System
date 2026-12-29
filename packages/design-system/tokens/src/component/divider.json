@@ -11,6 +11,7 @@
               "lufa": {
                 "category": "divider",
                 "useCase": "Light structural separation, barely-there dividers",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -39,6 +40,7 @@
               "lufa": {
                 "category": "divider",
                 "useCase": "Standard section separators",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -67,6 +69,7 @@
               "lufa": {
                 "category": "divider",
                 "useCase": "Mid-level section breaks, panel separators",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -95,6 +98,7 @@
               "lufa": {
                 "category": "divider",
                 "useCase": "Major section breaks, header/footer borders",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -123,6 +127,7 @@
               "lufa": {
                 "category": "divider",
                 "useCase": "Maximum visual emphasis, page-level dividers",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }

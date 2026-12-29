@@ -310,7 +310,7 @@ These components should have **fixed semantic variants** for design consistency.
 ### TypeScript Errors?
 
 1. **Ensure types are exported** from component
-2. **Rebuild types**: `pnpm build:types`
+2. **Rebuild types**: `pnpm build`
 3. **Restart TypeScript server** in your IDE
 
 ### CSS Not Loading?

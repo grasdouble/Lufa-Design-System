@@ -4,7 +4,11 @@ import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { getContrastRatio } from '../../cli/src/utils/wcag.js';
+import type { TokenMap } from '../../cli/src/utils/cascade.js';
+import type { ThemeMode } from '../../cli/src/utils/parse-css.js';
+import { cascadeTokens, loadBaseTokens, tokenValues } from '../../cli/src/utils/cascade.js';
+import { parseThemeCSSContent, resolveCSSVarValue } from '../../cli/src/utils/parse-css.js';
+import { getContrastRatio, legibleDisabledContrast } from '../../cli/src/utils/wcag.js';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const packageDir = resolve(currentDir, '..');
@@ -121,6 +125,56 @@ function assertContrast(foreground: string, background: string, minimum: number,
   assert.notEqual(ratio, null, `${context} uses an unsupported color`);
   assert.ok(ratio >= minimum, `${context} is ${ratio.toFixed(2)}:1; expected at least ${minimum}:1`);
 }
+
+const modes: ThemeMode[] = ['light', 'dark', 'high-contrast'];
+
+/** Theme files by name, plus the default theme, which is the base tokens alone. */
+const themeSources = new Map([
+  ['default', ''],
+  ...readdirSync(srcDir)
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => [file.replace(/\.css$/, ''), readFileSync(resolve(srcDir, file), 'utf8')] as const),
+]);
+
+const cascadeTheme = (css: string, mode: ThemeMode) =>
+  cascadeTokens(loadBaseTokens(), mode, parseThemeCSSContent(css).get(mode) ?? []);
+
+function contrastBetween(tokens: TokenMap, foreground: string, background: string): number {
+  const [text, surface] = [foreground, background].map((name) => resolveCSSVarValue(`var(--lufa-${name})`, tokens));
+  const ratio = text && surface ? getContrastRatio(text, surface) : null;
+  assert.ok(ratio !== null, `Cannot compare ${foreground} with ${background}`);
+  return ratio;
+}
+
+void test('every declaration of a theme takes effect in every mode it applies to', () => {
+  const lost: string[] = [];
+  for (const [theme, css] of themeSources) {
+    for (const mode of modes) {
+      const winners = cascadeTheme(css, mode);
+      const declared = new Set((parseThemeCSSContent(css).get(mode) ?? []).map(({ name }) => name));
+      for (const name of declared) {
+        if (!winners.get(name)?.fromTheme) lost.push(`${theme}/${mode} ${name}`);
+      }
+    }
+  }
+  assert.deepEqual(lost, []);
+});
+
+void test('disabled text stays legible, and weaker than secondary content', () => {
+  const problems: string[] = [];
+  for (const [theme, css] of themeSources) {
+    for (const mode of modes) {
+      const tokens = tokenValues(cascadeTheme(css, mode));
+      const surface = 'semantic-interactive-background-disabled';
+      const disabled = contrastBetween(tokens, 'semantic-interactive-text-disabled', surface);
+      const tertiary = contrastBetween(tokens, 'semantic-ui-text-tertiary', surface);
+      if (disabled < legibleDisabledContrast(mode) || disabled >= tertiary) {
+        problems.push(`${theme}/${mode} is ${disabled.toFixed(2)}:1; tertiary text is ${tertiary.toFixed(2)}:1`);
+      }
+    }
+  }
+  assert.deepEqual(problems, []);
+});
 
 void test('audited themes override every outline variant active border in every mode', () => {
   for (const [theme, modes] of Object.entries(auditedThemes)) {

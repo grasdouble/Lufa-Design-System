@@ -5,7 +5,7 @@ Command-line tools for validating custom themes in the Lufa Design System.
 The CLI validates themes for:
 
 - **Completeness** - All metadata-defined tokens for the selected theme level are present in every mode
-- **Accessibility** - WCAG AA contrast ratios
+- **Accessibility** - WCAG AA contrast ratios, AAA for text in high-contrast mode
 - **Format** - Valid CSS syntax and values
 - **Multi-mode support** - Light, dark, and high-contrast themes
 

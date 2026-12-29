@@ -1,39 +1,88 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { ContainerProps } from '@grasdouble/lufa_design-system';
 import { Container } from '@grasdouble/lufa_design-system';
 
+import type { PropCase } from '../support/styles';
+import { expectAccessibleInEveryMode } from '../support/contrast';
+import { casesFor, expectStyles, SPACING_OR_NONE, token } from '../support/styles';
+
+const containerCases = casesFor<ContainerProps>();
+const DEFAULT_PADDING = `0px ${token('component-container-padding-default')}`;
+
+const CASES: PropCase<ContainerProps>[] = [
+  { id: 'default', props: {}, styles: { padding: DEFAULT_PADDING } },
+  { id: 'fluid', props: { fluid: true }, styles: { 'max-width': '100%' } },
+  ...containerCases(
+    'size',
+    {
+      xs: token('component-container-max-width-xs'),
+      sm: token('component-container-max-width-sm'),
+      md: token('component-container-max-width-md'),
+      lg: token('component-container-max-width-lg'),
+      xl: token('component-container-max-width-xl'),
+      '2xl': token('component-container-max-width-2xl'),
+    },
+    'max-width'
+  ),
+  ...containerCases('paddingInline', SPACING_OR_NONE, (value) => ({ padding: `0px ${value}` })),
+  ...containerCases('paddingBlock', SPACING_OR_NONE, (value) => ({
+    'padding-top': value,
+    'padding-bottom': value,
+    'padding-inline': token('component-container-padding-default'),
+  })),
+];
+
 test.describe('Container', () => {
-  test('should render content correctly', async ({ mount }) => {
-    const component = await mount(<Container>Content</Container>);
-    await expect(component).toBeVisible();
-    await expect(component).toHaveText('Content');
+  test('should apply every prop value', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        {CASES.map(({ id, props }) => (
+          <Container key={id} data-testid={id} {...props} />
+        ))}
+      </div>
+    );
+    await expectStyles(component, CASES);
   });
 
-  test('should render as a different element', async ({ mount }) => {
-    const component = await mount(<Container as="section">Content</Container>);
-    // Check if the underlying HTML tag is a section
-    // Playwright locator resolves to the element handle
-    const tagName = await component.evaluate((el) => el.tagName.toLowerCase());
-    expect(tagName).toBe('section');
+  test('should never be wider than its parent, whatever its padding', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ width: '400px' }}>
+        <Container data-testid="default">Content</Container>
+        <Container fluid data-testid="fluid">
+          Content
+        </Container>
+        <Container size="md" paddingInline="spacious" data-testid="padded">
+          Content
+        </Container>
+      </div>
+    );
+    const parent = (await component.boundingBox())!;
+    for (const id of ['default', 'fluid', 'padded']) {
+      const box = (await component.getByTestId(id).boundingBox())!;
+      expect(box.x).toBeCloseTo(parent.x, 1);
+      expect(box.width).toBeCloseTo(400, 1);
+    }
   });
 
-  test('should have max-width class when size is provided', async ({ mount }) => {
-    const component = await mount(<Container size="md">Content</Container>);
-    // We check if the class containing 'size-md' is present.
-    // Since we use CSS modules, the actual class name might be mangled, but the regex match is safer if we knew the format.
-    // However, visual regression is better for verifying styles.
-    // Here we just check visibility to ensure no crash.
-    await expect(component).toBeVisible();
+  test('should constrain its width, padding included, and stay centered when size is provided', async ({ mount }) => {
+    const component = await mount(
+      <div style={{ width: '400px' }}>
+        <Container size="xs" data-testid="container">
+          Content
+        </Container>
+      </div>
+    );
+    const parent = (await component.boundingBox())!;
+    const box = (await component.getByTestId('container').boundingBox())!;
+    expect(box.width).toBeCloseTo(320, 1);
+    expect(box.x - parent.x).toBeCloseTo(40, 1);
   });
 
-  test('should pass a11y checks', async ({ mount, page }) => {
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
     await mount(<Container>Accessible Content</Container>);
 
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
+    await expectAccessibleInEveryMode(page);
   });
 });
 

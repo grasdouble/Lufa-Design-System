@@ -10,6 +10,21 @@
             "lufa": {
               "category": "interactive",
               "useCase": "Focus indicators, keyboard navigation rings, accessibility focus states",
+              "contrastWith": [
+                "semantic.ui.background.page",
+                "semantic.ui.background.surface.default",
+                "semantic.ui.background.surface.raised",
+                "semantic.interactive.background.hover"
+              ],
+              "contrastWithByMode": {
+                "high-contrast": [
+                  "semantic.ui.background.success",
+                  "semantic.ui.background.error",
+                  "semantic.ui.background.warning",
+                  "semantic.ui.background.info"
+                ]
+              },
+              "contrastType": "ui",
               "themeable": true,
               "themeLevel": "extended"
             }

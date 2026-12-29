@@ -8,6 +8,7 @@ export default [
       '**/*.config.mjs',
       'scripts/**/*.cjs',
       'scripts/**/*.js',
+      'scripts/**/fixtures/**',
       'vite.config.ts',
       '*.config.ts',
     ],
@@ -23,7 +24,7 @@ export default [
   },
   {
     // Enforce: Do not import token JS/TS exports in component files
-    files: ['src/components/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -34,8 +35,8 @@ export default [
               message:
                 '❌ Do not import token JS/TS exports in React components.\n\n' +
                 '✅ Use CSS Modules with CSS custom properties instead:\n' +
-                '   .button { color: var(--lufa-primitive-color-blue-600); }\n\n' +
-                '📚 See: packages/design-system/tokens/docs/USAGE_GUIDELINES.md',
+                '   .button { color: var(--lufa-semantic-ui-text-primary); }\n\n' +
+                '📚 See: packages/design-system/tokens/_docs/USAGE.md',
             },
           ],
         },

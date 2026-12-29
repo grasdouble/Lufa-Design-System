@@ -11,14 +11,7 @@ This guide helps you upgrade between major versions of the Lufa Design System. E
 
 ## Current Version Status
 
-The Lufa Design System is currently in **beta** (v0.x.x). During the beta phase:
-
-- APIs may change without a major version bump
-- We strive to minimize breaking changes but cannot guarantee stability
-- Each minor version (0.x.0) may include breaking changes
-- Patch versions (0.0.x) should be safe to upgrade
-
-**v1.0.0 Release**: Once we reach v1.0.0, we will follow [Semantic Versioning](https://semver.org/), and breaking changes will only occur in major versions.
+The Lufa Design System is published, and its packages have separate version numbers. They follow [Semantic Versioning](https://semver.org/): breaking changes come with a major version. The [Changelog](../changelog.md) page links to the release notes of each package.
 
 ## When to Migrate
 
@@ -46,7 +39,7 @@ Before upgrading, always check the [Changelog](../changelog.md) for:
 # Update to the latest version
 pnpm update @grasdouble/lufa_design-system
 
-# Or install a specific version
+# Or install a specific version (needs the GitHub Packages registry, see Installation)
 pnpm add @grasdouble/lufa_design-system@0.6.0
 ```
 
@@ -73,30 +66,9 @@ Follow the migration instructions for your specific version upgrade below.
 
 ## Version Migration Guides
 
-### Migrating to v1.0.0 (Future)
+For the breaking changes of each major version, read the [changelog of the package](../changelog.md).
 
-> 📋 This section will be populated when v1.0.0 is released.
-
-Once we reach v1.0.0, we will provide:
-
-- Complete list of breaking changes from v0.x.x
-- Code examples for common migration scenarios
-- Automated migration tools (if applicable)
-- Timeline for deprecation warnings
-
-**Expected v1.0.0 Changes:**
-
-While we're still in beta, here are some potential breaking changes we're considering for v1.0.0:
-
-- Standardization of prop naming conventions
-- Removal of deprecated components and props
-- Refinement of the token naming system
-- Updates to component composition patterns
-- Improved TypeScript type definitions
-
-## Beta Version Changes (v0.x.x)
-
-### v0.6.0 (Latest)
+### v0.6.0
 
 > 📋 No breaking changes in this version. Safe to upgrade from v0.5.x.
 
@@ -184,7 +156,7 @@ import { Button, OldButton } from '@grasdouble/lufa_design-system';
 
 ## Deprecation Warnings
 
-During beta and after v1.0.0, we will warn you about deprecated features:
+If a deprecated feature shows a warning, replace it before the next major version:
 
 ```tsx
 // You'll see a console warning like:
@@ -212,12 +184,7 @@ During beta and after v1.0.0, we will warn you about deprecated features:
 
 > 🚧 Coming in the future
 
-We plan to provide automated migration tools (codemods) for major version upgrades:
-
-```bash
-# Future: Automated migration script
-pnpm dlx @grasdouble/lufa-migrate v0.x.x to v1.0.0
-```
+We plan to provide automated migration tools (codemods) for major version upgrades.
 
 These tools will:
 
@@ -248,7 +215,7 @@ If you encounter issues after upgrading:
 ### Quick Rollback
 
 ```bash
-# Revert to previous version
+# Revert to previous version (needs the GitHub Packages registry, see Installation)
 pnpm add @grasdouble/lufa_design-system@0.5.0
 ```
 
@@ -270,10 +237,10 @@ pnpm add @grasdouble/lufa_design-system@0.5.0
    {
      "dependencies": {
        // ✅ Safe: patch updates only
-       "@grasdouble/lufa_design-system": "~0.5.0",
+       "@grasdouble/lufa_design-system": "~4.1.0",
 
-       // ⚠️ Caution: minor updates (breaking changes in beta)
-       "@grasdouble/lufa_design-system": "^0.5.0",
+       // Minor and patch updates
+       "@grasdouble/lufa_design-system": "^4.1.0",
 
        // ❌ Avoid: can introduce breaking changes
        "@grasdouble/lufa_design-system": "*"

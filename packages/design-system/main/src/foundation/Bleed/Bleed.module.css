@@ -132,32 +132,10 @@
   margin-right: calc(50% - 50vw);
 }
 
-.inline-full-sm {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-}
+/* ========================================== */
+/* HIDDEN ATTRIBUTE */
+/* ========================================== */
 
-.inline-full-md {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-}
-
-.inline-full-lg {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-}
-
-.inline-full-xl {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-}
-
-.inline-full-2xl {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
+.bleed[hidden] {
+  display: none;
 }

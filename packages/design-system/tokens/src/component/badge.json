@@ -183,6 +183,7 @@
                 "subcategory": "variant",
                 "variant": "default",
                 "useCase": "Outlined default badges",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -230,6 +231,7 @@
                 "subcategory": "variant",
                 "variant": "success",
                 "useCase": "Outlined success badges",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -277,6 +279,7 @@
                 "subcategory": "variant",
                 "variant": "error",
                 "useCase": "Outlined error badges",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -324,6 +327,7 @@
                 "subcategory": "variant",
                 "variant": "warning",
                 "useCase": "Outlined warning badges",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }
@@ -371,6 +375,7 @@
                 "subcategory": "variant",
                 "variant": "info",
                 "useCase": "Outlined info badges",
+                "contrastType": "decorative",
                 "themeable": true,
                 "themeLevel": "advanced"
               }

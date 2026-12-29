@@ -5,11 +5,15 @@
  * checked for WCAG AA contrast.  Pairs are derived from two sources, in
  * priority order:
  *
- * 1. Explicit metadata: tokens carrying `extensions.lufa.contrastWith` (array
- *    of dot-notation token paths) and `extensions.lufa.contrastType`
- *    ("text" | "ui").  Set directly in the token source files for
- *    cross-namespace pairs and multi-background checks that cannot be inferred
- *    automatically.
+ * 1. Explicit metadata, set directly in the token source files under
+ *    `extensions.lufa`:
+ *    - `contrastWith`: dot-notation paths of the backgrounds to check in every mode.
+ *    - `contrastWithByMode`: extra backgrounds to check in one mode only, keyed by
+ *      mode name (e.g. the wider set of surfaces required in "high-contrast").
+ *    - `contrastType`: what the token is, which sets the required ratio
+ *      (see `requiredContrast` in `wcag.ts`):
+ *      "text" (default), "control-text" (label on a filled control), "ui", or
+ *      "decorative" (exempt from WCAG 1.4.11, so no pair is produced).
  *
  * 2. Dynamic inference: sibling-based algorithm that tries to find a
  *    `-background` sibling for any `-text` or `-border` token in the same
@@ -23,9 +27,12 @@
  * performed by `a11y.ts`.
  */
 
+import type { ThemeMode } from './parse-css.js';
+import type { ContrastType } from './wcag.js';
 import { camelToKebab, dotPathToCSSVarSuffix, loadTokenMetadata } from './token-metadata.js';
 
-type ColorPair = [string, string, 'text' | 'ui'];
+/** Foreground suffix, background suffix, kind of content, and the only mode to check (every mode when omitted). */
+export type ColorPair = [string, string, ContrastType, ThemeMode?];
 
 type TokenMetadata = {
   value: unknown;
@@ -33,7 +40,8 @@ type TokenMetadata = {
   extensions?: {
     lufa?: {
       contrastWith?: string[];
-      contrastType?: 'text' | 'ui';
+      contrastWithByMode?: Partial<Record<ThemeMode, string[]>>;
+      contrastType?: ContrastType | 'decorative';
     };
   };
 };
@@ -46,9 +54,10 @@ type TokenMetadata = {
 function extractFromMetadata(
   obj: Record<string, unknown>,
   prefix = ''
-): { colorPaths: string[]; explicitPairs: ColorPair[] } {
+): { colorPaths: string[]; explicitPairs: ColorPair[]; decorativePaths: string[] } {
   const colorPaths: string[] = [];
   const explicitPairs: ColorPair[] = [];
+  const decorativePaths: string[] = [];
 
   for (const [key, value] of Object.entries(obj)) {
     const kebabKey = camelToKebab(key);
@@ -59,24 +68,29 @@ function extractFromMetadata(
       if ('value' in token && token.type === 'color') {
         colorPaths.push(currentPath);
 
-        // Check for explicit contrastWith annotation
-        const lufaExt = token.extensions?.lufa;
-        if (lufaExt?.contrastWith && Array.isArray(lufaExt.contrastWith)) {
-          const contrastType = lufaExt.contrastType ?? 'text';
-          for (const bgDotPath of lufaExt.contrastWith) {
-            const bgSuffix = dotPathToCSSVarSuffix(bgDotPath);
-            explicitPairs.push([currentPath, bgSuffix, contrastType]);
+        const { contrastType = 'text', contrastWith = [], contrastWithByMode = {} } = token.extensions?.lufa ?? {};
+        if (contrastType === 'decorative') {
+          decorativePaths.push(currentPath);
+          continue;
+        }
+        for (const bgDotPath of contrastWith) {
+          explicitPairs.push([currentPath, dotPathToCSSVarSuffix(bgDotPath), contrastType]);
+        }
+        for (const [mode, bgDotPaths] of Object.entries(contrastWithByMode)) {
+          for (const bgDotPath of bgDotPaths) {
+            explicitPairs.push([currentPath, dotPathToCSSVarSuffix(bgDotPath), contrastType, mode as ThemeMode]);
           }
         }
       } else if (!('value' in token)) {
         const nested = extractFromMetadata(value as Record<string, unknown>, currentPath);
         colorPaths.push(...nested.colorPaths);
         explicitPairs.push(...nested.explicitPairs);
+        decorativePaths.push(...nested.decorativePaths);
       }
     }
   }
 
-  return { colorPaths, explicitPairs };
+  return { colorPaths, explicitPairs, decorativePaths };
 }
 
 /**
@@ -90,8 +104,10 @@ function extractFromMetadata(
  * - Skip: primitive and core namespaces
  * - Background pairing: replace -text or -border segment with -background in the same path
  *   If no such sibling exists → skip (handled by contrastWith annotations for cross-namespace cases)
+ * - Skip: annotated tokens. Their metadata is the full list of backgrounds, because a same-named
+ *   sibling can be wrong (an outline button is seen against the page, not its transparent fill).
  */
-function deriveSiblingPairs(colorTokenPaths: string[], explicitPairKeys: Set<string>): ColorPair[] {
+function deriveSiblingPairs(colorTokenPaths: string[], annotatedPaths: Set<string>): ColorPair[] {
   const tokenSet = new Set(colorTokenPaths);
   const pairs: ColorPair[] = [];
 
@@ -118,7 +134,7 @@ function deriveSiblingPairs(colorTokenPaths: string[], explicitPairKeys: Set<str
   ];
 
   for (const tokenPath of colorTokenPaths) {
-    if (SKIP_PATTERNS.some((p) => tokenPath.includes(p))) continue;
+    if (annotatedPaths.has(tokenPath) || SKIP_PATTERNS.some((p) => tokenPath.includes(p))) continue;
 
     let type: 'text' | 'ui' | null = null;
 
@@ -146,11 +162,7 @@ function deriveSiblingPairs(colorTokenPaths: string[], explicitPairKeys: Set<str
       .replace(/(.*)-border(-|$)/, '$1-background$2');
 
     if (bgCandidate !== tokenPath && tokenSet.has(bgCandidate)) {
-      const pairKey = `${tokenPath}|${bgCandidate}`;
-      // Only add if this pair isn't already covered by an explicit contrastWith annotation
-      if (!explicitPairKeys.has(pairKey)) {
-        pairs.push([tokenPath, bgCandidate, type]);
-      }
+      pairs.push([tokenPath, bgCandidate, type]);
     }
     // If no sibling background found → skip; cross-namespace cases are handled by contrastWith
   }
@@ -161,7 +173,7 @@ function deriveSiblingPairs(colorTokenPaths: string[], explicitPairKeys: Set<str
 /**
  * Build the final list of color pairs to check:
  * 1. Explicit pairs from contrastWith annotations (come first)
- * 2. Sibling-inferred pairs (fallback for tokens without contrastWith)
+ * 2. Sibling-inferred pairs (fallback for tokens without annotations)
  * Deduplication is handled by tracking seen (fg|bg) keys.
  */
 function buildColorPairs(explicitPairs: ColorPair[], siblingPairs: ColorPair[]): ColorPair[] {
@@ -187,11 +199,10 @@ export async function getColorPairsToCheck(): Promise<ColorPair[]> {
   try {
     const tokensMetadata = await loadTokenMetadata();
 
-    const { colorPaths, explicitPairs } = extractFromMetadata(tokensMetadata);
+    const { colorPaths, explicitPairs, decorativePaths } = extractFromMetadata(tokensMetadata);
 
-    // Build a set of explicit pair keys so sibling algo can skip already-covered pairs
-    const explicitPairKeys = new Set(explicitPairs.map(([fg, bg]) => `${fg}|${bg}`));
-    const siblingPairs = deriveSiblingPairs(colorPaths, explicitPairKeys);
+    const annotatedPaths = new Set([...explicitPairs.map(([foreground]) => foreground), ...decorativePaths]);
+    const siblingPairs = deriveSiblingPairs(colorPaths, annotatedPaths);
 
     return buildColorPairs(explicitPairs, siblingPairs);
   } catch (error) {

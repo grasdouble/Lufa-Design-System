@@ -1,19 +1,65 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/experimental-ct-react';
 
+import type { GridProps } from '@grasdouble/lufa_design-system';
 import { Grid } from '@grasdouble/lufa_design-system';
 
+import type { PropCase } from '../support/styles';
+import { expectAccessibleInEveryMode } from '../support/contrast';
+import { casesFor, expectStyles, SPACING_OR_NONE } from '../support/styles';
+
+const gridCases = casesFor<GridProps>();
+
+const CASES: PropCase<GridProps>[] = [
+  { id: 'default', props: {}, styles: { display: 'grid' } },
+  { id: 'inline', props: { inline: true }, styles: { display: 'inline-grid' } },
+  ...gridCases('gap', SPACING_OR_NONE, 'gap'),
+  ...gridCases('gapX', SPACING_OR_NONE, (value) => ({ gap: `normal ${value}` })),
+  ...gridCases('gapY', SPACING_OR_NONE, (value) => ({ gap: `${value} normal` })),
+  ...gridCases(
+    'align',
+    { start: 'start', end: 'end', center: 'center', baseline: 'baseline', stretch: 'stretch' },
+    'align-items'
+  ),
+  ...gridCases('justify', { start: 'start', end: 'end', center: 'center', stretch: 'stretch' }, 'justify-items'),
+];
+
 test.describe('Grid', () => {
-  test('should render properly', async ({ mount }) => {
+  test('should apply every prop value', async ({ mount }) => {
     const component = await mount(
-      <Grid columns={3}>
-        <div>1</div>
-        <div>2</div>
-        <div>3</div>
-      </Grid>
+      <div>
+        {CASES.map(({ id, props }) => (
+          <Grid key={id} data-testid={id} {...props} />
+        ))}
+      </div>
     );
-    await expect(component).toBeVisible();
-    await expect(component).toHaveCSS('display', 'grid');
+    await expectStyles(component, CASES);
+  });
+
+  test('should share the width equally between columns, whatever their content', async ({ mount }) => {
+    const counts = [1, 2, 3, 4, 5, 6, 12] as const;
+    const component = await mount(
+      <div style={{ width: '600px' }}>
+        {counts.map((columns) => (
+          <Grid key={columns} columns={columns} data-testid={`${columns}`}>
+            <div style={{ overflow: 'hidden' }}>{'unbreakable'.repeat(50)}</div>
+            {Array.from({ length: columns }, (_, index) => (
+              <div key={index}>{index}</div>
+            ))}
+          </Grid>
+        ))}
+      </div>
+    );
+    for (const columns of counts) {
+      const cells = await component
+        .getByTestId(`${columns}`)
+        .evaluate((grid) =>
+          [...grid.children].map((cell) => cell.getBoundingClientRect()).map(({ x, y, width }) => ({ x, y, width }))
+        );
+      const firstRow = cells.filter((cell) => cell.y === cells[0].y);
+      expect(firstRow).toHaveLength(columns);
+      for (const cell of cells) expect(cell.width).toBeCloseTo(600 / columns, 1);
+      expect(cells[columns].x).toBe(cells[0].x);
+    }
   });
 
   test('supports responsive column counts at DS breakpoints', async ({ mount, page }) => {
@@ -55,16 +101,13 @@ test.describe('Grid', () => {
       .toBe(1);
   });
 
-  test('should pass a11y checks', async ({ mount, page }) => {
+  test('should pass axe in every mode of the default theme', async ({ mount, page }) => {
     await mount(
       <Grid>
         <span>Content</span>
       </Grid>
     );
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-      .analyze();
-    expect(accessibilityScanResults.violations).toEqual([]);
+    await expectAccessibleInEveryMode(page);
   });
 });
 

@@ -3,6 +3,7 @@ import { forwardRef } from 'react';
 import { clsx } from 'clsx';
 
 import type { SemanticSpacing } from '../../utils/component-values';
+import type { WithElementRef } from '../../utils/polymorphic';
 import type { ResponsiveVisibilityProps } from '../../utils/responsive-visibility';
 import { getResponsiveVisibilityClasses } from '../../utils/responsive-visibility';
 import styles from './Box.module.css';
@@ -404,6 +405,6 @@ const BoxImpl = <T extends ElementType = 'div'>(
 
 // Forward ref with generic type support and displayName
 export const Box = forwardRef(BoxImpl) as (<T extends ElementType = 'div'>(
-  props: BoxComponentProps<T> & { ref?: React.Ref<React.ComponentRef<T>> }
+  props: WithElementRef<T, BoxComponentProps<T>>
 ) => React.ReactElement) & { displayName?: string };
 Box.displayName = 'Box';

@@ -23,43 +23,33 @@ test.describe('[Component]', () => {
 
 ## PATTERN: VISUAL_REGRESSION
 
-Snapshot testing for visual consistency.
+One snapshot with all the variants. Keep the name `Visual Regression`: the `chromium-dark` project selects the tests with it.
 
 ```typescript
-test.describe('[Component] Visuals', () => {
-  test('should match snapshot - default', async ({ mount }) => {
-    const component = await mount(<[Component] />);
-    await expect(component).toHaveScreenshot();
-  });
-
-  test('should match snapshot - variants', async ({ mount }) => {
+test.describe('Visual Regression', () => {
+  test('should match snapshot for all variants', async ({ mount }) => {
     const component = await mount(
-      <div style={{ padding: 20 }}>
+      <div style={{ padding: '32px', background: 'var(--lufa-semantic-ui-background-page)' }}>
         <[Component] variant="primary" />
         <div style={{ height: 10 }} />
         <[Component] variant="secondary" />
       </div>
     );
-    await expect(component).toHaveScreenshot();
+    await expect(component).toHaveScreenshot('[component]-all-variants.png');
   });
 });
 ```
 
 ## PATTERN: ACCESSIBILITY (AXE)
 
-Automated a11y check using axe-core integration.
+Automated check with axe, in every mode of the default theme.
 
 ```typescript
-import AxeBuilder from '@axe-core/playwright';
+import { expectAccessibleInEveryMode } from '../support/contrast';
 
-test('should not have accessibility violations', async ({ mount, page }) => {
+test('should have no axe violation in any mode', async ({ mount, page }) => {
   await mount(<[Component]>Accessible Content</[Component]>);
-
-  const accessibilityScanResults = await new AxeBuilder({ page })
-    .disableRules(['page-has-heading-one', 'landmark-one-main', 'region'])
-    .analyze();
-
-  expect(accessibilityScanResults.violations).toEqual([]);
+  await expectAccessibleInEveryMode(page);
 });
 ```
 
@@ -68,13 +58,12 @@ test('should not have accessibility violations', async ({ mount, page }) => {
 Testing interactive states (hover, focus, disabled).
 
 ```typescript
-test('should handle disabled state', async ({ mount }) => {
-  const component = await mount(<[Component] disabled onClick={() => {}} />);
+test('should not call the handler when disabled', async ({ mount }) => {
+  let clicks = 0;
+  const component = await mount(<[Component] disabled onClick={() => (clicks += 1)} />);
 
   await component.click({ force: true });
-  // Assert click handler was NOT called (requires spy/mock if strictly needed,
-  // or check visual state classes)
-  await expect(component).toHaveAttribute('aria-disabled', 'true');
-  await expect(component).toHaveCSS('cursor', 'not-allowed');
+  expect(clicks).toBe(0);
+  await expect(component).toBeDisabled();
 });
 ```

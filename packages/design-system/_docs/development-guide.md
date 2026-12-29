@@ -1,9 +1,6 @@
 # Lufa Design System - Development Guide
 
-**Generated:** 2026-01-24  
-**Version:** 0.6.0  
-**Workflow:** BMM Document Project - Deep Scan  
-**Agent:** Mary (Business Analyst)
+Setup and daily work on the design system. The exact versions of the tools are in `.tool-versions` and in the `package.json` files.
 
 ---
 
@@ -26,23 +23,17 @@
 
 ### Required Tools
 
-| Tool        | Version       | Purpose            | Installation                       |
-| ----------- | ------------- | ------------------ | ---------------------------------- |
-| **Node.js** | 25.2.1        | JavaScript runtime | [nodejs.org](https://nodejs.org)   |
-| **pnpm**    | 12.4.2        | Package manager    | `asdf install pnpm 12.4.2`         |
-| **Git**     | Latest stable | Version control    | [git-scm.com](https://git-scm.com) |
+| Tool        | Version          | Purpose            | Installation                       |
+| ----------- | ---------------- | ------------------ | ---------------------------------- |
+| **Node.js** | `.tool-versions` | JavaScript runtime | `asdf install nodejs`              |
+| **pnpm**    | `.tool-versions` | Package manager    | `asdf install pnpm`                |
+| **Git**     | Latest stable    | Version control    | [git-scm.com](https://git-scm.com) |
 
 ### Version Management
 
 **Using `.tool-versions`:**
 
-The project uses `.tool-versions` (asdf format) to lock Node.js and pnpm versions:
-
-```
-# .tool-versions
-nodejs 26.8.1
-pnpm 12.4.2
-```
+The project uses `.tool-versions` (asdf format), at the root of the repository, to lock the Node.js and pnpm versions.
 
 **Recommended:** Use [asdf](https://asdf-vm.com) to install both pinned tools automatically.
 
@@ -74,24 +65,20 @@ pnpm install
 - Installs dependencies for all 7 design system packages
 - Sets up workspace symlinks (`workspace:^` protocol)
 - Installs Git hooks (Husky)
-- Configures lint-staged for pre-commit checks
-
-**Expected duration:** 2-3 minutes (first time)
+- Enables the pre-commit checks (lint-staged)
 
 ### 3. Build All Packages
 
 ```bash
-# Build in correct order (tokens → main → storybook → docusaurus)
+# Build in correct order (tokens → themes → main → storybook → docusaurus)
 pnpm ds:all:build
 ```
 
 **Why this is required:**
 
-- Tokens package generates CSS and TypeScript files used by main
+- Tokens package generates the CSS that main includes
 - Main package must be built before Storybook can import components
-- Storybook build depends on compiled component bundles
-
-**Expected duration:** 60-90 seconds (full build)
+- Storybook and Docusaurus import the built components, themes and tokens
 
 ### 4. Verify Setup
 
@@ -100,10 +87,13 @@ pnpm ds:all:build
 pnpm ds:all:lint
 
 # Check formatting
-pnpm ds:all:prettier
+pnpm ds:all:prettier:check
 
-# Run tests (optional - requires snapshots)
-pnpm ds:test
+# Install the browsers of the tests (first run, and after an update of Playwright)
+pnpm --filter @grasdouble/lufa_design-system-playwright exec playwright install
+
+# Run the component tests
+pnpm ds:playwright:ci
 ```
 
 **Success criteria:**
@@ -126,36 +116,7 @@ pnpm ds:test
 - **Playwright Test for VSCode** - Test debugging
 - **GitHub Copilot** (optional) - AI assistance
 
-**VSCode Settings (`.vscode/settings.json`):**
-
-```json
-{
-  "editor.formatOnSave": true,
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": true
-  },
-  "typescript.tsdk": "node_modules/typescript/lib",
-  "files.associations": {
-    "*.css": "css"
-  }
-}
-```
-
-### Editor Configuration
-
-**EditorConfig** (`.editorconfig` in root):
-
-```ini
-root = true
-
-[*]
-charset = utf-8
-end_of_line = lf
-indent_style = space
-indent_size = 2
-insert_final_newline = true
-trim_trailing_whitespace = true
-```
+The settings of the repository are in `.vscode/settings.json`: they format and fix the files on save.
 
 ### Browser DevTools
 
@@ -182,7 +143,7 @@ pnpm ds:all:dev
 
 - `pnpm ds:main:dev` → Vite watch mode (rebuilds components on change)
 - `pnpm ds:storybook:dev` → Storybook server on http://localhost:6006
-- `pnpm ds:docusaurus:dev` → Docusaurus on http://localhost:3001
+- `pnpm ds:docusaurus:dev` → Docusaurus on http://localhost:3000
 
 **Use case:** Component development with live preview
 
@@ -199,13 +160,13 @@ pnpm ds:storybook:dev
 - Visual regression review
 - Theme testing
 
-**Startup time:** ~10 seconds (cold), <2 seconds (hot reload)
+Storybook reads `main/dist/`: build main first, or run `pnpm ds:main:dev` in another terminal.
 
 #### Component Testing UI
 
 ```bash
 # Interactive Playwright CT UI
-pnpm ds:test:ui
+pnpm ds:playwright:ui
 ```
 
 **Features:**
@@ -213,9 +174,9 @@ pnpm ds:test:ui
 - Time-travel debugging
 - Visual snapshot comparison
 - Watch mode (re-run on save)
-- Browser selection
+- Project selection
 
-**Port:** http://localhost:3100 (test server)
+The components are served on port 3100.
 
 ### Building Packages
 
@@ -226,9 +187,7 @@ pnpm ds:test:ui
 pnpm ds:all:build
 ```
 
-**Order:** Tokens → Primitives → Themes → Main → Storybook → Docusaurus
-
-**Duration:** 60-90 seconds
+**Order:** Tokens → Themes → Main → Storybook → Docusaurus. The CLI has its own build: `pnpm ds:cli:build`
 
 #### Incremental Builds
 
@@ -236,10 +195,13 @@ pnpm ds:all:build
 # Build only tokens
 pnpm ds:tokens:build
 
+# Build only the themes
+pnpm ds:themes:build
+
 # Build only main (requires tokens built first)
 pnpm ds:main:build
 
-# Build only Storybook (requires tokens + main)
+# Build only Storybook (requires tokens + themes + main)
 pnpm ds:storybook:build
 ```
 
@@ -255,7 +217,7 @@ pnpm ds:main:dev
 **How it works:**
 
 - Vite detects file changes
-- Rebuilds affected modules (~2 seconds)
+- Rebuilds the package
 - Updates `dist/` folder
 - Storybook hot-reloads if running concurrently
 
@@ -313,7 +275,7 @@ pnpm --filter @grasdouble/lufa_design-system add -D @types/react
 pnpm list --recursive --depth 0
 
 # List design system packages only
-pnpm list --recursive --depth 0 --filter "@grasdouble/lufa_design-system-*"
+pnpm list --recursive --depth 0 --filter "@grasdouble/lufa_design-system*"
 ```
 
 ### Dependency Updates and Reports
@@ -339,17 +301,17 @@ the outdated-dependency report in its job summary and as a downloadable artifact
 #### Running Tests
 
 ```bash
-# Run all component tests (Chromium only)
-pnpm ds:test
+# Run all component tests (projects from playwright-ct.config.ts)
+pnpm ds:playwright:ci
 
 # Run tests in interactive UI
-pnpm ds:test:ui
+pnpm ds:playwright:ui
 
-# Run tests for specific component
-pnpm ds:test -- Box.spec.tsx
+# Run tests for one spec file (path relative to the Playwright package)
+pnpm ds:playwright:ci src/foundation/Box.spec.tsx
 
-# Run tests with specific browser (when enabled)
-pnpm ds:test --project=firefox
+# Run Firefox tests (the firefox project runs only with CI or PLAYWRIGHT_FIREFOX=1)
+PLAYWRIGHT_FIREFOX=1 pnpm ds:playwright:ci --project=firefox
 ```
 
 #### Updating Visual Snapshots
@@ -364,18 +326,20 @@ pnpm ds:test --project=firefox
 
 ```bash
 # Update all snapshots
-pnpm ds:test:update-snapshots
+pnpm ds:playwright:update-snapshots
 
-# Update specific component snapshots
-pnpm ds:test:update-snapshots -- Box.spec.tsx
+# Update all snapshots of one spec file, then compress
+pnpm ds:playwright:ci src/foundation/Box.spec.tsx --update-snapshots=all && pnpm ds:playwright:compress-snapshots
 ```
 
 **⚠️ Important:** Visual snapshots are platform-specific. Use Docker for Linux snapshots:
 
 ```bash
-# Generate pixel-perfect Linux snapshots (for CI compatibility)
-pnpm ds:test:docker:update-snapshots-linux
+# Generate the Linux snapshots in a container
+pnpm ds:playwright:docker:update-snapshots-linux
 ```
+
+Read [the known limit of this script](../playwright/_docs/docker-linux-snapshots.md#compression) first. The simplest way is the [`snapshot-update` label](../playwright/_docs/snapshot-update.md) on the pull request.
 
 #### Snapshot Management
 
@@ -389,12 +353,7 @@ pnpm ds:playwright:compress-snapshots
 # Runs via lint-staged on `git commit`
 ```
 
-**Validation:**
-
-```bash
-# Validate snapshot system integrity
-pnpm ds:test:validate-system
-```
+Both need `oxipng`. Without it, the manual command fails, and the pre-commit hook skips the compression.
 
 ### Test Writing Guidelines
 
@@ -404,6 +363,7 @@ pnpm ds:test:validate-system
 // src/foundation/NewComponent.spec.tsx
 import { test, expect } from '@playwright/experimental-ct-react';
 import { NewComponent } from '@grasdouble/lufa_design-system';
+import { expectAccessibleInEveryMode } from '../support/contrast';
 
 test.describe('NewComponent', () => {
 
@@ -430,22 +390,17 @@ test.describe('NewComponent', () => {
   });
 
   // 4. Accessibility
-  test('is keyboard accessible', async ({ mount }) => {
-    const component = await mount(<NewComponent />);
-    await component.focus();
-    await expect(component).toBeFocused();
+  test('passes axe in every mode', async ({ mount, page }) => {
+    await mount(<NewComponent />);
+    await expectAccessibleInEveryMode(page);
   });
 
-  // 5. Visual Regression
-  test('matches snapshot - light mode', async ({ mount }) => {
-    const component = await mount(<NewComponent />);
-    await expect(component).toHaveScreenshot();
-  });
-
-  test('matches snapshot - dark mode', async ({ mount }) => {
-    document.documentElement.setAttribute('data-mode', 'dark');
-    const component = await mount(<NewComponent />);
-    await expect(component).toHaveScreenshot();
+  // 5. Visual Regression: `chromium-dark` runs the tests of this block in dark mode
+  test.describe('Visual Regression', () => {
+    test('renders all variants', async ({ mount }) => {
+      const component = await mount(<NewComponent />);
+      await expect(component).toHaveScreenshot('new-component-all-variants.png');
+    });
   });
 });
 ```
@@ -456,7 +411,7 @@ test.describe('NewComponent', () => {
 - Use accessible locators (`getByRole`, `getByLabel`)
 - Cover all component variants
 - Include keyboard navigation tests
-- Capture visual regressions in light + dark mode
+- Keep one screenshot with all the variants of a component, in a `Visual Regression` block
 
 ---
 
@@ -479,30 +434,30 @@ pnpm --filter @grasdouble/lufa_design-system lint --fix
 
 **Rules:**
 
-- TypeScript strict mode
-- React best practices
-- Accessibility checks (eslint-plugin-jsx-a11y)
-- Import order enforcement
+- Typed rules of `typescript-eslint`
+- React and React Hooks rules
+- In main, components cannot import the token package: they use the CSS variables
 
 ### Formatting
 
 ```bash
 # Format all design system packages
-pnpm ds:all:prettier
+pnpm ds:all:prettier:write
 
 # Format specific package
-pnpm ds:main:prettier
+pnpm --filter @grasdouble/lufa_design-system prettier:write
 
 # Check formatting (CI mode)
-pnpm --filter @grasdouble/lufa_design-system prettier --check
+pnpm --filter @grasdouble/lufa_design-system prettier:check
 ```
 
 **Configuration:** Uses `@grasdouble/lufa_config_prettier` (shared config)
 
 **Plugins:**
 
-- `prettier-plugin-packagejson` - Sorts package.json fields
 - `@ianvs/prettier-plugin-sort-imports` - Sorts imports
+
+`sort-package-json` sorts the `package.json` files, in the pre-commit hook.
 
 ### Pre-commit Hooks
 
@@ -510,18 +465,11 @@ pnpm --filter @grasdouble/lufa_design-system prettier --check
 
 Automatically runs on `git commit`:
 
-1. **lint-staged** - Runs linting/formatting on staged files only
-2. **Snapshot compression** - Compresses PNG snapshots (if changed)
+1. **ESLint and Prettier**, on the staged files
+2. **Type checking**, when a TypeScript file changes
+3. **Snapshot compression**, when a PNG snapshot changes
 
-**Configuration (`.lintstagedrc.json`):**
-
-```json
-{
-  "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
-  "*.{css,json,md}": ["prettier --write"],
-  "**/__snapshots__/**/*.png": ["bash packages/design-system/playwright/scripts/compress-snapshots-precommit.sh"]
-}
-```
+**Configuration:** the `lint-staged` field of each `package.json`.
 
 **Bypass (not recommended):**
 
@@ -532,10 +480,16 @@ git commit --no-verify -m "WIP: skip hooks"
 ### Validation Scripts
 
 ```bash
-# Validate token metadata (DTCG format compliance)
-pnpm validate:tokens
+# Validate the tokens (modes, metadata, references between levels)
+pnpm ds:tokens:validate:tokens
 
-# Validate AI documentation consistency
+# Validate the components (props, accessibility contracts, styles, client directives)
+pnpm ds:main:validate:components
+
+# Check that every referenced token exists
+pnpm ds:all:validate:token-usage
+
+# Validate the AI agent instructions
 pnpm validate:docs
 ```
 
@@ -593,8 +547,7 @@ git checkout -b feat/your-feature-name
 **Scopes (Design System):**
 
 - `tokens` - Token changes
-- `primitives` - Primitive components (Box, Stack, Text, Icon)
-- `components` - Interactive components (Button, Badge)
+- `components` - Components
 - `storybook` - Storybook stories
 - `playwright` - Component tests
 - `docusaurus` - Documentation site
@@ -604,7 +557,7 @@ git checkout -b feat/your-feature-name
 
 ```bash
 # Good commit messages
-git commit -m "feat(primitives): add Stack gap prop for flexible spacing"
+git commit -m "feat(components): add a wrap prop to Stack"
 git commit -m "fix(components): resolve Button disabled state hover issue"
 git commit -m "docs(storybook): add interactive examples for Box alignment"
 git commit -m "test(playwright): add visual regression tests for dark mode"
@@ -632,7 +585,7 @@ git commit -m "update"
      - **Description:** Explain what and why
      - **Screenshots:** For UI changes
      - **Related issues:** Reference issue numbers (`Closes #123`)
-     - **Changeset:** Include changeset if user-facing change
+     - **Changeset:** Include one for each changed package
 
 3. **Review checklist:**
    - ✅ All CI checks pass (build, lint, test)
@@ -651,7 +604,7 @@ git commit -m "update"
    ```
 
 5. **Merge:**
-   - Maintainer will squash and merge
+   - After one approval and the required checks, the pull request is squashed and merged
    - Delete feature branch after merge
 
 ---
@@ -666,13 +619,13 @@ Changesets are Markdown files that describe changes and trigger semantic version
 
 **When to create a Changeset:**
 
-- ✅ New component added
-- ✅ Component props added/changed
-- ✅ Token values changed
-- ✅ Bug fixes
-- ❌ Internal refactors (no user-facing change)
-- ❌ Documentation updates
-- ❌ Test additions
+Each package with a changed file needs a changeset, also the private ones (tests, Storybook, documentation). `AGENTS.md` has the full rules: grouping, names and prefixes.
+
+- `minor` for a new feature
+- `patch` for a fix, a refactor or documentation
+- `major` for a breaking change
+
+A check of the pull request fails when a changeset is missing. It ignores the Markdown files.
 
 ### Creating a Changeset
 
@@ -692,44 +645,26 @@ pnpm changeset
    ◉ @grasdouble/lufa_design-system-storybook
    ```
 
-2. **Choose version bump type:**
-   - **Major** (1.0.0 → 2.0.0) - Breaking changes
-     - Removed props
-     - Renamed components
-     - Changed default behavior
-   - **Minor** (0.5.0 → 0.6.0) - New features (backward compatible)
-     - New components
-     - New props (optional)
-     - New token values
-   - **Patch** (0.5.0 → 0.5.1) - Bug fixes
-     - Fixes regressions
-     - Corrects incorrect behavior
-     - No API changes
+2. **Choose version bump type** for each package: major, minor or patch
 
-3. **Write clear description:**
+3. **Write clear description**, with the type of the change first:
 
    ```markdown
-   # packages/design-system/.changeset/funny-panda-jump.md
-
+   ---
+   '@grasdouble/lufa_design-system': minor
+   '@grasdouble/lufa_design-system-storybook': patch
    ---
 
-   "@grasdouble/lufa_design-system": minor
-   "@grasdouble/lufa_design-system-storybook": patch
-
-   ---
-
-   Add `gap` prop to Stack component for flexible spacing control.
-
-   - Stack now accepts `gap` prop with values: xs, sm, md, lg, xl
-   - Defaults to `md` (previous hardcoded value)
-   - Updated Storybook stories with gap examples
+   feat: add a `wrap` prop to Stack
    ```
+
+   The file is in `.changeset/`, at the root of the repository. Give it a descriptive name, such as `add-stack-wrap.md`.
 
 4. **Commit changeset:**
 
    ```bash
    git add .changeset/
-   git commit -m "chore: add changeset for Stack gap prop"
+   git commit -m "chore: add changeset for Stack wrap prop"
    ```
 
 ### Version Bumping (Maintainers Only)
@@ -750,16 +685,15 @@ pnpm changeset version
 
 **GitHub Actions workflow** (`.github/workflows/global-release-changeset.yml`):
 
-1. Triggered manually from `main` branch
-2. Runs `pnpm changeset version` (if unpublished changesets exist)
-3. Runs `pnpm changeset publish`
-4. Publishes to GitHub Package Registry (`@grasdouble/*` scope)
+1. Runs on each push to `main`, or manually
+2. Builds all the packages
+3. Versions the packages from the changesets, or publishes the new versions to GitHub Packages
 
 **Manual publish (emergency only):**
 
 ```bash
 # Build all packages
-pnpm ds:all:build
+pnpm all:build
 
 # Publish (requires authentication)
 pnpm changeset publish
@@ -771,83 +705,30 @@ pnpm changeset publish
 
 ### Common Issues
 
-#### 1. "Cannot find module '@grasdouble/lufa_design-system-tokens'"
+[Build Configuration > Troubleshooting](./build-configuration.md#troubleshooting) covers the problems of the build: a package that does not resolve, variables without a value, a component that Storybook or the tests do not see.
 
-**Cause:** Tokens not built before main package
+#### 1. `pnpm install` fails
 
-**Solution:**
-
-```bash
-cd packages/design-system/tokens
-pnpm build
-cd ../main
-pnpm build
-```
-
-#### 2. "Vite build fails with peer dependency warnings"
-
-**Cause:** React externalized but not installed in consumer
-
-**Solution:** Ensure React is installed as peer dependency:
-
-```bash
-pnpm --filter @grasdouble/lufa_design-system add -D react react-dom
-```
-
-#### 3. "Storybook shows blank page"
-
-**Cause:** Missing CSS imports or components not built
-
-**Solution:**
-
-```bash
-# Rebuild main package
-pnpm ds:main:build
-
-# Check Storybook preview.tsx imports
-cat packages/design-system/storybook/.storybook/preview.tsx
-```
-
-#### 4. "Playwright tests fail with 'Component not found'"
-
-**Cause:** Component not exported from `main/src/index.ts`
-
-**Solution:**
-
-```typescript
-// packages/design-system/main/src/index.ts
-export { NewComponent, type NewComponentProps } from './components/NewComponent';
-```
-
-#### 5. "pnpm install fails with ENOENT"
-
-**Cause:** Corrupted pnpm cache
-
-**Solution:**
+**Solution:** Clear the store and the installed packages, then install again. Keep `pnpm-lock.yaml`:
 
 ```bash
 # Clear pnpm cache
 pnpm store prune
 
 # Reinstall
-rm -rf node_modules pnpm-lock.yaml
+pnpm clean:node_module
 pnpm install
 ```
 
-#### 6. "Visual regression tests fail on different OS"
+#### 2. "Visual regression tests fail on different OS"
 
 **Cause:** Pixel differences between macOS/Linux/Windows
 
-**Solution:**
+**Solution:** Each system has its own snapshots. Update the Linux ones with the [`snapshot-update` label](../playwright/_docs/snapshot-update.md)
 
-```bash
-# Use Docker to generate Linux snapshots (CI-compatible)
-pnpm ds:test:docker:update-snapshots-linux
-```
+#### 3. "Utility classes not generated"
 
-#### 7. "Utility classes not generated"
-
-**Cause:** `generate-utilities` script not run before build
+**Cause:** `generate-utilities` script not run, or the config of the component is not in its `COMPONENT_CONFIGS`
 
 **Solution:**
 
@@ -872,27 +753,19 @@ pnpm outdated --recursive
 # Check workspace protocol resolution
 pnpm why @grasdouble/lufa_design-system-tokens
 
-# Verify Node.js version
-node -v  # Should be 25.2.1
-
-# Verify pnpm version
-pnpm -v  # Should be 12.4.2
+# Compare the versions with .tool-versions
+node -v
+pnpm -v
 ```
 
 ### Getting Help
 
 **Resources:**
 
-- [Project README](../../README.md)
-- [CONTRIBUTING Guide](../../CONTRIBUTING.md)
+- [Design System README](../README.md)
 - [Storybook Stories](http://localhost:6006) (when running)
-- [Docusaurus Docs](http://localhost:3001) (when running)
-
-**Community:**
-
-- Open an issue on GitHub
-- Check existing issues for similar problems
-- Review POCs in `docs/POCs.md`
+- [Docusaurus Docs](http://localhost:3000) (when running)
+- [GitHub Issues](https://github.com/grasdouble/Lufa-Design-System/issues)
 
 ---
 
@@ -905,17 +778,17 @@ pnpm -v  # Should be 12.4.2
 pnpm ds:all:dev                 # Storybook + watch mode + docs
 
 # Run tests
-pnpm ds:test:ui                 # Interactive test UI
+pnpm ds:playwright:ui           # Interactive test UI
 
 # Code quality
 pnpm ds:all:lint                # Check linting
-pnpm ds:all:prettier            # Format code
+pnpm ds:all:prettier:write      # Format code
 ```
 
 ### Building
 
 ```bash
-pnpm ds:all:build               # Full build (tokens → main → storybook → docs)
+pnpm ds:all:build               # Full build
 pnpm ds:tokens:build            # Just tokens
 pnpm ds:main:build              # Just main (requires tokens)
 ```
@@ -923,9 +796,9 @@ pnpm ds:main:build              # Just main (requires tokens)
 ### Testing
 
 ```bash
-pnpm ds:test                    # Run tests
-pnpm ds:test:ui                 # Interactive UI
-pnpm ds:test:update-snapshots   # Update visual snapshots
+pnpm ds:playwright:ci           # Run tests
+pnpm ds:playwright:ui           # Interactive UI
+pnpm ds:playwright:update-snapshots # Update visual snapshots
 ```
 
 ### Git Workflow
@@ -933,7 +806,7 @@ pnpm ds:test:update-snapshots   # Update visual snapshots
 ```bash
 git checkout -b feat/my-feature # Create feature branch
 git commit -m "feat(scope): description" # Commit with conventional format
-pnpm changeset                  # Create changeset (if user-facing change)
+pnpm changeset                  # Create changeset
 git push origin feat/my-feature # Push branch
 # Create PR on GitHub
 ```
@@ -945,9 +818,3 @@ pnpm --filter <pkg> <cmd>       # Run command in specific package
 pnpm --filter <pkg> add <dep>   # Add dependency to package
 pnpm list --recursive --depth 0 # List all workspace packages
 ```
-
----
-
-**Document Version:** 1.0.0  
-**Last Updated:** 2026-01-24  
-**Maintained By:** BMM Document Project Workflow

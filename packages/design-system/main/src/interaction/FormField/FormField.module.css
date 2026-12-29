@@ -3,6 +3,10 @@
   gap: var(--lufa-component-form-field-gap);
 }
 
+.field[hidden] {
+  display: none;
+}
+
 .description,
 .error {
   margin: 0;

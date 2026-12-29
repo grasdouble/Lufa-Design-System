@@ -61,6 +61,7 @@ module.exports = {
         'flex-end': 'flex-end',
         'space-between': 'space-between',
         'space-around': 'space-around',
+        'space-evenly': 'space-evenly',
       },
     },
 

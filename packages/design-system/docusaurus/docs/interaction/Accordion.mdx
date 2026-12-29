@@ -1,0 +1,148 @@
+---
+id: accordion
+title: Accordion
+sidebar_label: Accordion
+description: Expandable disclosure built on native details and summary elements.
+---
+
+import BrowserOnly from '@docusaurus/BrowserOnly';
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { ExclusiveGroup, LiveDemo, WithChevronIndicator } from '../../src/dsExamples/interaction/accordion';
+
+# Accordion
+
+<DarkModeCompatible />
+
+A disclosure that shows or hides content under a summary line.
+
+## Overview
+
+The Accordion component wraps the native `details` and `summary` elements. The browser handles open and closed state and keyboard activation, so the component works without JavaScript.
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <BrowserOnly>{() => <LiveDemo />}</BrowserOnly> },
+    { id: 'chevron', label: 'Chevron', content: <BrowserOnly>{() => <WithChevronIndicator />}</BrowserOnly> },
+    { id: 'group', label: 'Exclusive group', content: <BrowserOnly>{() => <ExclusiveGroup />}</BrowserOnly> },
+  ]}
+/>
+
+Use Accordion when you need:
+
+- Frequently asked questions
+- Optional details that most readers can skip
+- Long forms or settings split into sections
+
+Avoid Accordion for content that must stay visible, or for navigation between pages.
+
+## Anatomy
+
+The Accordion consists of the summary line and the revealed content:
+
+```text
+┌─────────────────────────────────┐
+│ Summary label               [+] │  ← summary (always visible)
+├─────────────────────────────────┤
+│ Content revealed when open      │  ← content
+└─────────────────────────────────┘
+```
+
+Parts:
+
+- Summary: the clickable line that toggles the item, with the label and an indicator
+- Indicator: a plus-minus mark or a chevron, decorative and hidden from assistive technology
+- Content: any markup shown while the item is open
+
+## Usage
+
+```tsx
+import { Accordion } from '@grasdouble/lufa_design-system';
+
+export function FaqExample() {
+  return (
+    <Accordion summary="How do I reset my password?">
+      Open Settings, then select Reset password and follow the link we send you.
+    </Accordion>
+  );
+}
+```
+
+## Variants
+
+The `indicator` prop selects the visual marker at the end of the summary.
+
+| Indicator    | Use when                                                 |
+| ------------ | -------------------------------------------------------- |
+| `plus-minus` | Default. Shows `+` when closed and `−` when open.        |
+| `chevron`    | A directional marker that rotates when the item is open. |
+
+Use `name` to group items. Items that share a `name` open one at a time (see Accessibility).
+
+## Props
+
+| Prop        | Type                        | Default        | Description                                                                  |
+| ----------- | --------------------------- | -------------- | ---------------------------------------------------------------------------- |
+| `summary`   | `React.ReactNode`           | required       | Content of the clickable summary line                                        |
+| `children`  | `React.ReactNode`           | required       | Content revealed while the item is open                                      |
+| `indicator` | `'plus-minus' \| 'chevron'` | `'plus-minus'` | Visual marker shown at the end of the summary                                |
+| `open`      | `boolean`                   | `false`        | Native `details` attribute. Makes the item open on render                    |
+| `name`      | `string`                    | `undefined`    | Native `details` attribute. Items with the same name form an exclusive group |
+| `onToggle`  | `(event) => void`           | `undefined`    | Native `details` event fired when the item opens or closes                   |
+| `className` | `string`                    | `undefined`    | Additional CSS classes applied to the `details` element                      |
+
+The component forwards its `ref` to the `details` element and accepts other native `details` attributes.
+
+## Accessibility
+
+- Keyboard: **Tab** moves focus between summaries. **Enter** or **Space** toggles the focused item. The browser provides these interactions.
+- Expanded state: the browser exposes each summary as expanded or collapsed. No extra ARIA is needed.
+- Independence: each Accordion is independent by default, so several items can be open at once.
+- Exclusive groups: items that share the same `name` attribute close the others when one opens. Browsers that do not support exclusive groups keep items independent.
+- The indicator is decorative and hidden from screen readers.
+- Write a short, specific summary. Screen reader users hear it before they decide to open the item.
+- Focus: the summary shows a focus ring from the shared focus tokens (`--lufa-component-shared-focus-outline-width`, `--lufa-component-shared-focus-outline-color`, `--lufa-component-shared-focus-outline-offset`) on `:focus-visible`.
+
+```tsx
+import { Accordion } from '@grasdouble/lufa_design-system';
+
+export function AccessibleFaq() {
+  return (
+    <div>
+      <Accordion name="billing" summary="How are invoices sent?">
+        Invoices are emailed on the first day of each month.
+      </Accordion>
+      <Accordion name="billing" summary="Can I change my plan?">
+        Plan changes take effect at the start of the next billing cycle.
+      </Accordion>
+    </div>
+  );
+}
+```
+
+## Theming & Tokens
+
+`Accordion` uses component tokens under `--lufa-component-accordion-*` for the border, summary padding, indicator size and color, indicator transition, and content padding. The summary focus ring uses the shared `--lufa-component-shared-focus-*` tokens. Text colors use semantic UI tokens (`--lufa-semantic-ui-text-primary` and `--lufa-semantic-ui-text-secondary`). The indicator transition is disabled when `prefers-reduced-motion: reduce` is set. Tokens follow the active theme and mode.
+
+## Do / Don’t
+
+:::tip Do
+
+- Keep summaries short and descriptive.
+- Use `name` when only one answer should be visible at a time.
+- Put the most important information in the summary or above the accordion.
+  :::
+
+:::warning Don’t
+
+- Don’t hide required information inside a collapsed item.
+- Don’t put interactive controls inside the summary.
+- Don’t mix indicator styles within one page.
+  :::
+
+## Related Components
+
+- [Button](/docs/interaction/button) - For actions that should not be hidden
+- [Text](/docs/content/text) - For text content inside the summary and content areas
+- [Card](/docs/composition/card) - For grouping related content without disclosure

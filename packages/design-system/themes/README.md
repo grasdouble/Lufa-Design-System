@@ -10,6 +10,8 @@ Pre-built theme variants for the Lufa Design System. Each theme provides a full 
 
 ## Installation
 
+The package is on GitHub Packages and needs the `@grasdouble` registry and a token. See the [installation guide](../docusaurus/docs/getting-started/installation.md).
+
 ```bash
 pnpm add @grasdouble/lufa_design-system-themes
 ```
@@ -30,7 +32,7 @@ pnpm add @grasdouble/lufa_design-system-themes
 
 ### 2. Apply the theme
 
-Use the `data-theme` attribute combined with `data-mode` for light, dark, or high-contrast mode:
+Set `data-theme` on an element. Without `data-mode`, the light tokens apply, because `[data-theme]` matches the light selectors. Add `data-mode="dark"` or `data-mode="high-contrast"` to select those modes, which match `[data-theme][data-mode='…']`. A `data-mode` attribute without `data-theme` applies no tokens.
 
 ```html
 <!-- Ocean theme, dark mode -->
@@ -69,57 +71,63 @@ Themes override adaptive tokens across several levels. Unlike single-color theme
 - **Neutral Tokens** — Backgrounds, surfaces, borders, text
 - **Semantic Tokens** — Success, Error, Warning, Info states
 - **Component Tokens** — Interactive state contrast where a theme needs a targeted override
-- **Structural Tokens** — Shape, motion, shadows, and background patterns
+- **Structural Tokens** — Shape, motion, shadows, and background patterns. Set them once under `[data-theme='name']`: they apply in every mode
 
 Some themes also customize glow effects. High-contrast modes disable glow where it could reduce legibility.
 
 ### React hook (with persistence)
 
+`useTheme` from `@grasdouble/lufa_design-system` stores the theme and mode, writes `data-theme` and `data-mode` on `<html>`, and resolves `auto` from the system preference. Keep `data-theme` in your markup and do not set `data-mode` there: an existing `data-mode` is treated as an explicit mode, so `auto` stops following the system.
+
+```html
+<html lang="en" data-theme=""></html>
+```
+
 ```tsx
-// hooks/useTheme.ts
-import { useEffect, useState } from 'react';
+import { useTheme } from '@grasdouble/lufa_design-system';
 
-type Theme = 'light' | 'dark' | 'high-contrast';
+export function ModeToggle() {
+  const { mode, effectiveMode, setMode } = useTheme({ defaultMode: 'auto' });
 
-export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = localStorage.getItem('lufa-theme');
-    if (stored && ['light', 'dark', 'high-contrast'].includes(stored)) return stored as Theme;
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
-    return 'light';
-  });
-
-  useEffect(() => {
-    localStorage.setItem('lufa-theme', theme);
-    document.documentElement.setAttribute('data-mode', theme);
-  }, [theme]);
-
-  return { theme, setTheme: setThemeState };
+  return (
+    <button type="button" onClick={() => setMode(effectiveMode === 'dark' ? 'light' : 'dark')}>
+      Mode: {mode} (showing {effectiveMode})
+    </button>
+  );
 }
 ```
 
 ### Prevent FOUC (flash of wrong theme)
 
-Add this inline script in `<head>` before any stylesheets:
+Put this inline script in `<head>` before the stylesheets. It reads the keys that `useTheme` writes (`lufa-theme-name` and `lufa-theme-mode` by default; change them if you pass a custom `storageKey`), and applies them before first paint. It sets `data-mode` only for an explicit `light`, `dark`, or `high-contrast` value, because the controller treats any existing `data-mode` as explicit, which would stop a stored `auto` from following the system.
 
 ```html
 <script>
   (function () {
-    const theme = localStorage.getItem('lufa-theme') || 'light';
-    document.documentElement.setAttribute('data-mode', theme);
+    var root = document.documentElement;
+    try {
+      var theme = localStorage.getItem('lufa-theme-name');
+      var mode = localStorage.getItem('lufa-theme-mode');
+      if (theme) root.setAttribute('data-theme', theme === 'default' ? '' : theme);
+      if (mode === 'light' || mode === 'dark' || mode === 'high-contrast') root.setAttribute('data-mode', mode);
+    } catch (e) {
+      // Storage can be denied; the data-theme in the static markup still applies.
+    }
   })();
 </script>
 ```
 
-### SSR hydration mismatch
+### Server rendering
+
+The `useTheme` server snapshot uses `defaultTheme` and `defaultMode`, so the server markup is stable and the client updates the `<html>` attributes after hydration. A scoped section is not controlled by `useTheme`, which manages only `<html>`. Set both attributes on it yourself:
 
 ```tsx
-function App() {
-  const [mounted, setMounted] = useState(false);
-  const { theme } = useTheme();
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return <div data-mode="light">{/* loading */}</div>;
-  return <div data-mode={theme}>{/* app */}</div>;
+export function MatrixPanel({ children }: { children: React.ReactNode }) {
+  return (
+    <section data-theme="matrix" data-mode="dark">
+      {children}
+    </section>
+  );
 }
 ```
 

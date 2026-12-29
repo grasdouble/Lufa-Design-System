@@ -14,9 +14,9 @@ module.exports = {
   // Base styles applied to all dividers
   base: {
     border: '0',
-    margin: '0',
     '--divider-color': 'var(--lufa-component-divider-emphasis-default-color)',
     '--divider-thickness': 'var(--lufa-component-divider-emphasis-default-thickness)',
+    '--divider-spacing': 'var(--lufa-component-divider-spacing-default)',
   },
 
   utilities: {
@@ -24,10 +24,10 @@ module.exports = {
     // ORIENTATION - Horizontal or Vertical
     // ==========================================
     orientation: {
-      property: ['width', 'height', 'display'],
+      property: ['width', 'height', 'display', 'margin-block', 'margin-inline'],
       values: {
-        horizontal: ['100%', 'var(--divider-thickness)', 'block'],
-        vertical: ['var(--divider-thickness)', '100%', 'inline-block'],
+        horizontal: ['100%', 'var(--divider-thickness)', 'block', 'var(--divider-spacing)', '0'],
+        vertical: ['var(--divider-thickness)', '100%', 'inline-block', '0', 'var(--divider-spacing)'],
       },
     },
 
@@ -61,29 +61,14 @@ module.exports = {
     },
 
     // ==========================================
-    // SPACING - Margin around divider
+    // SPACING - Margin on both sides of the line, applied on the axis set by the orientation
     // ==========================================
     spacing: {
-      property: ['margin-top', 'margin-bottom', 'margin-left', 'margin-right'],
+      property: '--divider-spacing',
       values: {
-        compact: [
-          'var(--lufa-component-divider-spacing-compact)',
-          'var(--lufa-component-divider-spacing-compact)',
-          'var(--lufa-component-divider-spacing-compact)',
-          'var(--lufa-component-divider-spacing-compact)',
-        ],
-        default: [
-          'var(--lufa-component-divider-spacing-default)',
-          'var(--lufa-component-divider-spacing-default)',
-          'var(--lufa-component-divider-spacing-default)',
-          'var(--lufa-component-divider-spacing-default)',
-        ],
-        comfortable: [
-          'var(--lufa-component-divider-spacing-comfortable)',
-          'var(--lufa-component-divider-spacing-comfortable)',
-          'var(--lufa-component-divider-spacing-comfortable)',
-          'var(--lufa-component-divider-spacing-comfortable)',
-        ],
+        compact: 'var(--lufa-component-divider-spacing-compact)',
+        default: 'var(--lufa-component-divider-spacing-default)',
+        comfortable: 'var(--lufa-component-divider-spacing-comfortable)',
       },
     },
 
@@ -112,4 +97,16 @@ module.exports = {
         'repeating-linear-gradient(to bottom, var(--divider-color) 0, var(--divider-color) var(--lufa-component-divider-dash-size), transparent var(--lufa-component-divider-dash-size), transparent var(--lufa-component-divider-dash-gap))',
     },
   },
+
+  selectors: [
+    {
+      comment: 'Forced colors remove author backgrounds and gradients; keep them, drawn in a system color',
+      selector: '.divider',
+      media: '(forced-colors: active)',
+      properties: {
+        '--divider-color': 'CanvasText',
+        'forced-color-adjust': 'none',
+      },
+    },
+  ],
 };

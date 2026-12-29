@@ -1,0 +1,97 @@
+---
+id: toaster
+title: Toaster
+sidebar_label: Toaster
+description: Region that shows short, transient messages from createToastStore, from any module.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { LiveDemo } from '../../src/dsExamples/feedback/toaster';
+
+# Toaster
+
+<DarkModeCompatible />
+
+## Overview
+
+**Toaster** shows short messages that do not need the user's attention right away, such as "Saved". A store created with `createToastStore()` holds the messages. Any module can call `show` on the store; the page renders one `Toaster` for it.
+
+<LiveDemoSection tabs={[{ id: 'default', label: 'Default', content: <LiveDemo /> }]} />
+
+## Usage
+
+```tsx
+import { Button, createToastStore, Toaster } from '@grasdouble/lufa_design-system';
+
+export const toasts = createToastStore();
+
+export function App() {
+  return (
+    <>
+      <Toaster store={toasts} />
+      <Button onClick={() => toasts.show({ title: 'Saved', description: 'Your changes are stored.' })}>Save</Button>
+    </>
+  );
+}
+```
+
+## Store
+
+`createToastStore()` returns a store with these functions:
+
+| Function      | Description                                                                   |
+| ------------- | ----------------------------------------------------------------------------- |
+| `show`        | Adds a toast, or replaces the one with the same `id`. Returns its id          |
+| `dismiss`     | Removes the toast with an `id`, or all toasts when called without one         |
+| `subscribe`   | Calls a listener after each change. Returns a function that stops it          |
+| `getSnapshot` | Returns the current toasts, oldest first, including those waiting for a place |
+
+`show` does nothing on the server. Call it from event handlers and effects.
+
+## Toast Options
+
+| Option        | Type                                          | Description                                               |
+| ------------- | --------------------------------------------- | --------------------------------------------------------- |
+| `title`       | `string`                                      | Main text. It names the toast                             |
+| `description` | `string`                                      | Text after the title                                      |
+| `variant`     | `'info' \| 'success' \| 'warning' \| 'error'` | Tone, as on Alert. Defaults to `'info'`                   |
+| `id`          | `string`                                      | Identifies the toast. Generated when omitted              |
+| `duration`    | `number`                                      | Time on screen in milliseconds. Not allowed with `action` |
+| `action`      | `{ label, onAction }`                         | A button that keeps the toast until it is dismissed       |
+
+An `error` toast stays until it is dismissed, and ignores `duration`.
+
+## Toaster Props
+
+| Prop           | Type         | Default           | Description                                        |
+| -------------- | ------------ | ----------------- | -------------------------------------------------- |
+| `store`        | `ToastStore` | required          | The store to show                                  |
+| `duration`     | `number`     | `6000`            | Default time on screen. `Infinity` disables expiry |
+| `label`        | `string`     | `'Notifications'` | Accessible name of the region                      |
+| `dismissLabel` | `string`     | `'Dismiss'`       | Accessible name of each dismiss button             |
+
+At most three toasts are visible; the others wait their turn.
+
+## Behaviour
+
+- A toast pauses while the pointer is over it, while it has keyboard focus (not focus from a mouse press), and while the page is hidden.
+- A toast with an `action` or an `error` stays until it is dismissed.
+- Inside an open [Modal](/docs/overlay/modal), the Toaster moves into the modal so that it stays visible above it.
+- Toasts leave without an animation. With reduced motion, they also appear without one.
+
+## Accessibility
+
+- The toast title and description are added to a live region. The Toaster renders hidden `status` and `alert` live regions.
+- Each toast is a group, named by its title.
+- Each dismiss button has the `dismissLabel` as its name.
+- A toast that disappears on its own is not the only record of the message: write what happened in the text, and give another way to act (for example, an action in the page).
+
+:::warning Don't
+Don't use a toast for a message that needs a decision, such as a form error or a deletion the user must confirm. Use [Alert](/docs/feedback/alert) or [Modal](/docs/overlay/modal) for those.
+:::
+
+## Related Components
+
+- [Alert](/docs/feedback/alert) for a message that stays on the page.
+- [Modal](/docs/overlay/modal) for a message that needs an answer.

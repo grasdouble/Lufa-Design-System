@@ -1,0 +1,110 @@
+---
+id: tooltip
+title: Tooltip
+sidebar_label: Tooltip
+description: Short text next to a focusable element, shown on hover after a delay and on keyboard focus.
+---
+
+import { DarkModeCompatible } from '../../src/components/DarkModeCompatible';
+import { LiveDemoSection } from '../../src/components/LiveDemoSection';
+import { IconButtonDemo, LiveDemo, PlacementDemo } from '../../src/dsExamples/overlay/tooltip';
+
+# Tooltip
+
+<DarkModeCompatible />
+
+## Overview
+
+**Tooltip** shows a short text next to an element while the pointer or the keyboard focus is on it. The text is a plain string. It cannot hold links or controls: use a [Popover](/docs/overlay/popover) for them.
+
+<LiveDemoSection
+  tabs={[
+    { id: 'default', label: 'Default', content: <LiveDemo /> },
+    { id: 'placement', label: 'Placement', content: <PlacementDemo /> },
+    { id: 'icon-button', label: 'IconButton', content: <IconButtonDemo /> },
+  ]}
+/>
+
+## Usage
+
+```tsx
+import { Button, Tooltip } from '@grasdouble/lufa_design-system';
+
+export function Publish() {
+  return <Tooltip trigger={<Button>Publish</Button>}>Visible to everyone</Tooltip>;
+}
+
+// The text names a trigger that shows no text
+<Tooltip purpose="label" trigger={<Button iconLeft="search" />}>
+  Search
+</Tooltip>;
+```
+
+## Props
+
+| Prop           | Type                       | Default         | Description                                                       |
+| -------------- | -------------------------- | --------------- | ----------------------------------------------------------------- |
+| `trigger`      | `ReactElement`             | required        | Focusable element, not disabled. Receives the ref and the props   |
+| `children`     | `string`                   | required        | Text of the tooltip. Plain text only                              |
+| `purpose`      | `'description' \| 'label'` | `'description'` | `label` names a trigger that shows no text                        |
+| `placement`    | `'top' \| 'bottom'`        | `'top'`         | Side of the trigger. The other side is used when there is no room |
+| `open`         | `boolean`                  | none            | Controlled open state                                             |
+| `defaultOpen`  | `boolean`                  | `false`         | Initial open state, for an uncontrolled tooltip                   |
+| `onOpenChange` | `(open, reason) => void`   | none            | Called with `'hover'`, `'focus'` or `'dismiss'` as the reason     |
+
+## Description or label
+
+- `description` (the default) is for extra information about a trigger that already has a name, such as a button with text. The text is added to the name of the trigger. Use it for a hint.
+- `label` is for a trigger that shows no text, such as an icon-only button. The text becomes the name of the trigger, and the visible text is hidden from assistive technology.
+
+Use `label` only when the trigger has no visible text: the text is then the only name.
+
+## Triggers
+
+- The trigger must be focusable and must not be disabled. A disabled button receives no pointer or focus events, so the tooltip cannot open.
+- The trigger must pass its ref and its props to the element it renders. `Button`, `IconButton` and the other components of the design system do.
+- A press on the trigger closes the tooltip.
+
+## Opening and closing
+
+- It opens on keyboard focus, and after a short delay on hover.
+- It does not open on touch, so nothing essential must be in it. Put the information that a task needs in the page, not only in the tooltip.
+- It stays open while the pointer is on the trigger or on the tooltip, or while the trigger has the keyboard focus.
+- Escape closes the tooltip, and nothing else. A Modal behind it stays open.
+
+## Placement
+
+`placement` sets the side of the trigger. The browser uses the other side when there is no room.
+
+```tsx
+<Tooltip placement="bottom" trigger={<Button variant="secondary">Preview</Button>}>
+  Opens in a new view
+</Tooltip>
+```
+
+## Reduced motion
+
+With reduced motion, the tooltip does not fade in.
+
+## Accessibility
+
+- As a `description`, the trigger is linked to the text with `aria-describedby`, whether the tooltip is open or not.
+- As a `label`, the text is the `aria-label` of the trigger.
+- Do not put anything essential in a tooltip: it does not open on touch.
+
+## Browser Support
+
+Tooltip works from Safari 16.4. Below Safari 17, which has no Popover API, a transformed or clipping parent can move or cut the tooltip.
+
+:::tip Do
+Keep the text to a few words that name the action or describe the trigger.
+:::
+
+:::warning Don't
+Don't put a link, a button or a form in a Tooltip, and don't rely on it to show something a user needs to finish a task.
+:::
+
+## Related Components
+
+- [IconButton](/docs/interaction/icon-button) with its `tooltip` prop, for an icon-only button.
+- [Popover](/docs/overlay/popover) for content with links or controls.
