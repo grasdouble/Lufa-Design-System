@@ -189,8 +189,8 @@ export const HiddenTextHarness = () => (
   </Table>
 );
 
-/** A text field that is half out of its place. */
-export const FieldHarness = () => (
+/** A text field that is half out of its place. It can keep its `mousedown` events for itself. */
+export const FieldHarness = ({ stopsMouseDown = false }: { stopsMouseDown?: boolean }) => (
   <div style={{ width: '200px' }}>
     <Table caption="Invoices">
       <tbody>
@@ -199,7 +199,12 @@ export const FieldHarness = () => (
             <div style={{ width: '80px' }}>Client</div>
           </td>
           <td>
-            <input aria-label="Notes" defaultValue="Some long notes" style={{ width: '200px' }} />
+            <input
+              aria-label="Notes"
+              defaultValue="Some long notes"
+              style={{ width: '200px' }}
+              onMouseDown={(event) => stopsMouseDown && event.stopPropagation()}
+            />
           </td>
         </tr>
       </tbody>

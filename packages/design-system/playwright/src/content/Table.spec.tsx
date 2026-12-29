@@ -417,6 +417,19 @@ test.describe('Table appearance', () => {
     await expect.poll(scrolled).toBeGreaterThan(0);
   });
 
+  test('should not move a text field that stops the propagation of its press', async ({ mount, page }) => {
+    await mount(<FieldHarness stopsMouseDown />);
+    await expectRegion(page);
+    const field = page.getByRole('textbox');
+    const box = (await field.boundingBox())!;
+    await page.mouse.move(box.x + 10, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect(field).toBeFocused();
+    await settle(page);
+    expect(await scroller(page).evaluate((element) => element.scrollLeft)).toBe(0);
+    await page.mouse.up();
+  });
+
   test('should leave a table inside a cell as it is', async ({ mount, page }) => {
     await mount(<NestedTableHarness />);
     await expectStyle(page.getByTestId('outer'), { 'padding-top': token('semantic-ui-spacing-default') });

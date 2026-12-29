@@ -73,6 +73,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
   ({ caption, hideCaption = false, size = 'md', className, style, dir, hidden, children, ...props }, ref) => {
     const captionId = `lufa-table-${useId()}-caption`;
     const scrollerRef = useRef<HTMLDivElement>(null);
+    const isPressing = useRef(false);
     const [isScrollable, setScrollable] = useState(false);
 
     useLayoutEffect(() => {
@@ -103,10 +104,18 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
         style={style}
         dir={dir}
         hidden={hidden}
+        // A press gives the focus in the same task. `:active` cannot tell it: Firefox only sets it after the
+        // focus event. In the capture phase, because a control in a cell can stop the propagation.
+        onMouseDownCapture={() => {
+          isPressing.current = true;
+          setTimeout(() => {
+            isPressing.current = false;
+          });
+        }}
         onFocus={(event) => {
           // The browser leaves a control that is partly visible as it is, with its focus ring cut. Not
           // during a press, which must end on the same control.
-          if (isScrollable && event.target.matches(':focus-visible:not(:active)')) {
+          if (isScrollable && !isPressing.current && event.target.matches(':focus-visible')) {
             event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           }
         }}
