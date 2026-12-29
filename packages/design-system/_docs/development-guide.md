@@ -339,7 +339,7 @@ pnpm ds:playwright:ci src/foundation/Box.spec.tsx --update-snapshots=all && pnpm
 pnpm ds:playwright:docker:update-snapshots-linux
 ```
 
-Read [the known limit of this script](../playwright/_docs/docker-linux-snapshots.md#compression) first. The simplest way is the [`snapshot-update` label](../playwright/_docs/snapshot-update.md) on the pull request.
+Read [the known limit of this script](../playwright/_docs/docker-linux-snapshots.md#registry-access) first. The simplest way is the [`snapshot-update` label](../playwright/_docs/snapshot-update.md) on the pull request.
 
 #### Snapshot Management
 

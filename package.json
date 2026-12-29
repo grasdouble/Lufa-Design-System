@@ -77,7 +77,6 @@
     "ds:playwright:validate:token-usage": "pnpm --filter @grasdouble/lufa_design-system-playwright run validate:token-usage",
     "ds:playwright:validate:token-usage:unused": "pnpm --filter @grasdouble/lufa_design-system-playwright run validate:token-usage:unused",
     "ds:playwright:validate:token-usage:verbose": "pnpm --filter @grasdouble/lufa_design-system-playwright run validate:token-usage:verbose",
-    "ds:playwright:validate-system": "pnpm --filter @grasdouble/lufa_design-system-playwright validate-system",
     "ds:storybook:--------------------------------------": "",
     "ds:storybook:build": "pnpm --filter @grasdouble/lufa_design-system-storybook run build",
     "ds:storybook:dev": "pnpm --filter @grasdouble/lufa_design-system-storybook run dev",

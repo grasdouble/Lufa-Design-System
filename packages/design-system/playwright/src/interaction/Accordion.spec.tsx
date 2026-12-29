@@ -198,8 +198,10 @@ test.describe('Accordion', () => {
       expect(await paintedContrast(summary, 'outline-color', 'surrounding')).toBeGreaterThanOrEqual(UI_CONTRAST);
     });
   });
+});
 
-  test('matches the all-states visual reference', async ({ mount }) => {
+test.describe('Visual Regression', () => {
+  test('should match snapshot for all states', async ({ mount }) => {
     const component = await mount(
       <main>
         <h1>Frequently asked questions</h1>

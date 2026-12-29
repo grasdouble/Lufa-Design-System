@@ -394,13 +394,13 @@ gh run rerun <run-id> --failed
 
 ### Label Method vs Docker Method
 
-| Aspect          | Label Method                    | Docker Script                                             |
-| --------------- | ------------------------------- | --------------------------------------------------------- |
-| **Setup**       | None                            | Docker, pnpm, `oxipng`                                    |
-| **Where**       | GitHub Actions                  | Local machine                                             |
-| **Starts**      | When the label is added to a PR | With a command                                            |
-| **Compression** | Done by the job                 | [To run by hand](./docker-linux-snapshots.md#compression) |
-| **Commit**      | Pushed by the job               | Yours                                                     |
+| Aspect          | Label Method                    | Docker Script          |
+| --------------- | ------------------------------- | ---------------------- |
+| **Setup**       | None                            | Docker, pnpm, `oxipng` |
+| **Where**       | GitHub Actions                  | Local machine          |
+| **Starts**      | When the label is added to a PR | With a command         |
+| **Compression** | Done by the job                 | Done by the script     |
+| **Commit**      | Pushed by the job               | Yours                  |
 
 ## Best Practices
 

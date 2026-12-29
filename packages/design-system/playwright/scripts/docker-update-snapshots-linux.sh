@@ -5,7 +5,7 @@
 # 
 # Usage: 
 #   bash scripts/docker-update-snapshots-linux.sh
-#   pnpm test-ct:docker:update-snapshots (from package directory)
+#   pnpm docker:update-snapshots-linux (from package directory)
 
 set -e
 
@@ -33,6 +33,27 @@ fi
 
 echo "✅ Docker is available"
 echo ""
+
+# The snapshots are compressed on the host, after the container ends. Check it now, before the long run.
+if ! command -v oxipng &> /dev/null; then
+  echo "❌ oxipng is not installed. This script needs it to compress the snapshots. Install it with:"
+  echo "    brew install oxipng  (macOS)"
+  echo "    cargo install oxipng (Rust)"
+  echo "    Or download from: https://github.com/shssoichiro/oxipng/releases"
+  exit 1
+fi
+
+# The container gets no registry credential, and GitHub Packages refuses a download without one, even of a public package.
+GITHUB_PACKAGE=$(grep -m 1 -o 'https://npm\.pkg\.github\.com/[^}]*' "$ROOT_DIR/pnpm-lock.yaml" || true)
+if [ -n "$GITHUB_PACKAGE" ]; then
+  REGISTRY_STATUS=$(curl -s -o /dev/null -w '%{http_code}' "$GITHUB_PACKAGE" || true)
+  if [ "$REGISTRY_STATUS" = "401" ] || [ "$REGISTRY_STATUS" = "403" ]; then
+    echo "❌ The container cannot install the @grasdouble packages: npm.pkg.github.com answers $REGISTRY_STATUS without a token,"
+    echo "   and this script does not give your token to the container."
+    echo "   Add the snapshot-update label to the pull request instead: CI creates the Linux snapshots."
+    exit 1
+  fi
+fi
 
 # Read versions from .tool-versions
 TOOL_VERSIONS_FILE="$ROOT_DIR/.tool-versions"
@@ -71,17 +92,21 @@ echo "⚠️  Note: Dependencies will be installed inside container for Linux co
 echo ""
 
 # Run Playwright tests in Docker container with anonymous volumes for:
-# - node_modules (platform-specific native binaries)
+# - node_modules of every workspace package (platform-specific native binaries): the install in the container
+#   covers the whole workspace, and would replace the host dependencies of a package without its own volume
 # - .pnpm-store (pnpm's content-addressable store, also platform-specific)
+PACKAGE_MANIFESTS=$(git -C "$ROOT_DIR" ls-files -- package.json '*/package.json')
+NODE_MODULES_VOLUMES=()
+while IFS= read -r manifest; do
+  NODE_MODULES_VOLUMES+=(-v "/workspace/${manifest%package.json}node_modules")
+done <<< "$PACKAGE_MANIFESTS"
+
 docker run --rm \
   --ipc=host \
   -e PNPM_VERSION="${PNPM_VERSION}" \
   -v "$ROOT_DIR:/workspace" \
-  -v /workspace/node_modules \
+  "${NODE_MODULES_VOLUMES[@]}" \
   -v /workspace/.pnpm-store \
-  -v /workspace/packages/design-system/playwright/node_modules \
-  -v /workspace/packages/design-system/main/node_modules \
-  -v /workspace/packages/design-system/tokens/node_modules \
   -w "/workspace" \
   "$DOCKER_IMAGE" \
   bash -c '
@@ -98,20 +123,21 @@ docker run --rm \
     pnpm ds:main:build
     
     echo ""
-    echo "🎭 Running Playwright component tests with --update-snapshots=all + compression..."
-    cd /workspace/packages/design-system/playwright
-    pnpm test-ct:update-snapshots
+    echo "🎭 Running Playwright component tests with --update-snapshots=all..."
+    pnpm --filter @grasdouble/lufa_design-system-playwright test-ct --update-snapshots=all
     
     echo ""
     echo "✅ Linux snapshots generated successfully!"
   '
 
 echo ""
+bash "$SCRIPT_DIR/compress-snapshots-manual.sh"
+
+echo ""
 echo "✅ Docker snapshot generation complete!"
 echo ""
-echo "📸 Linux snapshots have been generated (with -linux suffix)"
+echo "📸 Linux snapshots have been generated (with -linux suffix) and compressed"
 echo "💡 Next steps:"
 echo "   1. Review the new snapshots in __snapshots__ directories"
-echo "   2. Compress them: pnpm ds:playwright:compress-snapshots"
-echo "   3. Commit them: git add . && git commit -m 'test: add Linux snapshots'"
+echo "   2. Commit them: git add . && git commit -m 'test: add Linux snapshots'"
 echo ""

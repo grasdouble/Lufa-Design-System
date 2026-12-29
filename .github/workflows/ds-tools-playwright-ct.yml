@@ -173,9 +173,9 @@ jobs:
           path: packages/design-system/playwright/test-results/
           retention-days: 7
 
-      # Step 8: Upload Playwright trace on failure
+      # Step 8: Upload Playwright trace on failure (`continue-on-error` hides the failure from `failure()`)
       - name: 📦 Upload Playwright trace
-        if: failure()
+        if: always() && steps.test.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-trace

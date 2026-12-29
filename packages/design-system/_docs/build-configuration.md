@@ -974,7 +974,7 @@ The action builds tokens, cli, themes and main, in this order, then Storybook an
 **Notes:**
 
 - `test` and `test-ct` run the same command
-- `test-ct:update-snapshots` and `compress-snapshots` need `oxipng`
+- `test-ct:update-snapshots`, `compress-snapshots` and `docker:update-snapshots-linux` need `oxipng`
 - The Docker script creates the Linux snapshots in the official Playwright image
 
 ### Root-Level Orchestration
