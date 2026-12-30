@@ -36,13 +36,9 @@ export default defineConfig({
   /* One for each CPU of the CI runner, which has four. Playwright uses half of the CPUs by default. */
   workers: process.env.CI ? 4 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
+  // CI runs one job for each browser: each writes a blob report, and the workflow merges them.
   reporter: process.env.CI
-    ? [
-        ['line'],
-        ['html', { outputFolder: 'playwright-report', open: 'never' }],
-        ['json', { outputFile: 'test-results/results.json' }],
-        ['junit', { outputFile: 'test-results/junit.xml' }],
-      ]
+    ? [['line'], ['blob']]
     : [['line'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {

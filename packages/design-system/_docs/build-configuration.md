@@ -837,14 +837,15 @@ node .github/actions/design-system-performance-budgets/measure-bundle-size.mjs
 
 **Workflows (GitHub Actions), in `.github/workflows/`:**
 
-| Workflow                           | Role                                                                                                                                       |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ds-tools-packages-ci.yml`         | Token and theme tests, checks of the published package, lint, typecheck, validation and format of each package, then size and time budgets |
-| `ds-tools-playwright-ct.yml`       | Component tests, with visual regression. The `snapshot-update` label updates the Linux snapshots                                           |
-| `ds-tools-storybook-on-pr.yml`     | Publishes the Storybook of a pull request to GitHub Pages, with the `publish-storybook` label                                              |
-| `global-tools-lint.yml`            | `pnpm all:build`, then lint, typecheck and format of the repository, and the CLI tests                                                     |
-| `global-release-changeset.yml`     | `pnpm all:build`, then versions or publishes the packages                                                                                  |
-| `ds-release-lufa-prod-publish.yml` | Deploys Storybook or Docusaurus to production, started by hand                                                                             |
+| Workflow                            | Role                                                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ds-tools-packages-ci.yml`          | Token and theme tests, checks of the published package, lint, typecheck, validation and format of each package, then size and time budgets |
+| `ds-tools-playwright-ct.yml`        | Component tests, with visual regression, one job for each browser                                                                          |
+| `ds-tools-playwright-snapshots.yml` | Updates the Linux snapshots, with the `snapshot-update` label                                                                              |
+| `ds-tools-storybook-on-pr.yml`      | Publishes the Storybook of a pull request to GitHub Pages, with the `publish-storybook` label                                              |
+| `global-tools-lint.yml`             | `pnpm all:build`, then lint, typecheck and format of the repository, and the CLI tests                                                     |
+| `global-release-changeset.yml`      | `pnpm all:build`, then versions or publishes the packages                                                                                  |
+| `ds-release-lufa-prod-publish.yml`  | Deploys Storybook or Docusaurus to production, started by hand                                                                             |
 
 **Build steps**, the same in each `ds-*` workflow that builds:
 
@@ -869,6 +870,7 @@ The action builds tokens, cli, themes and main, in this order, then Storybook an
 **Artifacts** of `ds-tools-playwright-ct.yml`:
 
 - `playwright-test-results` and `playwright-html-report`, for each run
+- `playwright-failures-<browser>`, when a test of the browser fails
 - `visual-diffs` and `baseline-snapshots`, when a screenshot differs
 
 ---

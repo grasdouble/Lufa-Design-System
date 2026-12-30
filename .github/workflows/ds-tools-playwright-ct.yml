@@ -2,7 +2,7 @@ name: DS:Tools:Playwright:Component-Tests
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened]
   push:
     branches:
       - main
@@ -15,20 +15,30 @@ on:
 
 permissions: {}
 
+# A new push to a pull request cancels the run of the previous one. Other runs have a group of their own.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  playwright-component-tests:
-    name: Playwright Component Tests
+  # One job for each browser, so that they run at the same time
+  test-browser:
+    name: Tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
       packages: read
-      pull-requests: write
-    # Skip tests when snapshot-update label is present - wait for snapshot update job to complete
-    if: |
-      !(github.event_name == 'pull_request' && 
-        github.event.action == 'labeled' && 
-        github.event.label.name == 'snapshot-update')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            projects: --project=chromium-light --project=chromium-dark
+          - browser: firefox
+            projects: --project=firefox
+          - browser: webkit
+            projects: --project=webkit
 
     steps:
       - name: 📥 Checkout repository
@@ -49,19 +59,102 @@ jobs:
           build-storybook: 'false'
           build-docusaurus: 'false'
 
-      # Step 5: Install Playwright browsers
-      - name: 🎭 Install Playwright browsers
+      - name: 🎭 Install Playwright browser
         uses: ./.github/actions/install-playwright
+        with:
+          browsers: ${{ matrix.browser }}
 
-      # Step 6: Run Playwright component tests (Firefox and WebKit run the overlay specs only)
       - name: 🧪 Run Playwright component tests
         id: test
-        run: pnpm --filter @grasdouble/lufa_design-system-playwright test-ct
-        continue-on-error: true
+        run: pnpm --filter @grasdouble/lufa_design-system-playwright test-ct ${{ matrix.projects }}
         env:
           CI: true
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.browser }}.zip
 
-      # Step 6b: Read the results. It always runs, to say in the comment when the tests did not run.
+      # The report of this browser, merged with the others by the next job
+      - name: 📦 Upload blob report
+        if: always() && steps.test.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: blob-report-${{ matrix.browser }}
+          path: packages/design-system/playwright/blob-report/
+          retention-days: 1
+          overwrite: true
+
+      - name: 📦 Upload traces and screenshots of failed tests
+        if: failure() && steps.test.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-failures-${{ matrix.browser }}
+          path: packages/design-system/playwright/test-results/
+          retention-days: 7
+          overwrite: true
+
+      # Only Chromium compares screenshots
+      - name: 📦 Upload visual diffs
+        if: always() && hashFiles('packages/design-system/playwright/test-results/**/*-diff.png') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: visual-diffs
+          path: packages/design-system/playwright/test-results/**/*-diff.png
+          retention-days: 14
+          overwrite: true
+
+      - name: 📦 Upload baseline snapshots
+        if: always() && hashFiles('packages/design-system/playwright/test-results/**/*-diff.png') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: baseline-snapshots
+          path: packages/design-system/playwright/__snapshots__/**/*.png
+          retention-days: 7
+          overwrite: true
+
+  # The required check. It merges the reports of the browser jobs and fails unless all of them passed.
+  playwright-component-tests:
+    name: Playwright Component Tests
+    needs: test-browser
+    # A skipped job passes a required check, so it runs even after a failure or a cancellation
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+      pull-requests: write
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 📦 Setup Node.js and pnpm
+        uses: grasdouble/Lufa-CICD/actions/setup-node-pnpm@setup-node-pnpm-v1
+        with:
+          node-version-file: '.tool-versions'
+          github-token: ${{ github.token }}
+
+      - name: 📦 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 📥 Download blob reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: blob-report-*
+          path: packages/design-system/playwright/blob-reports
+          merge-multiple: true
+
+      # Without a report, the next step says so: only the tests decide the result of the job
+      - name: 🧩 Merge reports
+        continue-on-error: true
+        run: >-
+          pnpm --filter @grasdouble/lufa_design-system-playwright exec
+          playwright merge-reports --reporter=html,json,junit blob-reports
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/results.json
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: test-results/junit.xml
+
+      # Read the results. It always runs, to say in the comment when the tests did not run.
       # An error in the report itself does not change the result of the job: only the tests decide it
       - name: 📊 Report test results
         if: always()
@@ -69,10 +162,9 @@ jobs:
         continue-on-error: true
         uses: ./.github/actions/playwright-test-report
         with:
-          test-outcome: ${{ steps.test.outcome }}
+          test-outcome: ${{ needs.test-browser.result }}
           run-url: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-      # Step 7: Upload test results on failure
       - name: 📦 Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -80,17 +172,8 @@ jobs:
           name: playwright-test-results
           path: packages/design-system/playwright/test-results/
           retention-days: 7
+          overwrite: true
 
-      # Step 8: Upload Playwright trace on failure (`continue-on-error` hides the failure from `failure()`)
-      - name: 📦 Upload Playwright trace
-        if: always() && steps.test.outcome == 'failure'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: playwright-trace
-          path: packages/design-system/playwright/test-results/**/*.zip
-          retention-days: 7
-
-      # Step 9: Upload HTML report on failure
       - name: 📦 Upload HTML report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -98,235 +181,24 @@ jobs:
           name: playwright-html-report
           path: packages/design-system/playwright/playwright-report/
           retention-days: 7
+          overwrite: true
 
-      # Step 10: Upload visual diffs
-      - name: 📦 Upload visual diffs
-        if: steps.report.outputs.visual-diffs != '0'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: visual-diffs
-          path: packages/design-system/playwright/test-results/**/*-diff.png
-          retention-days: 14
-
-      # Step 10b: Upload baseline snapshots
-      - name: 📦 Upload baseline snapshots
-        if: steps.report.outputs.visual-diffs != '0'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: baseline-snapshots
-          path: packages/design-system/playwright/__snapshots__/**/*.png
-          retention-days: 7
-
-      # Step 11: Comment on PR
+      # Not for a cancelled run: the run that replaces it writes the comment
       - name: 💬 Comment on PR
-        if: github.event_name == 'pull_request' && always() && steps.report.outcome == 'success' && !contains(github.event.pull_request.labels.*.name, 'snapshot-update')
+        if: github.event_name == 'pull_request' && !cancelled() && steps.report.outcome == 'success' && !contains(github.event.pull_request.labels.*.name, 'snapshot-update')
         uses: grasdouble/Lufa-CICD/actions/pr-comment@pr-comment-v1
         with:
           github-token: ${{ github.token }}
           comment-marker: '<!-- playwright-ct-results -->'
           comment-body: ${{ steps.report.outputs.comment-body }}
 
-      # Step 12: Fail if tests failed
       - name: ❌ Fail if tests failed
-        if: steps.report.outputs.status == 'failure' || steps.test.outcome == 'failure'
+        if: always() && (needs.test-browser.result != 'success' || steps.report.outputs.status == 'failure')
         run: |
           echo "::error::Component tests failed. Review artifacts and logs for details."
           exit 1
 
-      # Step 13: Success message if all tests passed
       - name: ✅ Tests passed
-        if: steps.report.outputs.status == 'success' && steps.test.outcome == 'success'
+        if: needs.test-browser.result == 'success' && steps.report.outputs.status == 'success'
         run: |
           echo "::notice::All visual regression tests passed! 🎉"
-
-  update-linux-snapshots:
-    name: Update Linux Snapshots
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: write
-      packages: read
-      pull-requests: write
-      actions: write
-    # Only run when the 'snapshot-update' label is added to a PR
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'snapshot-update')
-
-    steps:
-      - name: 📥 Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
-
-      - name: 🔧 Configure Git
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-
-      - name: 📦 Setup Node.js and pnpm
-        uses: grasdouble/Lufa-CICD/actions/setup-node-pnpm@setup-node-pnpm-v1
-        with:
-          node-version-file: '.tool-versions'
-          github-token: ${{ github.token }}
-
-      - name: 📦 Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: 🏗️ Build design system
-        uses: ./.github/actions/design-system-build
-        with:
-          build-storybook: 'false'
-          build-docusaurus: 'false'
-
-      # Step 4: Install Playwright browsers
-      - name: Install Playwright browsers
-        uses: ./.github/actions/install-playwright
-
-      # Step 6: Update Linux snapshots
-      - name: Update Linux snapshots
-        run: pnpm --filter @grasdouble/lufa_design-system-playwright test-ct --update-snapshots=all
-        env:
-          CI: true
-
-      # Step 7: Setup Rust toolchain
-      - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
-
-      # Step 8: Cache cargo dependencies
-      - name: Cache cargo
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/bin/
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-          key: ${{ runner.os }}-cargo-oxipng-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-oxipng-
-
-      # Step 9: Install oxipng
-      - name: Install oxipng
-        run: |
-          # Check if oxipng is already cached
-          if ! command -v oxipng &> /dev/null; then
-            echo "Installing oxipng via cargo..."
-            cargo install oxipng
-          else
-            echo "oxipng already cached"
-          fi
-
-          # Verify installation
-          oxipng --version
-
-      # Step 10: Compress snapshots
-      - name: Compress snapshots
-        run: pnpm ds:playwright:compress-snapshots
-        # The pre-commit hook uses the same options (level 3), so it leaves these files as they are.
-
-      # Step 11: Commit and push updated snapshots
-      - name: Commit and push snapshots
-        id: commit
-        run: |
-          git add packages/design-system/playwright/__snapshots__/
-
-          # Check if there are any changes
-          if git diff --staged --quiet; then
-            echo "No snapshot changes detected"
-            echo "updated=false" >> $GITHUB_OUTPUT
-          else
-            # Pre-commit hook will run here but won't re-compress (files already optimized)
-            git commit -m "test: update Linux snapshots (automated)"
-            git push
-            echo "updated=true" >> $GITHUB_OUTPUT
-            echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
-          fi
-
-      # Step 12: Trigger test workflow on the new commit
-      - name: Trigger tests on updated snapshots
-        if: steps.commit.outputs.updated == 'true'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        env:
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        with:
-          script: |
-            // Wait for the push to be processed
-            console.log('Waiting 5 seconds for push to be processed...');
-            await new Promise(resolve => setTimeout(resolve, 5000));
-
-            // Trigger the workflow again with workflow_dispatch
-            try {
-              await github.rest.actions.createWorkflowDispatch({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                workflow_id: 'ds-tools-playwright-ct.yml',
-                ref: process.env.PR_HEAD_REF,
-                inputs: {
-                  pr_number: String(context.issue.number)
-                }
-              });
-              console.log('Successfully triggered workflow for PR #' + context.issue.number);
-            } catch (error) {
-              console.error('Failed to trigger workflow:', error.message);
-              // Non-blocking error - tests will still run on next push
-            }
-
-      # Step 15: Comment on PR - Success
-      - name: Comment on PR - Success
-        if: steps.commit.outputs.updated == 'true'
-        uses: grasdouble/Lufa-CICD/actions/pr-comment@pr-comment-v1
-        with:
-          github-token: ${{ github.token }}
-          comment-marker: '<!-- playwright-ct-results -->'
-          comment-body: |
-            <!-- playwright-ct-results -->
-            ✅ Linux snapshots have been updated and compressed!
-
-            **Changes:**
-            - Updated Linux snapshots in `packages/design-system/playwright/__snapshots__/`
-            - Compressed snapshots using oxipng (level 3)
-            - Committed with message: "test: update Linux snapshots (automated)"
-            - New commit SHA: `${{ steps.commit.outputs.sha }}`
-
-            **Next steps:**
-            1. ✅ Workflow has been triggered to run tests on updated snapshots
-            2. Pull the latest changes: `git pull`
-            3. Review the snapshot changes in the "Files changed" tab
-            4. Merge when tests pass
-
-            _The `snapshot-update` label has been automatically removed._
-
-      # Step 16: Comment on PR - No changes
-      - name: Comment on PR - No changes
-        if: steps.commit.outputs.updated == 'false'
-        uses: grasdouble/Lufa-CICD/actions/pr-comment@pr-comment-v1
-        with:
-          github-token: ${{ github.token }}
-          comment-marker: '<!-- playwright-ct-results -->'
-          comment-body: |
-            <!-- playwright-ct-results -->
-            ℹ️ No snapshot changes detected.
-
-            The existing Linux snapshots are already up to date.
-
-            _The `snapshot-update` label has been automatically removed._
-
-      # Step 17: Remove snapshot-update label
-      - name: Remove snapshot-update label
-        if: always()
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        with:
-          script: |
-            try {
-              await github.rest.issues.removeLabel({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                name: 'snapshot-update'
-              })
-              console.log('Label removed successfully')
-            } catch (error) {
-              // Label might already be removed or not exist
-              console.log('Could not remove label:', error.message)
-            }

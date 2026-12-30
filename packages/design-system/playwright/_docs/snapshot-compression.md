@@ -47,4 +47,4 @@ git commit -m "test: update snapshots"
 
 ## On CI
 
-The `update-linux-snapshots` job of `ds-tools-playwright-ct.yml` installs `oxipng` and runs `pnpm ds:playwright:compress-snapshots`. See [Automated snapshot updates](./snapshot-update.md).
+The `update-linux-snapshots` job of `ds-tools-playwright-snapshots.yml` installs `oxipng` and runs `pnpm ds:playwright:compress-snapshots`. See [Automated snapshot updates](./snapshot-update.md).
