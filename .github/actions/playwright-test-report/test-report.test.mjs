@@ -202,7 +202,10 @@ test('the command writes outputs that a test name cannot change', () => {
     assert.equal(first, 'status=failure\nvisual_diffs=0\n');
     assert.equal(rest, '');
     assert.match(delimiter, /[0-9a-f-]{36}$/);
-    assert.equal(body, report('failure', fixture('hostile-names')).comment);
+    const { budgets } = JSON.parse(
+      readFileSync(new URL('../../config/playwright-budgets.json', import.meta.url), 'utf8')
+    );
+    assert.equal(body, report('failure', fixture('hostile-names'), budgets.tests.max).comment);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

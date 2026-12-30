@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "budgets": {
     "tests": {
-      "max": 720,
+      "max": 360,
       "unit": "seconds",
       "failOnExceed": false,
       "warnOnExceed": true,
-      "description": "Execution time of the whole suite, with four workers on a runner with four CPUs. The job stops after 30 minutes."
+      "description": "Execution time of the whole suite, one job for each browser, each with four workers on a runner with four CPUs. A browser job stops after 30 minutes."
     }
   }
 }

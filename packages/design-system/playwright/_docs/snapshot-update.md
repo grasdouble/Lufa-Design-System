@@ -38,11 +38,10 @@ sequenceDiagram
     participant User
     participant GitHub
     participant UpdateJob as update-linux-snapshots job
-    participant TestJob as playwright-component-tests job
+    participant Tests as Component tests workflow
 
     User->>GitHub: Add 'snapshot-update' label
     GitHub->>UpdateJob: ✅ Trigger (label detected)
-    GitHub->>TestJob: ⏭️ Skip (event of this label)
 
     UpdateJob->>UpdateJob: Generate Linux snapshots
     UpdateJob->>UpdateJob: Compress with oxipng
@@ -51,16 +50,16 @@ sequenceDiagram
     UpdateJob->>GitHub: Comment on PR
     UpdateJob->>GitHub: Remove 'snapshot-update' label
 
-    GitHub->>TestJob: ✅ Trigger (workflow_dispatch)
-    TestJob->>TestJob: Run tests with new snapshots
-    TestJob->>GitHub: Report results
+    GitHub->>Tests: ✅ Trigger (workflow_dispatch)
+    Tests->>Tests: Run tests with new snapshots
+    Tests->>GitHub: Report results
 ```
 
 ### Key Features
 
-1. **Smart Job Orchestration**
-   - When label is added: Test job is **skipped**, update job runs
-   - After snapshots committed: Test job is **automatically triggered**
+1. **Two Workflows**
+   - When the label is added: only the snapshot workflow runs
+   - After snapshots are committed: it **triggers** the component tests
 
 2. **Automatic Re-triggering**
    - Uses `workflow_dispatch` to trigger tests after commit
@@ -107,13 +106,13 @@ gh pr edit --add-label snapshot-update
 gh run watch
 
 # List recent runs
-gh run list --workflow="DS:Tools:Playwright:Component-Tests"
+gh run list --workflow="DS:Tools:Playwright:Update-Snapshots"
 ```
 
 **Via GitHub UI:**
 
 1. Go to the "Actions" tab
-2. Find the "DS:Tools:Playwright:Component-Tests" workflow
+2. Find the "DS:Tools:Playwright:Update-Snapshots" workflow
 3. Look for runs with your PR number
 
 ### Step 4: Review Results
@@ -165,46 +164,17 @@ gh pr merge --squash
 
 ## Workflow Configuration
 
-### Triggers
-
-The workflow runs on:
+The snapshot workflow, `.github/workflows/ds-tools-playwright-snapshots.yml`, starts only when a label is added:
 
 ```yaml
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-    inputs:
-      pr_number:
-        description: 'PR number to test'
-        required: false
-        type: number
+    types: [labeled]
 ```
+
+The component tests have their own workflow, which no label starts: see [CI/CD](./ci-cd.md).
 
 ### Jobs
-
-#### `playwright-component-tests`
-
-**Purpose**: Run Playwright component tests
-
-**Runs when**:
-
-- PR opened, synchronized, or reopened
-- Push to main branch
-- Workflow manually dispatched
-- **SKIPS** the event that adds the `snapshot-update` label
-
-**Condition**:
-
-```yaml
-if: |
-  !(github.event_name == 'pull_request' && 
-    github.event.action == 'labeled' && 
-    github.event.label.name == 'snapshot-update')
-```
 
 #### `update-linux-snapshots`
 
@@ -212,24 +182,23 @@ if: |
 
 **Runs when**:
 
-- PR has the `snapshot-update` label, for each event of the triggers above
+- The `snapshot-update` label is added to a PR
 
 **Condition**:
 
 ```yaml
-if: github.event_name == 'pull_request' &&
-  contains(github.event.pull_request.labels.*.name, 'snapshot-update')
+if: github.event.label.name == 'snapshot-update'
 ```
 
 **Timeout**: 60 minutes
 
-**Steps** (see `.github/workflows/ds-tools-playwright-ct.yml` for the exact commands):
+**Steps** (see `.github/workflows/ds-tools-playwright-snapshots.yml` for the exact commands):
 
 1. Checkout PR branch and configure the bot Git user
 2. Set up Node.js and pnpm, then `pnpm install --frozen-lockfile`
 3. Build the design system (storybook and docusaurus skipped)
-4. Install Playwright browsers
-5. Run `test-ct --update-snapshots=all`
+4. Install Chromium, the only browser with screenshots
+5. Run the `Visual Regression` tests of the Chromium projects with `--update-snapshots=all`
 6. Install Rust and `oxipng` if missing, then run `pnpm ds:playwright:compress-snapshots`
 7. Commit and push changes
 8. **Trigger test workflow via `workflow_dispatch`**
@@ -269,7 +238,7 @@ gh label create snapshot-update \
   --color "0E8A16"
 
 # Enable workflow if disabled
-gh workflow enable "DS:Tools:Playwright:Component-Tests"
+gh workflow enable "DS:Tools:Playwright:Update-Snapshots"
 ```
 
 ### Issue: Tests Don't Run After Snapshot Commit
@@ -344,22 +313,11 @@ pnpm ds:playwright:update-snapshots
 gh pr edit --remove-label snapshot-update
 ```
 
-### Issue: Workflow Runs Twice
-
-**Symptoms**: Two workflow runs triggered when adding label
-
-**Expected Behavior**: This is normal!
-
-1. First run: `update-linux-snapshots` (test job skipped)
-2. Second run: `playwright-component-tests` (after snapshots committed)
-
-**Not an issue**: This is the intended behavior to ensure tests run with updated snapshots.
-
 ## Advanced Usage
 
 ### Manual Workflow Trigger
 
-Trigger the workflow manually without a label:
+Run the component tests manually, without a label:
 
 ```bash
 gh workflow run "DS:Tools:Playwright:Component-Tests" \
@@ -484,7 +442,7 @@ The job creates them with `git commit`, without a signature.
 ## FAQ
 
 **Q: How long does the workflow take?**  
-A: The snapshot job runs first, then the test job runs the whole suite again. The test job took about 12 minutes in the measured run (see `ci-cd.md`).
+A: The snapshot job runs first, then the component tests run the whole suite again (see `ci-cd.md`).
 
 **Q: Can I cancel the workflow?**  
 A: Yes, use `gh run cancel <run-id>` or cancel in GitHub UI. The label will still be removed.
@@ -499,12 +457,12 @@ A: Yes, each PR's workflow runs independently.
 A: The push of the job is rejected when the branch has a newer commit. Add the label again.
 
 **Q: Does this use GitHub Actions minutes?**  
-A: Yes, two jobs run per snapshot update. Check your repository's Actions usage.
+A: Yes: the snapshot job, then the jobs of the component tests.
 
 **Q: Can I customize the commit message?**  
 A: Currently no, but you can modify the workflow file to change it.
 
-**Q: Why skip tests when adding the label?**  
+**Q: Why does adding the label not run the tests?**  
 A: They would run on the old snapshots. After snapshots are committed, tests run automatically.
 
 **Q: What if the workflow_dispatch trigger fails?**  

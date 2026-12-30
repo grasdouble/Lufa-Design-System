@@ -11,6 +11,7 @@ const installWorkflows = [
   'global-tools-missing-changeset.yml',
   'ds-tools-packages-ci.yml',
   'ds-tools-playwright-ct.yml',
+  'ds-tools-playwright-snapshots.yml',
   'ds-tools-storybook-on-pr.yml',
   'ds-tools-docusaurus-update-changelog-docs.yml',
   'ds-release-lufa-prod-publish.yml',
