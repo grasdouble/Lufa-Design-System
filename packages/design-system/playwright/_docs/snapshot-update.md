@@ -2,6 +2,15 @@
 
 This guide explains how to use the GitHub Actions workflow to automatically update Linux Playwright snapshots via a PR label.
 
+## Why Linux Snapshots?
+
+Each system draws text differently, so Playwright keeps one file per system. The name ends with it:
+
+- **macOS**: `button-all-variants-chromium-light-darwin.png`
+- **Linux**: `button-all-variants-chromium-light-linux.png`
+
+A run compares the components with the files of its own system. CI runs on Linux, so it needs the `-linux` files.
+
 ## Quick Start
 
 ```bash
@@ -390,18 +399,6 @@ gh run rerun <run-id>
 gh run rerun <run-id> --failed
 ```
 
-## Workflow Comparison
-
-### Label Method vs Docker Method
-
-| Aspect          | Label Method                    | Docker Script                                             |
-| --------------- | ------------------------------- | --------------------------------------------------------- |
-| **Setup**       | None                            | Docker, pnpm, `oxipng`                                    |
-| **Where**       | GitHub Actions                  | Local machine                                             |
-| **Starts**      | When the label is added to a PR | With a command                                            |
-| **Compression** | Done by the job                 | [To run by hand](./docker-linux-snapshots.md#compression) |
-| **Commit**      | Pushed by the job               | Yours                                                     |
-
 ## Best Practices
 
 ### 1. Don't Add Label for Every Commit
@@ -484,7 +481,6 @@ The job creates them with `git commit`, without a signature.
 ## Related Documentation
 
 - [Playwright README](../README.md) - Commands, projects, and focused snapshot guides
-- [Docker Linux Snapshots](./docker-linux-snapshots.md) - Local Docker method
 - [Snapshot compression script](../scripts/compress-snapshots-manual.sh)
 
 ## FAQ

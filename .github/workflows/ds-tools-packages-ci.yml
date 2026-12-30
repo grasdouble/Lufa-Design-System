@@ -36,6 +36,7 @@ jobs:
               - '.tool-versions'
               - '.npmrc'
               - '*config*'
+              - '.vscode/lufa-tokens.code-snippets'
               - '.github/actions/design-system-build/**'
               - 'packages/design-system/main/**'
               - 'packages/design-system/tokens/**'

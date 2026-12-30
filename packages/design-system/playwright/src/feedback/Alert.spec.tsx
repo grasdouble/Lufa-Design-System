@@ -83,8 +83,10 @@ test.describe('Alert', () => {
     );
     await expectAccessibleInEveryMode(page);
   });
+});
 
-  test('matches the all-variants visual reference', async ({ mount }) => {
+test.describe('Visual Regression', () => {
+  test('should match snapshot for all variants', async ({ mount }) => {
     const component = await mount(
       <main>
         <h1>Feedback variants</h1>

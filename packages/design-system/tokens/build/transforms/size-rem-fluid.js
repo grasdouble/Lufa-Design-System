@@ -1,51 +1,24 @@
+const BASE_FONT_SIZE = 16;
+
+/** A single px or unitless number. A unitless number counts as px. */
+const PX_VALUE = /^([+-]?(?:\d+\.?\d*|\.\d+))(?:px)?$/;
+
 /**
- * Custom size/rem transform that handles both simple values and fluid clamp() functions
+ * Converts px dimensions to rem, with a 16px base: "16px" → "1rem".
  *
- * This transform extends the built-in size/rem transform to handle:
- * - Simple px values: "16px" → "1rem"
- * - Fluid clamp values: "clamp(1rem, 1vw, 2rem)" → pass through unchanged
- *
- * Tokens with clamp() values are NOT matched by this transform
+ * Any other value stays unchanged:
+ * - a relative unit keeps its meaning ("-0.04em" follows the font size of the element)
+ * - a CSS function such as clamp() is already in its final format
+ * - a resolved reference is already in rem, and dividing it again would give a wrong size
  */
 export const sizeRemFluid = {
   type: 'value',
   name: 'size/rem/fluid',
   transitive: true,
-  filter: (token) => {
-    // Only process dimension tokens
-    const isDimension = token.$type === 'dimension' || token.type === 'dimension';
-    if (!isDimension) {
-      return false;
-    }
-
-    const value = token.$value || token.value;
-
-    // Skip tokens with clamp() - they're already in final format
-    if (typeof value === 'string' && value.includes('clamp(')) {
-      return false;
-    }
-
-    // Skip tokens already in rem — transitive resolution on the JSON platform
-    // resolves references to their already-converted values (e.g. "0.0625rem").
-    // Dividing by 16 a second time would produce a wrong result.
-    if (typeof value === 'string' && value.endsWith('rem')) {
-      return false;
-    }
-
-    // Process all other dimension tokens
-    return true;
-  },
+  filter: (token) => (token.$type ?? token.type) === 'dimension',
   transform: (token) => {
-    const value = token.$value || token.value;
-
-    // Parse numeric value (handles "16px", "1.5rem", "24", etc.)
-    const numValue = parseFloat(value);
-    if (isNaN(numValue)) {
-      return value; // Can't parse, return unchanged
-    }
-
-    // Convert to rem (assuming 16px base)
-    const remValue = numValue / 16;
-    return `${remValue}rem`;
+    const value = token.$value ?? token.value;
+    const px = PX_VALUE.exec(value)?.[1];
+    return px === undefined ? value : `${Number(px) / BASE_FONT_SIZE}rem`;
   },
 };

@@ -19,23 +19,16 @@ This directory contains the custom Style Dictionary transforms of the tokens pac
 
 ## `size/rem/fluid`
 
-Converts `px` dimensions to `rem` and leaves fluid `clamp()` values unchanged. It replaces the built-in `size/rem`, which throws an error on a `clamp()` value and does not convert `px` to `rem`.
+Converts `px` dimensions to `rem` and leaves every other unit and fluid `clamp()` values unchanged. It replaces the built-in `size/rem`, which throws an error on a `clamp()` value and does not convert `px` to `rem`.
 
 The export is `sizeRemFluid`:
 
 - `type`: `'value'` (changes the token value)
 - `transitive`: `true` (also runs on values that come from a reference)
-- `filter`: selects the tokens to convert
-- `transform`: divides the number by 16 and adds `rem`
+- `filter`: selects the tokens with `$type: "dimension"`
+- `transform`: divides a `px` or unitless number by 16 and adds `rem`
 
-### Filter
-
-The transform runs on tokens with `$type: "dimension"`. It skips two kinds of value:
-
-- a value that contains `clamp(`
-- a value that already ends with `rem`, so that a resolved reference is not converted twice
-
-No metadata is necessary for a fluid token: the filter reads only the type and the value.
+No metadata is necessary for a fluid token: the transform reads only the type and the value.
 
 ### Conversion
 
@@ -43,11 +36,13 @@ No metadata is necessary for a fluid token: the filter reads only the type and t
 | ------------------------ | ------------------------ |
 | `16px`                   | `1rem`                   |
 | `24px`                   | `1.5rem`                 |
-| `1.4rem`                 | `1.4rem` (skipped)       |
+| `0`                      | `0rem`                   |
+| `1.4rem`                 | `1.4rem`                 |
+| `-0.04em`                | `-0.04em`                |
 | `clamp(1rem, 1vw, 2rem)` | `clamp(1rem, 1vw, 2rem)` |
 
-- A value that does not start with a number is returned unchanged.
-- The transform does not check the unit. An `em` value is also divided by 16 and gets the `rem` unit.
+- Only a single `px` or unitless number is converted. A unitless number counts as `px`.
+- Any other value is returned unchanged. A resolved reference is already in `rem`, so it is not converted twice.
 
 ### Token Examples
 
@@ -173,7 +168,7 @@ grep -e "--lufa-primitive-typography-font-size-2xl:" dist/tokens.css
 grep -e "--lufa-primitive-spacing-16:" dist/tokens.css
 ```
 
-`pnpm test:shadow`, in the package, tests the shadow transform. `size/rem/fluid` has no unit test.
+In the package, `pnpm test:shadow` tests the shadow transform and `pnpm test:size-rem` tests `size/rem/fluid`.
 
 ---
 
@@ -181,5 +176,6 @@ grep -e "--lufa-primitive-spacing-16:" dist/tokens.css
 
 - [`style-dictionary.config.js`](../../style-dictionary.config.js) - Registration and transform lists
 - [`shadow-css-shorthand-custom.test.js`](./shadow-css-shorthand-custom.test.js) - Tests of the shadow transform
+- [`size-rem-fluid.test.js`](./size-rem-fluid.test.js) - Tests of `size/rem/fluid`
 - [`src/primitives/typography-font-sizes.json`](../../src/primitives/typography-font-sizes.json) - 7 fluid font sizes
 - [`src/core/layout/`](../../src/core/layout/) - 4 fluid layout tokens

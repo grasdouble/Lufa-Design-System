@@ -565,15 +565,14 @@ pnpm build  # → storybook-static/ (static HTML site)
     "test-ct": "playwright test -c playwright-ct.config.ts",
     "test-ct:ui": "playwright test -c playwright-ct.config.ts --ui",
     "test-ct:update-snapshots": "playwright test -c playwright-ct.config.ts --update-snapshots=all && pnpm run compress-snapshots",
-    "compress-snapshots": "bash scripts/compress-snapshots-manual.sh",
-    "docker:update-snapshots-linux": "bash scripts/docker-update-snapshots-linux.sh"
+    "compress-snapshots": "bash scripts/compress-snapshots-manual.sh"
   }
 }
 ```
 
 **Snapshot Compression:** Custom scripts compress PNG snapshots to reduce repo size (via `lint-staged` hook on commit)
 
-**Linux Snapshots:** Generated on CI by the `snapshot-update` label, or locally with Docker. macOS and Linux have separate files, because they draw text differently
+**Linux Snapshots:** Generated on CI by the `snapshot-update` label. macOS and Linux have separate files, because they draw text differently
 
 #### Dependencies
 
@@ -966,8 +965,7 @@ The action builds tokens, cli, themes and main, in this order, then Storybook an
   "test-ct": "playwright test -c playwright-ct.config.ts",
   "test-ct:ui": "playwright test -c playwright-ct.config.ts --ui",
   "test-ct:update-snapshots": "playwright test -c playwright-ct.config.ts --update-snapshots=all && pnpm run compress-snapshots",
-  "compress-snapshots": "bash scripts/compress-snapshots-manual.sh",
-  "docker:update-snapshots-linux": "bash scripts/docker-update-snapshots-linux.sh"
+  "compress-snapshots": "bash scripts/compress-snapshots-manual.sh"
 }
 ```
 
@@ -975,7 +973,6 @@ The action builds tokens, cli, themes and main, in this order, then Storybook an
 
 - `test` and `test-ct` run the same command
 - `test-ct:update-snapshots` and `compress-snapshots` need `oxipng`
-- The Docker script creates the Linux snapshots in the official Playwright image
 
 ### Root-Level Orchestration
 

@@ -156,7 +156,7 @@ playwright/
 │   ├── theming/  hooks/  utils/  documentation/
 │   └── support/                      Shared helpers
 ├── __snapshots__/                    Reference screenshots, for macOS and Linux
-├── scripts/                          Compression and Linux screenshots
+├── scripts/                          Compression of the screenshots
 └── _docs/                            Test guides
 ```
 

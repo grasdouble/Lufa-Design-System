@@ -332,14 +332,7 @@ pnpm ds:playwright:update-snapshots
 pnpm ds:playwright:ci src/foundation/Box.spec.tsx --update-snapshots=all && pnpm ds:playwright:compress-snapshots
 ```
 
-**⚠️ Important:** Visual snapshots are platform-specific. Use Docker for Linux snapshots:
-
-```bash
-# Generate the Linux snapshots in a container
-pnpm ds:playwright:docker:update-snapshots-linux
-```
-
-Read [the known limit of this script](../playwright/_docs/docker-linux-snapshots.md#compression) first. The simplest way is the [`snapshot-update` label](../playwright/_docs/snapshot-update.md) on the pull request.
+**⚠️ Important:** Visual snapshots are platform-specific. For the Linux snapshots, add the [`snapshot-update` label](../playwright/_docs/snapshot-update.md) to the pull request.
 
 #### Snapshot Management
 
