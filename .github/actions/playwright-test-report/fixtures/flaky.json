@@ -1,0 +1,91 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium-light"
+      },
+      {
+        "name": "webkit"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "Flaky.spec.mjs",
+      "file": "Flaky.spec.mjs",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Popover",
+          "file": "Flaky.spec.mjs",
+          "specs": [
+            {
+              "title": "should open once the page is ready",
+              "ok": true,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "passed",
+                      "retry": 0,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "file": "Flaky.spec.mjs",
+              "line": 2
+            },
+            {
+              "title": "should open once the page is ready",
+              "ok": true,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    },
+                    {
+                      "status": "passed",
+                      "retry": 1,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "flaky"
+                }
+              ],
+              "file": "Flaky.spec.mjs",
+              "line": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "duration": 805.9620000000001,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 1
+  }
+}

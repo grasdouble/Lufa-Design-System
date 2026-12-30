@@ -1,0 +1,135 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium-light"
+      },
+      {
+        "name": "chromium-dark"
+      },
+      {
+        "name": "firefox"
+      },
+      {
+        "name": "webkit"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "src/interaction/Accordion.spec.tsx",
+      "file": "src/interaction/Accordion.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/interaction/Accordion.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all states",
+              "ok": true,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "passed",
+                      "retry": 0,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "passed",
+                      "retry": 0,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "file": "src/interaction/Accordion.spec.tsx",
+              "line": 204
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/overlay/Modal.spec.tsx",
+      "file": "src/overlay/Modal.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Modal focus",
+          "file": "src/overlay/Modal.spec.tsx",
+          "specs": [
+            {
+              "title": "should draw the focus ring around its panel when the dialog itself is focused",
+              "ok": true,
+              "tests": [
+                {
+                  "expectedStatus": "skipped",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "skipped",
+                      "retry": 0,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                },
+                {
+                  "expectedStatus": "skipped",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "status": "skipped",
+                      "retry": 0,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "status": "passed",
+                      "retry": 0,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "file": "src/overlay/Modal.spec.tsx",
+              "line": 304
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "duration": 484278.392,
+    "expected": 3,
+    "skipped": 2,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

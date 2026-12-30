@@ -15,8 +15,11 @@ publicHoistPattern:
   - '@storybook/react-vite'
 overrides:
   brace-expansion@<1.1.17: 1.1.17
+  parse5@>=7.0.0 <8.1.1: 8.1.1
   serialize-javascript: ^7.0.5
+  tinypool@<2.1.2: 2.1.2
   uuid@<11.1.1: 11.1.1
+  websocket-driver@<0.8.3: 0.8.3
 allowBuilds:
   '@swc/core': true
   '@vscode/vsce-sign': true

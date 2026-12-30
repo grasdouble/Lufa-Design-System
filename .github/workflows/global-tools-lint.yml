@@ -32,6 +32,9 @@ jobs:
       - name: 🧪 Check CI authentication configuration
         run: pnpm test:ci-auth
 
+      - name: 🧪 Test the Playwright report
+        run: pnpm test:playwright-report
+
       - name: 📦 Install dependencies
         id: install-dependencies
         run: pnpm install --frozen-lockfile
@@ -52,7 +55,7 @@ jobs:
 
       - name: Lint CI scripts and tests
         if: always() && steps.install-dependencies.outcome == 'success'
-        run: pnpm exec eslint scripts/ci-auth.test.mjs
+        run: pnpm exec eslint scripts/ci-auth.test.mjs .github/actions/playwright-test-report
 
       - name: Test CLI with coverage
         if: always() && steps.build.outcome == 'success'

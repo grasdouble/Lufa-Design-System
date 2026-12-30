@@ -56,113 +56,21 @@ jobs:
       # Step 6: Run Playwright component tests (Firefox and WebKit run the overlay specs only)
       - name: 🧪 Run Playwright component tests
         id: test
-        run: |
-          TEST_START=$(date +%s%3N)
-          pnpm --filter @grasdouble/lufa_design-system-playwright test-ct
-          TEST_EXIT=$?
-          TEST_END=$(date +%s%3N)
-          TEST_TIME=$((TEST_END - TEST_START))
-          TEST_TIME_SEC=$(echo "scale=2; $TEST_TIME / 1000" | bc)
-          echo "test_time_sec=${TEST_TIME_SEC}" >> $GITHUB_OUTPUT
-          exit $TEST_EXIT
+        run: pnpm --filter @grasdouble/lufa_design-system-playwright test-ct
         continue-on-error: true
         env:
           CI: true
 
-      # Step 6b: Generate test metrics
-      - name: 📊 Generate test metrics
+      # Step 6b: Read the results. It always runs, to say in the comment when the tests did not run.
+      # An error in the report itself does not change the result of the job: only the tests decide it
+      - name: 📊 Report test results
         if: always()
-        id: metrics
-        run: |
-          cd packages/design-system/playwright
-
-          echo "::group::Debug - Listing files"
-          echo "Current directory: $(pwd)"
-          echo "Files in test-results:"
-          ls -la test-results/ || echo "test-results directory not found"
-          if [ -f "test-results/results.json" ]; then
-            echo "results.json exists, first 50 lines:"
-            head -50 test-results/results.json
-          fi
-          if [ -f "test-results/junit.xml" ]; then
-            echo "junit.xml exists, first 20 lines:"
-            head -20 test-results/junit.xml
-          fi
-          echo "::endgroup::"
-
-          # Parse JSON results if available
-          if [ -f "test-results/results.json" ]; then
-            echo "::group::Parsing JSON results"
-            # Playwright JSON report uses nested suites, so we need recursive descent to find all specs
-            TOTAL_TESTS=$(jq '[.. | .specs? // empty | .[]] | length' test-results/results.json 2>/dev/null || echo "0")
-            PASSED_TESTS=$(jq '[.. | .specs? // empty | .[] | select(.ok == true)] | length' test-results/results.json 2>/dev/null || echo "0")
-            FAILED_TESTS=$(jq '[.. | .specs? // empty | .[] | select(.ok == false)] | length' test-results/results.json 2>/dev/null || echo "0")
-            echo "JSON parsing: total=$TOTAL_TESTS, passed=$PASSED_TESTS, failed=$FAILED_TESTS"
-            echo "::endgroup::"
-          elif [ -f "test-results/junit.xml" ]; then
-            echo "::group::Parsing JUnit XML"
-            # Count total test cases
-            TOTAL_TESTS=$(grep -c "<testcase" test-results/junit.xml 2>/dev/null || echo "0")
-            # Count failures
-            FAILED_TESTS=$(grep -c "<failure" test-results/junit.xml 2>/dev/null || echo "0")
-            # Calculate passed tests (total - failed)
-            PASSED_TESTS=$((TOTAL_TESTS - FAILED_TESTS))
-            echo "JUnit parsing: total=$TOTAL_TESTS, passed=$PASSED_TESTS, failed=$FAILED_TESTS"
-            echo "::endgroup::"
-          else
-            echo "::group::Fallback: counting directories"
-            # Fallback: count test result directories
-            TOTAL_TESTS=$(find test-results -type d -name "*chromium*" 2>/dev/null | wc -l | tr -d ' ' || echo "0")
-            PASSED_TESTS=$(find test-results -type d -name "*chromium*" ! -name "*retry*" 2>/dev/null | wc -l | tr -d ' ' || echo "0")
-            FAILED_TESTS=$(find test-results -type d -name "*retry*" 2>/dev/null | wc -l | tr -d ' ' || echo "0")
-            echo "Directory counting: total=$TOTAL_TESTS, passed=$PASSED_TESTS, failed=$FAILED_TESTS"
-            echo "::endgroup::"
-          fi
-
-          VISUAL_DIFFS=$(find test-results -name "*-diff.png" 2>/dev/null | wc -l | tr -d ' ' || echo "0")
-
-          echo "total_tests=$TOTAL_TESTS" >> $GITHUB_OUTPUT
-          echo "passed_tests=$PASSED_TESTS" >> $GITHUB_OUTPUT
-          echo "failed_tests=$FAILED_TESTS" >> $GITHUB_OUTPUT
-          echo "visual_diffs=$VISUAL_DIFFS" >> $GITHUB_OUTPUT
-
-          # Determine status: use test step outcome as primary signal, metrics as secondary
-          TEST_OUTCOME="${{ steps.test.outcome }}"
-          if [ "$TEST_OUTCOME" = "success" ] && [ "$FAILED_TESTS" -eq "0" ]; then
-            echo "status=success" >> $GITHUB_OUTPUT
-          elif [ "$FAILED_TESTS" -gt "0" ] || [ "$TEST_OUTCOME" = "failure" ]; then
-            echo "status=failure" >> $GITHUB_OUTPUT
-          else
-            echo "status=success" >> $GITHUB_OUTPUT
-          fi
-
-          # Forward test timing from the test step
-          TEST_TIME_SEC="${{ steps.test.outputs.test_time_sec }}"
-          echo "test_time_sec=${TEST_TIME_SEC:-N/A}" >> $GITHUB_OUTPUT
-
-          # Check test time budget from config
-          CONFIG_FILE="${GITHUB_WORKSPACE}/.github/config/playwright-budgets.json"
-          if [ -f "$CONFIG_FILE" ] && [ "${TEST_TIME_SEC}" != "" ] && [ "${TEST_TIME_SEC}" != "N/A" ]; then
-            TEST_BUDGET=$(jq -r '.budgets.tests.max' "$CONFIG_FILE" 2>/dev/null || echo "")
-            if [ -n "$TEST_BUDGET" ] && [ "$TEST_BUDGET" != "null" ]; then
-              echo "test_budget=${TEST_BUDGET}" >> $GITHUB_OUTPUT
-              if (( $(echo "${TEST_TIME_SEC} > ${TEST_BUDGET}" | bc -l) )); then
-                echo "⚠️  Test time budget exceeded: ${TEST_TIME_SEC}s > ${TEST_BUDGET}s"
-                echo "test_time_pass=warning" >> $GITHUB_OUTPUT
-              else
-                echo "✅ Test time within budget: ${TEST_TIME_SEC}s <= ${TEST_BUDGET}s"
-                echo "test_time_pass=true" >> $GITHUB_OUTPUT
-              fi
-            else
-              echo "test_budget=" >> $GITHUB_OUTPUT
-              echo "test_time_pass=N/A" >> $GITHUB_OUTPUT
-            fi
-          else
-            echo "test_budget=" >> $GITHUB_OUTPUT
-            echo "test_time_pass=N/A" >> $GITHUB_OUTPUT
-          fi
-
-          echo "::notice::Metrics - Total: $TOTAL_TESTS, Passed: $PASSED_TESTS, Failed: $FAILED_TESTS, Diffs: $VISUAL_DIFFS, Time: ${TEST_TIME_SEC:-N/A}s"
+        id: report
+        continue-on-error: true
+        uses: ./.github/actions/playwright-test-report
+        with:
+          test-outcome: ${{ steps.test.outcome }}
+          run-url: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
       # Step 7: Upload test results on failure
       - name: 📦 Upload test results
@@ -193,7 +101,7 @@ jobs:
 
       # Step 10: Upload visual diffs
       - name: 📦 Upload visual diffs
-        if: steps.metrics.outputs.visual_diffs != '0'
+        if: steps.report.outputs.visual-diffs != '0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: visual-diffs
@@ -202,180 +110,32 @@ jobs:
 
       # Step 10b: Upload baseline snapshots
       - name: 📦 Upload baseline snapshots
-        if: steps.metrics.outputs.visual_diffs != '0'
+        if: steps.report.outputs.visual-diffs != '0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: baseline-snapshots
           path: packages/design-system/playwright/__snapshots__/**/*.png
           retention-days: 7
 
-      # Step 11: Build detailed PR comment
-      - name: 📝 Build PR comment
-        if: github.event_name == 'pull_request' && always() && !contains(github.event.pull_request.labels.*.name, 'snapshot-update')
-        id: comment
-        env:
-          STATUS: ${{ steps.metrics.outputs.status }}
-          TOTAL_TESTS: ${{ steps.metrics.outputs.total_tests }}
-          PASSED_TESTS: ${{ steps.metrics.outputs.passed_tests }}
-          FAILED_TESTS: ${{ steps.metrics.outputs.failed_tests }}
-          VISUAL_DIFFS: ${{ steps.metrics.outputs.visual_diffs }}
-          TEST_TIME_SEC: ${{ steps.metrics.outputs.test_time_sec }}
-          TEST_BUDGET: ${{ steps.metrics.outputs.test_budget }}
-          TEST_TIME_PASS: ${{ steps.metrics.outputs.test_time_pass }}
-          RUN_ID: ${{ github.run_id }}
-          REPO_OWNER: ${{ github.repository_owner }}
-          REPO_NAME: ${{ github.event.repository.name }}
-        run: |
-          ARTIFACT_URL="https://github.com/${REPO_OWNER}/${REPO_NAME}/actions/runs/${RUN_ID}"
-
-          cat << 'EOF' > comment.md
-          <!-- playwright-ct-results -->
-          ## 🎭 Playwright Component Test Results
-
-          EOF
-
-          if [ "$STATUS" = "success" ]; then
-            cat << 'EOF' >> comment.md
-          ### ✅ All Tests Passed!
-
-          No visual regressions detected. All components render as expected! 🎉
-
-          EOF
-          else
-            cat << 'EOF' >> comment.md
-          ### ⚠️ Test Failures Detected
-
-          Some tests failed or visual differences were detected. Please review below.
-
-          EOF
-          fi
-
-          cat << EOF >> comment.md
-          | Metric | Count |
-          |--------|-------|
-          | Total Tests | ${TOTAL_TESTS} |
-          | Passed | ${PASSED_TESTS} $([ "$STATUS" = "success" ] && echo "✅" || echo "") |
-          | Failed | ${FAILED_TESTS} $([ "$STATUS" != "success" ] && echo "❌" || echo "") |
-          | Visual Diffs | ${VISUAL_DIFFS} $([ "$VISUAL_DIFFS" != "0" ] && echo "🔍" || echo "") |
-          EOF
-
-          # Add execution time row with budget info if available
-          if [ -n "$TEST_BUDGET" ]; then
-            if [ "$TEST_TIME_PASS" = "true" ]; then
-              TIME_STATUS="✅"
-            elif [ "$TEST_TIME_PASS" = "warning" ]; then
-              TIME_STATUS="⚠️"
-            else
-              TIME_STATUS=""
-            fi
-            cat << EOF >> comment.md
-          | Execution Time | ${TEST_TIME_SEC}s / ${TEST_BUDGET}s ${TIME_STATUS} |
-          EOF
-          else
-            cat << EOF >> comment.md
-          | Execution Time | ${TEST_TIME_SEC}s |
-          EOF
-          fi
-
-          echo "" >> comment.md
-
-          if [ "$VISUAL_DIFFS" != "0" ]; then
-            cat << EOF >> comment.md
-          ### 📸 Visual Differences
-
-          ${VISUAL_DIFFS} component(s) have visual differences from the baseline snapshots.
-
-          **Review Artifacts:**
-          - [📦 Visual Diffs](${ARTIFACT_URL}#artifacts) - Download diff images
-          - [📊 Test Report](${ARTIFACT_URL}#artifacts) - Full Playwright HTML report
-          - [🖼️ Baseline Snapshots](${ARTIFACT_URL}#artifacts) - Current baseline images
-
-          ### 💡 How to Review
-
-          1. Download the \`visual-diffs\` artifact from the [Actions run](${ARTIFACT_URL})
-          2. Review each diff image (red = removed, green = added)
-          3. If changes are intentional:
-             - Add label \`snapshot-update\` to this PR
-             - Automated workflow will update baselines
-          4. If changes are unintentional:
-             - Fix the component code
-             - Push changes to re-run tests
-
-          EOF
-          fi
-
-          cat << 'EOF' >> comment.md
-          ### 📋 Components Tested
-
-          All design system components were tested in:
-          - ☀️ Light mode
-          - 🌙 Dark mode
-          - 💻 Desktop viewport (1280x720)
-
-          **Tested Components:**
-          - Box, Stack, Text, Icon
-          - Button, Badge, Divider
-          - Center, Container, Flex, Grid
-          - Portal, VisuallyHidden, Label
-          - Input, Card (compositions)
-
-          EOF
-
-          if [ "$STATUS" != "success" ] || [ "$VISUAL_DIFFS" != "0" ]; then
-            cat << EOF >> comment.md
-          ### 🔧 Troubleshooting
-
-          **Common causes of test failures or visual differences:**
-          1. **Token changes** - Updated design tokens affect component styling
-          2. **CSS changes** - Modified component styles or utility classes
-          3. **Font changes** - Font family or weight modifications
-          4. **Layout changes** - Padding, margin, or sizing adjustments
-          5. **Browser updates** - Rendering engine differences
-
-          **Run tests locally:**
-          \`\`\`bash
-          # Run component tests
-          pnpm --filter @grasdouble/lufa_design-system-playwright test
-
-          # Update snapshots if changes are intentional
-          pnpm --filter @grasdouble/lufa_design-system-playwright test-ct:update-snapshots
-
-          # Run tests in UI mode for debugging
-          pnpm --filter @grasdouble/lufa_design-system-playwright test-ct:ui
-          \`\`\`
-
-          EOF
-          fi
-
-          cat << EOF >> comment.md
-          ---
-
-          *📊 [View full test report](${ARTIFACT_URL})*
-          EOF
-
-          echo "body<<EOFMARKER" >> $GITHUB_OUTPUT
-          cat comment.md >> $GITHUB_OUTPUT
-          echo "EOFMARKER" >> $GITHUB_OUTPUT
-
-      # Step 12: Comment on PR
+      # Step 11: Comment on PR
       - name: 💬 Comment on PR
-        if: github.event_name == 'pull_request' && always() && !contains(github.event.pull_request.labels.*.name, 'snapshot-update')
+        if: github.event_name == 'pull_request' && always() && steps.report.outcome == 'success' && !contains(github.event.pull_request.labels.*.name, 'snapshot-update')
         uses: grasdouble/Lufa-CICD/actions/pr-comment@pr-comment-v1
         with:
           github-token: ${{ github.token }}
           comment-marker: '<!-- playwright-ct-results -->'
-          comment-body: ${{ steps.comment.outputs.body }}
+          comment-body: ${{ steps.report.outputs.comment-body }}
 
-      # Step 13: Fail if tests failed
+      # Step 12: Fail if tests failed
       - name: ❌ Fail if tests failed
-        if: steps.metrics.outputs.status == 'failure' || steps.test.outcome == 'failure'
+        if: steps.report.outputs.status == 'failure' || steps.test.outcome == 'failure'
         run: |
           echo "::error::Component tests failed. Review artifacts and logs for details."
           exit 1
 
-      # Step 14: Success message if all tests passed
+      # Step 13: Success message if all tests passed
       - name: ✅ Tests passed
-        if: steps.metrics.outputs.status == 'success' && steps.test.outcome == 'success'
+        if: steps.report.outputs.status == 'success' && steps.test.outcome == 'success'
         run: |
           echo "::notice::All visual regression tests passed! 🎉"
 
@@ -460,14 +220,10 @@ jobs:
           # Verify installation
           oxipng --version
 
-      # Step 10: Compress snapshots (level 6 for CI artifacts)
+      # Step 10: Compress snapshots
       - name: Compress snapshots
         run: pnpm ds:playwright:compress-snapshots
-        # Note: We compress manually with level 6 (maximum) before committing.
-        # The pre-commit hook (level 3) will run during git commit but won't
-        # re-compress already optimized files. This ensures CI snapshots get
-        # maximum compression (~10% better than level 3) while the hook still
-        # validates that compression is working correctly.
+        # The pre-commit hook uses the same options (level 3), so it leaves these files as they are.
 
       # Step 11: Commit and push updated snapshots
       - name: Commit and push snapshots
@@ -529,7 +285,7 @@ jobs:
 
             **Changes:**
             - Updated Linux snapshots in `packages/design-system/playwright/__snapshots__/`
-            - Compressed snapshots using oxipng (level 6)
+            - Compressed snapshots using oxipng (level 3)
             - Committed with message: "test: update Linux snapshots (automated)"
             - New commit SHA: `${{ steps.commit.outputs.sha }}`
 

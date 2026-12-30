@@ -1,0 +1,214 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium-light"
+      },
+      {
+        "name": "chromium-dark"
+      },
+      {
+        "name": "firefox"
+      },
+      {
+        "name": "webkit"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "src/composition/Card.spec.tsx",
+      "file": "src/composition/Card.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Card",
+          "file": "src/composition/Card.spec.tsx",
+          "specs": [],
+          "suites": [
+            {
+              "title": "Visual Regression",
+              "file": "src/composition/Card.spec.tsx",
+              "specs": [
+                {
+                  "title": "should match snapshot for all variants",
+                  "ok": false,
+                  "tests": [
+                    {
+                      "expectedStatus": "passed",
+                      "projectName": "chromium-light",
+                      "results": [
+                        {
+                          "status": "failed",
+                          "retry": 0,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 1,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            },
+                            {
+                              "name": "trace"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 2,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        }
+                      ],
+                      "status": "unexpected"
+                    },
+                    {
+                      "expectedStatus": "passed",
+                      "projectName": "chromium-dark",
+                      "results": [
+                        {
+                          "status": "failed",
+                          "retry": 0,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 1,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            },
+                            {
+                              "name": "trace"
+                            }
+                          ]
+                        },
+                        {
+                          "status": "failed",
+                          "retry": 2,
+                          "errors": [
+                            {
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+                            }
+                          ],
+                          "attachments": [
+                            {
+                              "name": "card-all-variants-expected.png"
+                            },
+                            {
+                              "name": "card-all-variants-actual.png"
+                            },
+                            {
+                              "name": "card-all-variants-diff.png"
+                            },
+                            {
+                              "name": "error-context"
+                            }
+                          ]
+                        }
+                      ],
+                      "status": "unexpected"
+                    }
+                  ],
+                  "file": "src/composition/Card.spec.tsx",
+                  "line": 73
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "duration": 584661.5830000001,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

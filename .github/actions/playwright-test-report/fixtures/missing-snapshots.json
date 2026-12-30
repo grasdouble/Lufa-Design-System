@@ -1,0 +1,150 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium-light"
+      },
+      {
+        "name": "chromium-dark"
+      },
+      {
+        "name": "firefox"
+      },
+      {
+        "name": "webkit"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "src/feedback/Alert.spec.tsx",
+      "file": "src/feedback/Alert.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/feedback/Alert.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all variants",
+              "ok": true,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "passed",
+                      "retry": 0,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/feedback/Alert.spec.tsx-snapshots/alert-all-variants-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "alert-all-variants-expected.png"
+                        },
+                        {
+                          "name": "alert-all-variants-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/feedback/Alert.spec.tsx",
+              "line": 89
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "src/interaction/Accordion.spec.tsx",
+      "file": "src/interaction/Accordion.spec.tsx",
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression",
+          "file": "src/interaction/Accordion.spec.tsx",
+          "specs": [
+            {
+              "title": "should match snapshot for all states",
+              "ok": true,
+              "tests": [
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-light",
+                  "results": [
+                    {
+                      "status": "passed",
+                      "retry": 0,
+                      "errors": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "expectedStatus": "passed",
+                  "projectName": "chromium-dark",
+                  "results": [
+                    {
+                      "status": "failed",
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Error: A snapshot doesn't exist at /home/runner/work/Lufa-Design-System/Lufa-Design-System/packages/design-system/playwright/__snapshots__/src/interaction/Accordion.spec.tsx-snapshots/accordion-all-states-chromium-dark-linux.png, writing actual."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "accordion-all-states-expected.png"
+                        },
+                        {
+                          "name": "accordion-all-states-actual.png"
+                        },
+                        {
+                          "name": "error-context"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "file": "src/interaction/Accordion.spec.tsx",
+              "line": 204
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "duration": 505515.412,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}
