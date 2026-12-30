@@ -1,5 +1,11 @@
 # @grasdouble/lufa_design-system-playwright
 
+## 1.3.15
+
+### Patch Changes
+
+- b8296ec: chore: run the component tests in one CI job for each browser, and merge their reports
+
 ## 1.3.14
 
 ### Patch Changes
